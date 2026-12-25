@@ -462,10 +462,13 @@ test("more tools entry opens a real panel with one responsive row of common acti
     assert.equal(ui.activePanel, "tools");
     assert.equal(ui.operatingLayer.parentElement, ui.launcher);
     const labels = ui.operatingLayer.querySelectorAll("button").map((button) => button.textContent);
-    for (const label of ["选择会话并巡检", "巡检", "交接", "状态", "模型/权限", "记忆"]) {
+    for (const label of ["选择会话并巡检", "巡检", "交接", "状态", "模型/权限"]) {
       assert.ok(labels.includes(label), `missing common action: ${label}`);
     }
-    assert.ok(labels.some((label) => label.startsWith("PUA")), "PUA entry is present");
+    assert.equal(labels.includes("记忆"), false, "memory is a menu destination, not a common action");
+    assert.equal(labels.some((label) => label.startsWith("PUA")), false, "PUA is a menu destination, not a common action");
+    assert.ok(ui.topLayer.querySelectorAll("button").some((button) => button.textContent === "记忆"));
+    assert.ok(ui.topLayer.querySelectorAll("button").some((button) => button.textContent === "PUA"));
     assert.match(ui.operatingLayer.textContent, /功能开关与本地偏好/);
     const toolsSection = ui.panelBody.children[1];
     const preferencesDetails = ui.preferencesDetails;
@@ -579,7 +582,7 @@ test("cumulative records start collapsed and remember independent section expans
     assert.equal(JSON.parse(globalThis.window.localStorage.getItem("gca-toolbar-panel-sections-v1"))["team.records"], true);
 
     clickButton(toolbar, "更多工具");
-    assert.equal(ui.preferencesDetails.open, true, "feature settings are visible on first open");
+    assert.equal(ui.preferencesDetails.open, false, "advanced feature settings start collapsed to keep the toolbar compact");
     ui.preferencesDetails.open = true;
     ui.preferencesDetails.dispatch("toggle");
     assert.equal(JSON.parse(globalThis.window.localStorage.getItem("gca-toolbar-panel-sections-v1"))["tools.preferences"], true);
@@ -659,9 +662,21 @@ test("first-level menu stays beside the composer, telemetry is a persistent stat
     assert.ok(collisionSafeTop + 26 <= 600 || collisionSafeTop >= 638, "metrics bar must not overlap the launcher after a vertical offset");
 
     const menuLabels = ui.topLayer.querySelectorAll("button").map((button) => button.textContent);
-    assert.deepEqual(menuLabels, ["概览", "团队", "任务", "设置"]);
+    assert.deepEqual(menuLabels, ["工作台", "团队", "交接", "记忆", "PUA", "设置"]);
+    assert.equal(ui.operatingLayer.querySelectorAll("button").some((button) => button.textContent === "记忆"), false,
+      "memory navigation belongs to the menu, not the common action toolbar");
+    assert.equal(ui.menuVisibilityToggles.memory.checked, true);
+    ui.menuVisibilityToggles.memory.checked = false;
+    ui.menuVisibilityToggles.memory.dispatch("change");
+    assert.equal(ui.featureMenuButtons.memory.parentElement, null, "hiding a menu key removes only its navigation entry");
+    assert.equal(ui.memoryButton.disabled, false, "menu visibility is independent from execution gates");
+    const savedMenu = JSON.parse(globalThis.window.localStorage.getItem("gca-toolbar-appearance-v1"));
+    assert.equal(savedMenu.visibleFeatures.memory, false);
+    ui.menuVisibilityToggles.memory.checked = true;
+    ui.menuVisibilityToggles.memory.dispatch("change");
+    assert.equal(ui.featureMenuButtons.memory.parentElement, ui.topLayer, "menu key can be restored without losing its view");
 
-    const statusButton = ui.topLayer.querySelectorAll("button").find((button) => button.textContent === "概览");
+    const statusButton = ui.topLayer.querySelectorAll("button").find((button) => button.textContent === "工作台");
     statusButton.click();
     assert.equal(ui.panelOpen, true);
     assert.equal(ui.activePanel, "status");
@@ -689,6 +704,26 @@ test("first-level menu stays beside the composer, telemetry is a persistent stat
   });
 });
 
+
+test("menu visibility preferences persist across toolbar reinjection without changing execution gates", () => {
+  withFakeDom((document) => {
+    const state = { controls: { featuresEnabled: local(true), features: { memory: local(true) } }, task: {}, host: {} };
+    installToolbar(baseConfig, state);
+    let toolbar = document.getElementById("gpt-client-assistant-toolbar-root");
+    let ui = toolbar.__gcaUi;
+    ui.menuVisibilityToggles.memory.checked = false;
+    ui.menuVisibilityToggles.memory.dispatch("change");
+    assert.equal(ui.featureMenuButtons.memory.parentElement, null);
+    toolbar.remove();
+    installToolbar(baseConfig, state);
+    toolbar = document.getElementById("gpt-client-assistant-toolbar-root");
+    ui = toolbar.__gcaUi;
+    assert.equal(ui.menuVisibilityToggles.memory.checked, false);
+    assert.equal(ui.featureMenuButtons.memory.parentElement, null, "hidden menu keys remain hidden after reinjection");
+    assert.equal(ui.featureToggles.memory.checked, true, "menu visibility does not alter the feature execution switch");
+    assert.equal(ui.memoryButton.disabled, false, "a visible feature remains enabled when its execution gate is on");
+  });
+});
 
 test("model diagnostics display redacted Codex relay configuration without credential values", () => {
   withFakeDom(() => {
