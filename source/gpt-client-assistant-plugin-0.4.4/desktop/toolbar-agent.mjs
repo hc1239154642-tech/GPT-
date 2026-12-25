@@ -1,4 +1,5 @@
 import { mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { createCdpEvaluationError, safeErrorSummary, sanitizedErrorCode } from "./cdp-error-diagnostics.mjs";
 import { createHash, randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
@@ -222,7 +223,7 @@ function evaluateTarget(target, expression, userGesture = false, signal = null) 
       if (message.id !== 1) return;
       if (message.error) return finish(new Error(message.error.message || "CDP error"));
       if (message.result?.exceptionDetails) {
-        return finish(new Error(message.result.exceptionDetails.text || "Renderer evaluation failed"));
+        return finish(createCdpEvaluationError(message.result.exceptionDetails));
       }
       finish(null, message.result?.result?.value ?? null);
     });
@@ -231,26 +232,6 @@ function evaluateTarget(target, expression, userGesture = false, signal = null) 
       if (!settled) finish(new Error("Renderer CDP WebSocket closed before response"));
     }, { once: true });
   });
-}
-
-function sanitizedErrorCode(error) {
-  const message = error instanceof Error ? error.message : String(error || "unknown");
-  const code = message.match(/(?:^|\b)(CLI_NOT_FOUND|ECONNREFUSED|ETIMEDOUT|EACCES|EPERM|ECONNRESET|CDP evaluation timed out)(?:\b|$)/i)?.[1];
-  return code ? code.toUpperCase().replaceAll(" ", "_") : "OBSERVATION_FAILED";
-}
-
-function safeErrorSummary(error) {
-  const name = String(error?.name || "Error").replace(/[^a-z\d_-]/gi, "").slice(0, 40) || "Error";
-  const message = String(error instanceof Error ? error.message : error || "unknown")
-    .replace(/(?:https?|wss?):\/\/[^\s"'`]+/gi, "[endpoint]")
-    .replace(/\b[A-Z]:\\[^\s"'`]+/gi, "[path]")
-    .replace(/(?:^|\s)\\\\[^\\\s]+\\[^\s"'`]+/g, " [path]")
-    .replace(/["'`][^"'`]{0,300}["'`]/g, "[text]")
-    .replace(/\b[a-z\d_-]{8,}\b/gi, "[identifier]")
-    .replace(/[\p{Script=Han}]{8,}/gu, "[text]")
-    .replace(/[\r\n\t]+/g, " ")
-    .slice(0, 180);
-  return `${name}: ${message || "No safe error detail"}`;
 }
 
 function safeTargetLabel(target) {
