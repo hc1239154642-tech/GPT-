@@ -1534,6 +1534,13 @@ export class AssistantRuntime {
     }, true);
   }
 
+  async recordProviderConfig(config) {
+    if (!config || typeof config !== "object" || Array.isArray(config)) throw new TypeError("A Provider configuration snapshot is required");
+    return this.#mutate((state, now) => {
+      setObservable(state.host.appServer.providerConfig, config, "codex-provider-manager", timestamp(now));
+      return { persist: true };
+    }, true);
+  }
   async recordLocalTelemetry(snapshot) {
     if (!snapshot || typeof snapshot !== "object" || Array.isArray(snapshot)) {
       throw new TypeError("A local telemetry snapshot object is required");
