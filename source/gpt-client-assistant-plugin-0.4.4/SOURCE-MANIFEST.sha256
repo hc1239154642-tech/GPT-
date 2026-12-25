@@ -42,8 +42,8 @@ de77720430505ec3e1adf5d175e15284569fdea393b1f61ac6f57bfc73bd6f26  ./desktop/hand
 e54f5cb632dc034bdf2eaf4f23731545531f0559243e38fca851965894678e3e  ./desktop/handoff-executor.test.mjs
 0ec458c1298ab4ca4a3cf2689e484d5c4392520291eae5ea614036e248af4114  ./desktop/host-adapter.mjs
 6ca2f379521c74415733b5f774748cbe6d11ae128b854b284739aa1203a4ff75  ./desktop/host-adapter.test.mjs
-a49b744748316631a54b95c278d1533a7082c7b79dc26e4c2509430ec6416108  ./desktop/injector.mjs
-35d32c6da79b1449d5b043c61f22b363345889f57928b6dde13940b0d245e000  ./desktop/injector.test.mjs
+e55e8534bf57ad4773b0821c4e85e5f890af52dbaa2409fa6fa8e06e5f4945e6  ./desktop/injector.mjs
+fc2e3edb3b6f85d64ef146e3e618a47155f9f53fb1b085e4577cd0c906748726  ./desktop/injector.test.mjs
 bf2357bcd89ead1ca0425bf2d08dede38427e85e7cdfa26abd54e99a87fdddb6  ./desktop/launch-with-toolbar.ps1
 b74df4a9fd9d3b5dbaa4eb0769f80514d2524d2312db02236568dd93ab4bc18d  ./desktop/orchestration-profile.mjs
 8b55adf08e58836dcc38a00e5f138a351a3bb607057bd99919e3b49a52dec866  ./desktop/packaging/GPT客户端助手.exe
@@ -70,7 +70,7 @@ fbc8f079875816c1f934634f8d3f19e0719186bc16b088c06355e682c8c63e48  ./desktop/pua-
 4e566c22897e717d93d0a23d194eee0a8716bca9320dd30d0563ae8763d4266f  ./desktop/pua-engine.test.mjs
 9d76d2f6f9aedd10de9e985828cc343db1a8a21c9b7fbf1c1dffdb13190e3530  ./desktop/restore-normal.ps1
 d8d0fb5cda832a48b6fa9cc93287e2be5e997ddaeb33f506231139cfdf5a0142  ./desktop/runtime-tools.mjs
-033bc5e15dcb4b5f15d21e0d3908186e3a09880400fb572f5936757a3c115f35  ./desktop/runtime.mjs
+ab712c5b02eff2dd0bc7fb82428390dc2ee3cf4cd07b0dc31fac415fd6a4d102  ./desktop/runtime.mjs
 eab8328e15445a3ab4a93bb1365750420618beefdf72771c05839a9f6c1f81ef  ./desktop/runtime.test.mjs
 c89a23c36072f7b8168556a8bfdf9cbe257a2962208c6ce80afdfa83f49c654a  ./desktop/team-dispatch-prompts.mjs
 1f484096e4ee3ae478d61feb43e032c6fc6020648569f82d4fd8847c7f528960  ./desktop/team-dispatch-prompts.test.mjs
