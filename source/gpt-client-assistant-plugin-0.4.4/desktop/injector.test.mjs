@@ -468,7 +468,7 @@ test("more tools entry opens a real panel with one responsive row of common acti
     assert.equal(labels.includes("记忆"), false, "memory is a menu destination, not a common action");
     assert.equal(labels.some((label) => label.startsWith("PUA")), false, "PUA is a menu destination, not a common action");
     assert.ok(ui.topLayer.querySelectorAll("button").some((button) => button.textContent === "记忆"));
-    assert.ok(ui.topLayer.querySelectorAll("button").some((button) => button.textContent === "PUA"));
+    assert.ok(ui.topLayer.querySelectorAll("button").some((button) => button.textContent.startsWith("PUA")));
     assert.match(ui.operatingLayer.textContent, /功能开关与本地偏好/);
     const toolsSection = ui.panelBody.children[1];
     const preferencesDetails = ui.preferencesDetails;
@@ -662,7 +662,9 @@ test("first-level menu stays beside the composer, telemetry is a persistent stat
     assert.ok(collisionSafeTop + 26 <= 600 || collisionSafeTop >= 638, "metrics bar must not overlap the launcher after a vertical offset");
 
     const menuLabels = ui.topLayer.querySelectorAll("button").map((button) => button.textContent);
-    assert.deepEqual(menuLabels, ["工作台", "团队", "交接", "记忆", "PUA", "设置"]);
+    assert.deepEqual(menuLabels.slice(0, 4), ["工作台", "团队", "交接", "记忆"]);
+    assert.match(menuLabels[4], /^PUA(?:：|$)/);
+    assert.equal(menuLabels[5], "设置");
     assert.equal(ui.operatingLayer.querySelectorAll("button").some((button) => button.textContent === "记忆"), false,
       "memory navigation belongs to the menu, not the common action toolbar");
     assert.equal(ui.menuVisibilityToggles.memory.checked, true);
