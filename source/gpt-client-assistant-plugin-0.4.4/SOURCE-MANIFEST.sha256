@@ -9,14 +9,14 @@
 158f31bb3e3ba03b9dad077a83271b836ad0ee01180c160428d0c08da1ee7529  ./RELEASE-NOTES-0.4.3.md
 1910f1e2cf333853cf3a2c5e0296124d6f6dd873bbd010089521308dc0534bb6  ./desktop/runtime.mjs
 1b6bc15cfd2c06cf448ee30f2ebcffec5bdef05e44531aba74170dca0eaca955  ./desktop/injector.test.mjs
-1cc200b3ac2c43422e65cdec6431502607b902cdd56430d23d42ae76cd2ea030  ./desktop/host-adapter.mjs
+381400afc40ba8d05f4fc6bd5bd5f6cff8a69af66f382c81538489e35b76eb26  ./desktop/host-adapter.mjs
 1e65ae0290ee7268dc44da11598f2c0e5970f8e7eda2a18aca60e0066beaaa0f  ./desktop/packaging/diagnose.ps1
 1f484096e4ee3ae478d61feb43e032c6fc6020648569f82d4fd8847c7f528960  ./desktop/team-dispatch-prompts.test.mjs
 21c45d3ada80558e191ba962e1dd96a609a00262e1ecf8dc17dc3a29be6af278  ./CHANGELOG-0.4.2.md
 22f2424edfa64699fc4dbf645f87db1a1bc4838b9c92594a7e5dbb899bff2ab3  ./desktop/feature-gates.mjs
 2594bdc4c2816cb4fd60a1c874e40c9b129906b076a902f899d3f0098ac6132d  ./desktop/packaging/一键安装.bat
 318d806eb7160904f24c1a8ef219cc1573183179c7a8af767839524b78e33c8e  ./desktop/packaging/恢复官方客户端.bat
-337b438627f80203692f4296a43f5c4af6f3958d9210cba308e7cd6d08bded38  ./desktop/host-adapter.test.mjs
+c804c80fe04adb2ab1895e1f98916efd23e9299433c4f4699a246b638ec435d7  ./desktop/host-adapter.test.mjs
 34cbc17d1a0a360bbb9459af8f6ea71d6bf2348bf4fa9389b23f761ab99dd423  ./desktop/packaging/配置与诊断.bat
 34cdfa43360f498cedf7ae6833b0a48e24eb2610e8b1feab552ecf42d3c329c0  ./desktop/codex-local-telemetry.test.mjs
 359b9e25b2cd43d4216be122d72f9ef485739d418bc1e61198275511b2d993e9  ./desktop/command-feedback.mjs
@@ -80,7 +80,7 @@ de77720430505ec3e1adf5d175e15284569fdea393b1f61ac6f57bfc73bd6f26  ./desktop/hand
 df339b9f53050578d0c566213b148b9d39733e133deec1191ab07fc5b7e82a44  ./README.md
 df9284b8de85136eaa3e68a187c9c67e0f44f8719be3196efdb8ff76f65d6b84  ./desktop/handoff-dom.mjs
 e071c32172cb150ff741373101079c32bdfd61fb12e3ba9d0ecd5df947b8ff4a  ./desktop/packaging/卸载.bat
-e35a995376476d0b56938dcb1df4e8289adcf6716be7b9f3fe70f1bb86f6a28b  ./desktop/toolbar-agent.mjs
+826e482f8ed8ae9e2af7fdfd19dcce62fffe70e4e213e0db2c635306efa748a4  ./desktop/toolbar-agent.mjs
 e393172e52aa0ad875db660e5c23635346ae6b582b3e6b27f9e6546ca8bc017f  ./desktop/runtime-tools.test.mjs
 e54f5cb632dc034bdf2eaf4f23731545531f0559243e38fca851965894678e3e  ./desktop/handoff-executor.test.mjs
 eaf7e9becc801a92d08631fc86dc9b5e6524fdc15f9050a44f2cb4b3914297ad  ./desktop/feature-gates.test.mjs
