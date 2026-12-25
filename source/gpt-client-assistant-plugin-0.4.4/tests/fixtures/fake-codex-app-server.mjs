@@ -17,6 +17,13 @@ lines.on("line", (line) => {
     { id: "thr_fork_123456789", sessionId: "root_session_12345678", status: { type: "idle" }, modelProvider: "openai", updatedAt: 1_899_000_000 },
     { id: "thr_fork_987654321", sessionId: "root_session_12345678", status: { type: "idle" }, modelProvider: "openai", updatedAt: 1_898_000_000 }
   ] } });
+  if (method === "thread/read") return send({ id, result: { thread: { id: params.threadId, status: { type: "active", activeFlags: [] }, ephemeral: false } } });
+  if (method === "thread/turns/list") {
+    if (params.cursor === "older-turns") {
+      return send({ id, result: { data: [{ id: "turn_older", status: "interrupted", items: [] }], nextCursor: null, backwardsCursor: null } });
+    }
+    return send({ id, result: { data: [{ id: "turn_latest", status: "completed", items: [] }], nextCursor: "older-turns", backwardsCursor: null } });
+  }
   if (method === "thread/loaded/list") return send({ id, result: { data: [] } });
   if (method === "thread/resume") return send({ id, result: { thread: { id: params.threadId, name: "Resumed thread", model: "gpt-6.1-sol", reasoningEffort: "high" } } });
   if (method === "thread/start") {

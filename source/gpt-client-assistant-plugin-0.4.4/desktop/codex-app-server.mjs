@@ -400,6 +400,38 @@ export class CodexAppServerClient extends EventEmitter {
     return snapshot;
   }
 
+  async readThread(threadId) {
+    const id = String(threadId || "").trim();
+    if (!id) throw new TypeError("A Codex thread ID is required");
+    const response = await this.request("thread/read", { threadId: id });
+    return response?.thread && typeof response.thread === "object" ? response.thread : null;
+  }
+
+  async listThreadTurns(threadId, { limit = 50, maxPages = 5, itemsView = "summary" } = {}) {
+    const id = String(threadId || "").trim();
+    if (!id) throw new TypeError("A Codex thread ID is required");
+    const pageLimit = Number.isInteger(limit) ? Math.max(1, Math.min(100, limit)) : 50;
+    const pageCountLimit = Number.isInteger(maxPages) ? Math.max(1, Math.min(20, maxPages)) : 5;
+    const view = ["notLoaded", "summary", "full"].includes(itemsView) ? itemsView : "summary";
+    const data = [];
+    let cursor = null;
+    let pages = 0;
+    do {
+      const params = {
+        threadId: id,
+        limit: pageLimit,
+        sortDirection: "desc",
+        itemsView: view,
+        ...(cursor ? { cursor } : {})
+      };
+      const response = await this.request("thread/turns/list", params);
+      if (Array.isArray(response?.data)) data.push(...response.data);
+      cursor = typeof response?.nextCursor === "string" && response.nextCursor ? response.nextCursor : null;
+      pages += 1;
+    } while (cursor && pages < pageCountLimit);
+    return { data, nextCursor: cursor, complete: cursor === null, pages };
+  }
+
   async startRoleTurn({ roleId, prompt, cwd, writableRoots = [cwd], model = null, timeoutMs = this.turnTimeoutMs } = {}) {
     if (!this.connected) throw new Error("Codex App Server is not connected");
     if (typeof roleId !== "string" || !/^[a-z\d_-]{2,40}$/i.test(roleId)) throw new TypeError("A valid team role ID is required");

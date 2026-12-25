@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -65,6 +65,58 @@ test("team workflow gates planner/research, implementer, then independent review
   const reviewerStart = events.findIndex((event) => event[0] === "started" && event[1] === "reviewer");
   assert.ok(plannerDone >= 0 && implementerStart > plannerDone);
   assert.ok(implementerDone > implementerStart && reviewerStart > implementerDone);
+});
+
+test("checkpoint verification reads existing role threads and turns without automatic redispatch", async (t) => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "gca-team-verify-"));
+  const batchDirectory = path.join(root, "team-batch-verify");
+  await mkdir(batchDirectory);
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const roleResults = {
+    planner: { status: "running", threadId: "thread_planner_12345678", turnId: "turn_planner_12345678" },
+    researcher: { status: "running", threadId: "thread_researcher_12345678", turnId: "turn_researcher_12345678" },
+    tester: { status: "running", threadId: "thread_tester_12345678", turnId: "turn_tester_12345678" }
+  };
+  await writeFile(path.join(batchDirectory, "batch-state.json"), JSON.stringify({
+    batchId: "team-batch-verify-1",
+    status: "running",
+    roleResults
+  }), "utf8");
+  const readThreads = [];
+  const readTurns = [];
+  const appServer = {
+    connected: true,
+    async readThread(threadId) {
+      readThreads.push(threadId);
+      return { id: threadId, status: { type: threadId.includes("researcher") ? "active" : "idle" } };
+    },
+    async listThreadTurns(threadId) {
+      readTurns.push(threadId);
+      const turnId = threadId.includes("planner") ? "turn_planner_12345678"
+        : threadId.includes("researcher") ? "turn_researcher_12345678" : "turn_tester_12345678";
+      const status = threadId.includes("planner") ? "completed"
+        : threadId.includes("researcher") ? "inProgress" : "interrupted";
+      return { data: [{ id: turnId, status }], complete: true, nextCursor: null };
+    }
+  };
+  const orchestrator = createCodexTeamOrchestrator({ appServer, now: () => Date.parse("2026-12-25T03:00:00.000Z") });
+  const verified = await orchestrator.verifyBatchCheckpoint(batchDirectory);
+  assert.equal(verified.batchId, "team-batch-verify-1");
+  assert.equal(verified.status, "unverified");
+  assert.equal(verified.recoveryRequired, true);
+  assert.deepEqual(Object.fromEntries(Object.entries(verified.roleResults).map(([id, result]) => [id, result.status])), {
+    planner: "completed",
+    researcher: "running",
+    tester: "interrupted"
+  });
+  assert.equal(verified.verification.verifiedCount, 3);
+  assert.equal(readThreads.length, 3);
+  assert.equal(readTurns.length, 3);
+  assert.match(verified.recoveryGuidance, /不会自动重派/);
+  const persisted = JSON.parse(await readFile(path.join(batchDirectory, "batch-state.json"), "utf8"));
+  assert.equal(persisted.status, "unverified");
+  assert.equal(persisted.checkpointPath, path.join(batchDirectory, "batch-state.json"));
+  assert.equal(persisted.verifiedAt, "2026-12-25T03:00:00.000Z");
 });
 
 test("a failed prerequisite blocks dependent stages but preserves completed independent role results", async (t) => {

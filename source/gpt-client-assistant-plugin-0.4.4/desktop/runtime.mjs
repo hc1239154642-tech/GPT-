@@ -32,8 +32,13 @@ const COMPLEXITY_LEVELS = new Map([
 const FEATURE_NAMES = new Set(["monitor", "team", "handoff", "memory", "pua"]);
 const FEATURE_ACTIONS = {
   "task.start": "monitor",
+  "task.set-objective": "monitor",
+  "task.set-valid-report": "monitor",
+  "task.set-progress": "monitor",
+  "task.complete": "monitor",
   "monitor.start": "monitor",
   "monitor.resume": "monitor",
+  "retry.record": "monitor",
   "retry.submit": "monitor",
   "handoff.generate": "handoff",
   "handoff.retry": "handoff",

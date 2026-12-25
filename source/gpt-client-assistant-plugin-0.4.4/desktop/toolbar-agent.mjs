@@ -5,6 +5,7 @@ import path from "node:path";
 import os from "node:os";
 import { AssistantRuntime } from "./runtime.mjs";
 import { createCodexAppServerClient } from "./codex-app-server.mjs";
+import { isFeatureEnabled } from "./feature-gates.mjs";
 import { readCodexProviderConfig } from "./codex-provider-config.mjs";
 import { createCodexTeamOrchestrator } from "./codex-team-orchestrator.mjs";
 import { createCdpHandoffAdapter } from "./cdp-handoff-adapter.mjs";
@@ -33,13 +34,6 @@ const HEALTH_PATH = path.join(
 const ACTIONS = JSON.parse(await readFile(path.join(HERE, "actions.json"), "utf8"));
 
 const stateExpression = (state) => `(${installToolbar.toString()})(${JSON.stringify(ACTIONS)},${JSON.stringify(state)},${buildPuaPrompt.toString()})`;
-function isFeatureEnabled(state, feature) {
-  const controls = state?.controls || {};
-  const globalEnabled = controls.featuresEnabled?.value ?? controls.featuresEnabled;
-  const setting = controls.features?.[feature];
-  const enabled = setting?.value ?? setting;
-  return globalEnabled !== false && enabled !== false;
-}
 const readOnlyExpression = readOnlyPageExpression();
 const queueExpression = `(() => {
   if (!Array.isArray(window.__gcaCommandQueue)) return [];
@@ -171,7 +165,10 @@ const teamOrchestrator = createCodexTeamOrchestrator({
   },
   onBatchCompleted: async (batch) => {
     await runtime.dispatch({ type: "team.record", event: `app-server-batch-${batch.status}`, detail: {
-      batchId: batch.batchId, roles: batch.roles, roleResults: batch.roleResults, error: batch.error
+      batchId: batch.batchId, roles: batch.roles, roleResults: batch.roleResults, error: batch.error,
+      batchDirectory: batch.batchDirectory, checkpointPath: batch.checkpointPath,
+      status: batch.status, createdAt: batch.createdAt, completedAt: batch.completedAt,
+      summary: Object.entries(batch.roleResults || {}).map(([roleId, result]) => `${roleId}: ${result.status}`).join("；")
     } });
   }
 });
@@ -451,7 +448,8 @@ async function dispatchTeamCommand(command) {
   }
   await runtime.dispatch({ type: "team.record", event: "app-server-team-batch-created", detail: {
     batchId, mode: "app-server", roles: enabledRoles.map((role) => role.id),
-    workingDirectory: resolvedWorkingDirectory, batchDirectory: batch.batchDirectory
+    workingDirectory: resolvedWorkingDirectory, batchDirectory: batch.batchDirectory,
+    checkpointPath: batch.checkpointPath, status: batch.status, createdAt: batch.createdAt
   } });
   if (["failed", "unverified"].includes(batch.status)) {
     throw new Error(batch.status === "unverified"
@@ -459,6 +457,36 @@ async function dispatchTeamCommand(command) {
       : "团队批次已记录，但首阶段没有角色成功启动；请查看各角色失败回执，不要直接重复派发。");
   }
   return { batchId, mode: "app-server", status: batch.status, roles: batch.roles, batchDirectory: batch.batchDirectory };
+}
+
+async function verifyLatestTeamBatch() {
+  const state = await runtime.snapshot();
+  const records = Array.isArray(state.team?.records) ? state.team.records : [];
+  const latest = [...records].reverse().find((record) =>
+    typeof record?.detail?.batchDirectory === "string" && record.detail.batchDirectory
+  );
+  if (!latest) throw new Error("TEAM_BATCH_CHECKPOINT_NOT_FOUND: 没有可核验的团队批次记录");
+  if (!appServerClient.health().connected) await appServerClient.connect();
+  const verified = await teamOrchestrator.verifyBatchCheckpoint(latest.detail.batchDirectory);
+  const roleSummary = Object.entries(verified.roleResults || {})
+    .map(([roleId, result]) => `${roleId}: ${result.status}`)
+    .join("；") || "暂无角色轮次";
+  const summary = `宿主核验结果：${roleSummary}。 ${verified.recoveryGuidance || ""}`.trim();
+  await runtime.dispatch({
+    type: "team.record",
+    event: "app-server-batch-verified",
+    detail: {
+      batchId: verified.batchId || latest.detail.batchId || null,
+      batchDirectory: latest.detail.batchDirectory,
+      checkpointPath: verified.checkpointPath || latest.detail.checkpointPath || null,
+      status: verified.status,
+      roleResults: verified.roleResults,
+      verifiedAt: verified.verifiedAt,
+      recoveryRequired: verified.recoveryRequired,
+      summary
+    }
+  });
+  return verified;
 }
 
 function actionForCommand(command) {
@@ -533,7 +561,7 @@ async function applyCommand(rawCommand, target) {
   if (command.type === "team.dispatch") {
     try {
       const featureState = await runtime.snapshot();
-      if (!isFeatureEnabled(featureState, "team")) throw new Error("The team feature is disabled in local settings");
+      if (!isFeatureEnabled(featureState, command.type)) throw new Error("The team feature is disabled in local settings");
       await dispatchTeamCommand(command);
       await publishCommandResult(target, command, true);
     } catch (error) {
@@ -542,6 +570,27 @@ async function applyCommand(rawCommand, target) {
       log("团队角色派发未完成。", errorCode, safeErrorSummary(error));
       await publishCommandResult(target, command, false, errorCode);
     }
+    return;
+  }
+  if (command.type === "team.batch.verify") {
+    try {
+      const featureState = await runtime.snapshot();
+      if (!isFeatureEnabled(featureState, command.type)) throw new Error("The team feature is disabled in local settings");
+      await verifyLatestTeamBatch();
+      await publishCommandResult(target, command, true);
+    } catch (error) {
+      const errorCode = sanitizedErrorCode(error);
+      lastErrorCode = errorCode;
+      log("团队批次核验未完成。", errorCode, safeErrorSummary(error));
+      await publishCommandResult(target, command, false, errorCode);
+    }
+    return;
+  }
+  const featureState = await runtime.snapshot();
+  if (!isFeatureEnabled(featureState, command.type)) {
+    const errorCode = "FEATURE_DISABLED";
+    lastErrorCode = errorCode;
+    await publishCommandResult(target, command, false, errorCode);
     return;
   }
   const action = actionForCommand(command);

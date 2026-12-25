@@ -362,6 +362,101 @@ export class CodexTeamOrchestrator {
     return this.#publicBatch(state);
   }
 
+  async verifyBatchCheckpoint(batchDirectory) {
+    const activeBatch = [...this.batches.values()].find((state) =>
+      state.batchDirectory === batchDirectory && state.status === "running"
+    );
+    if (activeBatch) throw new Error("A live team batch is still owned by this orchestrator; wait for it instead of verifying its checkpoint.");
+    if (this.appServer.connected === false) throw new Error("Codex App Server is not connected");
+    if (typeof this.appServer.readThread !== "function" || typeof this.appServer.listThreadTurns !== "function") {
+      throw new TypeError("Codex App Server thread-read and turn-history APIs are required for checkpoint verification");
+    }
+
+    const checkpoint = await readTeamBatchCheckpoint(batchDirectory);
+    const observedAt = new Date(this.now()).toISOString();
+    const entries = Object.entries(checkpoint.roleResults || {});
+    const verifiedEntries = await Promise.all(entries.map(async ([roleId, roleResult]) => {
+      const threadId = typeof roleResult?.threadId === "string" ? roleResult.threadId : null;
+      const turnId = typeof roleResult?.turnId === "string" ? roleResult.turnId : null;
+      if (!threadId || !turnId) {
+        return [roleId, {
+          ...roleResult,
+          status: "unverified",
+          verification: { source: "codex-app-server", observedAt, verified: false, reason: "missing-thread-or-turn-id" }
+        }];
+      }
+      try {
+        const [thread, turns] = await Promise.all([
+          this.appServer.readThread(threadId),
+          this.appServer.listThreadTurns(threadId, { limit: 50, maxPages: 5, itemsView: "summary" })
+        ]);
+        const turn = Array.isArray(turns?.data) ? turns.data.find((item) => item?.id === turnId) : null;
+        const turnStatus = typeof turn?.status === "string" ? turn.status : "not-found";
+        const status = turnStatus === "completed" ? "completed"
+          : turnStatus === "interrupted" ? "interrupted"
+            : turnStatus === "failed" ? "failed"
+              : turnStatus === "inProgress" ? "running" : "unverified";
+        const verified = Boolean(turn) && status !== "unverified";
+        return [roleId, {
+          ...roleResult,
+          status,
+          verification: {
+            source: "codex-app-server",
+            observedAt,
+            verified,
+            threadStatus: thread?.status?.type || "unknown",
+            turnStatus,
+            historyComplete: turns?.complete === true
+          }
+        }];
+      } catch (error) {
+        return [roleId, {
+          ...roleResult,
+          status: "unverified",
+          verification: {
+            source: "codex-app-server",
+            observedAt,
+            verified: false,
+            error: safeSummary(error?.message || error)
+          }
+        }];
+      }
+    }));
+
+    const roleResults = Object.fromEntries(verifiedEntries);
+    const statuses = Object.values(roleResults).map((result) => result.status);
+    const allCompleted = statuses.length > 0 && statuses.every((status) => status === "completed");
+    const hasUnknownOrActive = statuses.some((status) => status === "unverified" || status === "running");
+    const status = allCompleted ? "completed" : hasUnknownOrActive ? "unverified" : "partial";
+    const updated = {
+      ...checkpoint,
+      checkpointPath: path.join(batchDirectory, "batch-state.json"),
+      status,
+      roleResults,
+      verifiedAt: observedAt,
+      recoveryRequired: !allCompleted,
+      verification: {
+        source: "codex-app-server",
+        observedAt,
+        roleCount: statuses.length,
+        verifiedCount: Object.values(roleResults).filter((result) => result.verification?.verified === true).length
+      },
+      recoveryGuidance: allCompleted
+        ? "所有角色的 threadId/turnId 均已由宿主核验为 completed；仍需检查报告和产物后再确认批次完成。"
+        : "已读取已有线程和轮次状态；运行中、失败、中断或无法核验的角色不会自动重派。检查角色报告和线程状态，人工确认后再决定下一步。"
+    };
+    const checkpointPath = path.join(batchDirectory, "batch-state.json");
+    const temporaryPath = `${checkpointPath}.${process.pid}.${randomUUID()}.verify.tmp`;
+    try {
+      await writeFile(temporaryPath, `${JSON.stringify(updated, null, 2)}\n`, { encoding: "utf8", mode: 0o600, flag: "wx" });
+      await rename(temporaryPath, checkpointPath);
+    } catch (error) {
+      await rm(temporaryPath, { force: true }).catch(() => {});
+      throw error;
+    }
+    return updated;
+  }
+
   getBatch(batchId) {
     const state = this.batches.get(batchId);
     return state ? this.#publicBatch(state) : null;

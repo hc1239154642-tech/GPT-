@@ -1199,7 +1199,15 @@ test("team panel removes obsolete per-role foreground-session binding controls",
         }
       },
       controls: {},
-      team: { roles: [] }
+      team: {
+        roles: [],
+        totalRecords: 1,
+        records: [{
+          event: "app-server-team-batch-created",
+          createdAt: "2026-12-25T02:00:00.000Z",
+          detail: { batchId: "team-batch-verify-1", batchDirectory: "C:\\GCA-Team-Output\\team-batch-verify-1" }
+        }]
+      }
     });
     const toolbar = document.getElementById("gpt-client-assistant-toolbar-root");
     clickButton(toolbar, "团队");
@@ -1209,6 +1217,9 @@ test("team panel removes obsolete per-role foreground-session binding controls",
     assert.match(toolbar.shadowRoot.textContent, /App Server 启动器来源/);
     assert.match(toolbar.shadowRoot.textContent, /standalone-install/);
     assert.match(toolbar.shadowRoot.textContent, /独立线程团队执行/);
+    assert.match(toolbar.shadowRoot.textContent, /核验最近批次（不重派）/);
+    clickButton(toolbar, "核验最近批次（不重派）");
+    assert.ok(globalThis.window.__gcaCommandQueue.some((command) => command.type === "team.batch.verify"));
   });
 });
 

@@ -741,12 +741,14 @@ export function installToolbar(actionsConfig, runtimeState = null, buildPuaPromp
     } else {
       recentRecords.forEach((record) => {
         const row = createElement("div", "team-record-row");
-        const title = record?.title || record?.type || record?.kind || "团队记录";
-        const status = record?.status || "已记录";
+        const title = record?.title || record?.event || record?.type || record?.kind || "团队记录";
+        const status = record?.status || record?.detail?.status || "已记录";
         const time = formatMetricTime(record?.createdAt || record?.updatedAt || record?.timestamp);
+        const summary = record?.summary || record?.detail?.summary || record?.detail?.recoveryGuidance
+          || (record?.detail?.batchId ? `批次：${record.detail.batchId}` : null);
         row.appendChild(createElement("p", "team-record-title", String(title) + " · " + String(status)));
         row.appendChild(createElement("p", "muted", "时间：" + time));
-        if (record?.summary || record?.detail) row.appendChild(createElement("p", "muted", String(record.summary || record.detail).slice(0, 500)));
+        if (summary) row.appendChild(createElement("p", "muted", String(summary).slice(0, 500)));
         recordsList.appendChild(row);
       });
     }
@@ -848,6 +850,22 @@ export function installToolbar(actionsConfig, runtimeState = null, buildPuaPromp
       setPanelNotice(ui, "已提交 App Server 团队启动请求；各角色取得线程与轮次回执后才显示为运行中。");
     });
     dispatchSection.appendChild(dispatch);
+    const latestBatchRecord = [...teamRecords].reverse().find((record) =>
+      typeof record?.detail?.batchDirectory === "string" && record.detail.batchDirectory
+    );
+    const verifyBatch = createElement("button", "button secondary", "核验最近批次（不重派）");
+    verifyBatch.type = "button";
+    verifyBatch.disabled = !serverConnected || !teamFeatureEnabled || !latestBatchRecord;
+    verifyBatch.title = !teamFeatureEnabled
+      ? "团队功能已在本地关闭"
+      : !latestBatchRecord ? "暂无带有检查点路径的团队批次记录"
+        : serverConnected ? "只读取既有 threadId / turnId 状态，不自动重启或重派角色"
+          : "等待本机 Codex App Server 连接成功";
+    verifyBatch.addEventListener("click", () => {
+      enqueue("team.batch.verify", {});
+      setPanelNotice(ui, "正在读取最近批次的宿主线程和轮次状态；不会自动重派角色。");
+    });
+    dispatchSection.appendChild(verifyBatch);
     section.appendChild(dispatchSection);
 
     const teamToggleLabel = createElement("label", "form-row form-check");

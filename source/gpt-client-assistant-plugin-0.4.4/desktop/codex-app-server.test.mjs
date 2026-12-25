@@ -115,6 +115,19 @@ test("status snapshot separates account usage, rate limits, loaded threads and t
   });
 });
 
+test("stored thread and turn history can be verified without resuming or mutating the thread", async () => {
+  await withClient(async (client) => {
+    const thread = await client.readThread("thr_existing_12345678");
+    assert.equal(thread.id, "thr_existing_12345678");
+    assert.equal(thread.status.type, "active");
+    const turns = await client.listThreadTurns("thr_existing_12345678", { limit: 1, maxPages: 3 });
+    assert.deepEqual(turns.data.map((turn) => turn.id), ["turn_latest", "turn_older"]);
+    assert.deepEqual(turns.data.map((turn) => turn.status), ["completed", "interrupted"]);
+    assert.equal(turns.pages, 2);
+    assert.equal(turns.complete, true);
+  });
+});
+
 test("team role turn returns actual thread and turn identities plus completion evidence", async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), "gca-app-server-"));
   try {

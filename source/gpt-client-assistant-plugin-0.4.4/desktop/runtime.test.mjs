@@ -102,6 +102,10 @@ test("feature switches persist, block disabled actions, and safely pause active 
   assert.equal(disabled.task.status, "paused");
   assert.equal(disabled.task.nextInspectionAt, null);
   await assert.rejects(runtime.dispatch({ type: "monitor.start" }), /monitor feature is disabled/);
+  await assert.rejects(runtime.dispatch({ type: "task.set-objective", objective: "should be blocked" }), /monitor feature is disabled/);
+  await assert.rejects(runtime.dispatch({ type: "task.set-progress", completedItems: [], pendingItems: [] }), /monitor feature is disabled/);
+  await assert.rejects(runtime.dispatch({ type: "task.complete", confirmedBy: "test" }), /monitor feature is disabled/);
+  await assert.rejects(runtime.dispatch({ type: "retry.record", outcome: "progress" }), /monitor feature is disabled/);
   await assert.rejects(runtime.dispatch({ type: "handoff.generate" }), /handoff feature is disabled/);
 
   await runtime.dispatch({ type: "controls.set-features-enabled", enabled: true });
