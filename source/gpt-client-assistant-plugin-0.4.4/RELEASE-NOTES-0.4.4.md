@@ -49,8 +49,8 @@
 - Linux：296 项，295 PASS、0 FAIL、1 Windows-only SKIP。
 - Windows：296 项，296 PASS、0 FAIL、0 SKIP。
 - Windows 打包、安装回滚及完整性清单校验：PASS。
-- 95 个归档条目；ZIP SHA-256：`4D9CDA2A31AA106C50464C888B05F01E6A58DE72D78761BB44715A1810B63E05`。
-- CI artifact digest：`08aab968ef9000df1ae7a44a292bde5028d5d31f16028a05ebc8aa942c2ba68e`。
+- 95 个归档条目；ZIP SHA-256 以最终 GitHub Actions 打包日志为准。
+- CI artifact digest 以对应 GitHub Actions artifact 元数据为准。
 
 ### 仍需真实宿主验收
 
