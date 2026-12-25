@@ -28,7 +28,9 @@ export function createCdpEvaluationError(details) {
   const description = typeof exception.description === "string" ? exception.description.split(/[\r\n]/, 1)[0] : "";
   const className = typeof exception.className === "string" ? exception.className : "";
   const text = typeof details?.text === "string" ? details.text : "";
-  const normalizedDescription = className ? description.replace(new RegExp(`^${className.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\const detail = description || (className && text ? `${className}: ${text}` : className || text || "Renderer evaluation failed");")}:\\\\s*`), "") : description;
+  const normalizedDescription = className && description.startsWith(`${className}:`)
+    ? description.slice(className.length + 1).trimStart()
+    : description;
   const detail = normalizedDescription || (className && text ? `${className}: ${text}` : className || text || "Renderer evaluation failed");
   const line = Number.isInteger(details?.lineNumber) ? details.lineNumber + 1 : null;
   const column = Number.isInteger(details?.columnNumber) ? details.columnNumber + 1 : null;
