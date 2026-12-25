@@ -10,7 +10,7 @@
 | 默认分支 | `main`（未修改） |
 | Batch 2 来源提交 | `5df2177cbdbcea3cb195ac33c8af64c585de6aa9` |
 | 产品源码基线 Commit | `b32cf0666eb8c53a4bacf12f0e0dffd633916eec` |
-| 当前已验证产品源码/包提交 | `9e2713f5d32d82225be4932f44d3363edaeacddb` |
+| 当前已验证产品源码/包提交 | `d6de15eb44decd6b0a6e012542566f68b37ac60f` |
 | 开发分支 | `work/gca-0.4.4-source-extract` |
 | PR | [#1](https://github.com/hc1239154642-tech/GPT-/pull/1) |
 | PR base | `baseline/gca-0.4.4-batch2` |
@@ -21,9 +21,9 @@
 ## 最新自动化证据
 
 - Workflow：GPT Client Assistant 0.4.4 regression
-- Run：[#98 / 51728050599](https://github.com/hc1239154642-tech/GPT-/actions/runs/51728050599)
-- checkout HEAD：`9e2713f5d32d82225be4932f44d3363edaeacddb`
-- Linux 与 Windows 两个 Job 均 SUCCESS。
+- Run：[#100 / 51728241725](https://github.com/hc1239154642-tech/GPT-/actions/runs/51728241725)
+- checkout HEAD：`cfaa6566d150ef11719c12c17ffcd4394b37a9ab`
+- Run #100 Linux 与 Windows 两个 Job 均 SUCCESS。
 
 | 检查 | 结果 |
 |---|---|
@@ -39,13 +39,13 @@ Windows 专项覆盖 10 个 PowerShell 脚本、5 个 BAT 入口、Node runtime 
 ## 当前制品身份
 
 - Artifact：`gpt-client-assistant-plugin-0.4.4-fixed`
-- [下载最新 0.4.4 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51728050599/artifacts/17824999103)
-- Artifact ID：`17824999103`
+- [下载最新 0.4.4 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51728241725/artifacts/17825084256)
+- Artifact ID：`17825084256`
 - ZIP 条目：95
-- ZIP 大小：320,317 bytes
-- ZIP SHA-256：`5945DF2830112C3B7C6C55CCDE90D759313738265061B148BD1087F39BEBABC8`
-- GitHub Artifact digest：`sha256:b4d1bc51c8040d472aaf10196e79fc3acc36c50052b4268b524b663dc4084451`
-- 创建时间：2026-12-25 04:57 UTC；预计过期：2027-01-08 04:57 UTC。
+- ZIP 大小：320,909 bytes
+- ZIP SHA-256：`381E9580CABA3888CE20E2FB7485081C87F11E0AF43DC0D41E077720C125EAF3`
+- GitHub Artifact digest：`sha256:6bae42feb3611696f9007cca50c0f967011f4d866c11334859f55e0a16f16ed9`
+- 创建时间：2026-12-25 04:59 UTC；预计过期：2027-01-08 04:59 UTC。
 
 ZIP 文件 SHA-256 与 GitHub 上传 Artifact digest 是不同层级的摘要，不可互换。
 
@@ -55,7 +55,7 @@ ZIP 文件 SHA-256 与 GitHub 上传 Artifact digest 是不同层级的摘要，
 - Codex App Server：CLI 启动器发现、既有 thread/turn 只读读取、历史分页、持久化批次核验；核验不自动重派。
 - 账号用量：识别 `account/read` 的 `apiKey` 认证类型；API-key-only 不支持 `account/usage/read` 时明确显示不可读取原因，不以本机线程统计替代。
 - 恢复身份：批次核验同时校验 threadId 和 turnId；thread/read 身份不匹配时拒绝核销为完成，标记 `unverified`。
-- 面板刷新：心跳更新不重建未变化的状态面板 DOM，保留展开状态和滚动位置；拖动期间不触发自动回位，序列化失败使用确定性 fallback，避免心跳造成刷新抖动。
+- 面板刷新：心跳更新不重建未变化的状态面板 DOM，保留展开状态和滚动位置；拖动期间不触发自动回位；刷新 fallback 使用确定性值，避免心跳造成抖动。
 
 ## 仍未关闭的真实宿主门禁
 

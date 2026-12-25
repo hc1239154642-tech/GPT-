@@ -10,7 +10,6 @@
 - 状态栏字段开关、来源/范围/观察时间展示和持久化回归；账号累计 Token 不使用本机线程数据冒充。
 - 修复“更多工具与本地偏好”面板入口；主要操作入口集中并支持响应式换行。
 - 累计记录默认折叠；浮动面板独立保存位置、标题栏拖动和边界约束。
-- 修复状态面板在后台心跳下反复重建导致闪烁、折叠区复位的问题；无实质数据变化不重建内容，数据更新时保留展开状态和滚动位置；拖动期间不覆盖用户实时坐标。
 - 心跳刷新不重建未变化的状态面板 DOM，保留展开区和滚动位置；拖动期间不会自动回位。
 - Codex CLI 启动器发现覆盖显式环境变量、Windows 独立安装位置、CODEX_HOME 和 PATH。
 - App Server 增加既有 thread/turn 只读读取、轮次历史分页和持久化批次核验；核验不会自动重新派发角色。
@@ -30,11 +29,11 @@
 
 ## 最新制品
 
-- GitHub Actions Run：[#98](https://github.com/hc1239154642-tech/GPT-/actions/runs/51728050599)
+- GitHub Actions Run：[#100](https://github.com/hc1239154642-tech/GPT-/actions/runs/51728241725)
 - Artifact：`gpt-client-assistant-plugin-0.4.4-fixed`
-- [下载最新 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51728050599/artifacts/17824999103)
-- ZIP SHA-256：`5945DF2830112C3B7C6C55CCDE90D759313738265061B148BD1087F39BEBABC8`
-- Artifact digest：`sha256:b4d1bc51c8040d472aaf10196e79fc3acc36c50052b4268b524b663dc4084451`
+- [下载最新 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51728241725/artifacts/17825084256)
+- ZIP SHA-256：`381E9580CABA3888CE20E2FB7485081C87F11E0AF43DC0D41E077720C125EAF3`
+- Artifact digest：`sha256:6bae42feb3611696f9007cca50c0f967011f4d866c11334859f55e0a16f16ed9`
 
 ## 未完成的发布门禁
 
