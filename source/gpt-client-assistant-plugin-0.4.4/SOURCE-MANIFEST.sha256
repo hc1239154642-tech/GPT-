@@ -45,7 +45,7 @@ e54f5cb632dc034bdf2eaf4f23731545531f0559243e38fca851965894678e3e  ./desktop/hand
 0ec458c1298ab4ca4a3cf2689e484d5c4392520291eae5ea614036e248af4114  ./desktop/host-adapter.mjs
 6ca2f379521c74415733b5f774748cbe6d11ae128b854b284739aa1203a4ff75  ./desktop/host-adapter.test.mjs
 a3294c8719324659e5d22ed5f88e2d8bf65da486133829c0dfd8130372bba15a  ./desktop/injector.mjs
-02ca4fd058b727f793ff36184866da7bb3336477fb82c40dc01eb990c4749685  ./desktop/injector.test.mjs
+88baf56d6412092af893fb456cd6ec97203b7ad31b05be5b413c076064862318  ./desktop/injector.test.mjs
 bf2357bcd89ead1ca0425bf2d08dede38427e85e7cdfa26abd54e99a87fdddb6  ./desktop/launch-with-toolbar.ps1
 b74df4a9fd9d3b5dbaa4eb0769f80514d2524d2312db02236568dd93ab4bc18d  ./desktop/orchestration-profile.mjs
 8b55adf08e58836dcc38a00e5f138a351a3bb607057bd99919e3b49a52dec866  ./desktop/packaging/GPT客户端助手.exe

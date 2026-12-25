@@ -503,7 +503,7 @@ test("cumulative records start collapsed and remember independent section expans
     assert.equal(JSON.parse(globalThis.window.localStorage.getItem("gca-toolbar-panel-sections-v1"))["team.records"], true);
 
     clickButton(toolbar, "更多工具");
-    assert.equal(ui.preferencesDetails.open, false);
+    assert.equal(ui.preferencesDetails.open, true, "feature settings are visible on first open");
     ui.preferencesDetails.open = true;
     ui.preferencesDetails.dispatch("toggle");
     assert.equal(JSON.parse(globalThis.window.localStorage.getItem("gca-toolbar-panel-sections-v1"))["tools.preferences"], true);
@@ -1576,6 +1576,7 @@ test("feature checkboxes persist local settings and disable their real action bu
     ui.puaEnabledCheckbox.checked = false;
     ui.puaEnabledCheckbox.dispatch("change");
     assert.ok(globalThis.window.__gcaCommandQueue.some(({ type, enabled }) => type === "controls.set-pua" && enabled === false));
+    globalThis.window.__gcaCommandQueue.length = 0;
 
     ui.featuresEnabledCheckbox.checked = false;
     ui.featuresEnabledCheckbox.dispatch("change");
