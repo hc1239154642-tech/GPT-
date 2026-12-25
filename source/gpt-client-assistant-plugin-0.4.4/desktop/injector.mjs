@@ -1079,6 +1079,24 @@ export function installToolbar(actionsConfig, runtimeState = null, buildPuaPromp
         option.value = profile.providerId; option.selected = profile.active; selector.appendChild(option);
       }
       providerSection.appendChild(selector);
+      const addHeading = createElement("h4", "section-title", "添加 Provider 历史配置");
+      const profileInputs = {};
+      for (const [key, label, placeholder] of [["providerId", "配置 ID", "例如 apifuli"], ["name", "显示名称", "例如 APIFuli"], ["baseUrl", "Base URL", "https://api.example.com/v1"], ["envKeyName", "API Key 环境变量名", "例如 APIFULI_API_KEY"], ["model", "默认模型", "例如 gpt-6.3-astra"]]) {
+        const input = createElement("input", "session-input provider-profile-input");
+        input.type = "text"; input.placeholder = placeholder; input.setAttribute("aria-label", label);
+        profileInputs[key] = input; providerSection.appendChild(input);
+      }
+      const wireApi = createElement("select", "session-input provider-wire-api");
+      for (const value of ["responses", "chat"]) { const option = createElement("option", "", value); option.value = value; wireApi.appendChild(option); }
+      wireApi.setAttribute("aria-label", "Provider 协议"); providerSection.appendChild(wireApi);
+      providerSection.appendChild(addHeading);
+      const addProfile = makeButton("保存新 Provider 配置", "只保存配置元数据；API Key 必须预先配置在系统环境变量中");
+      addProfile.addEventListener("click", () => {
+        const profile = {}; for (const [key, input] of Object.entries(profileInputs)) profile[key] = input.value.trim();
+        profile.wireApi = wireApi.value;
+        enqueue("provider.save", { profile });
+      });
+      providerSection.appendChild(addProfile);
       const save = makeButton("保存当前配置到历史", "保存当前 Provider 元数据，不保存密钥");
       save.addEventListener("click", () => enqueue("provider.save-current"));
       const activate = makeButton("切换到所选 Provider", "更新 Codex config.toml 的当前 Provider");
