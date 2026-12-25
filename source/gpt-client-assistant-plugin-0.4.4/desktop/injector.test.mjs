@@ -226,6 +226,15 @@ test("missing host state renders unavailable values instead of sample telemetry"
   });
 });
 
+test("dynamic report panel shows revision and expandable evidence history", () => {
+  withFakeDom((document) => {
+    const state={task:{status:"running",dynamicReport:{revision:2,historyCount:1,generatedAt:"2026-12-25T02:00:00.000Z",objective:"维护动态报告版本",selectedSessionId:"session-current",status:"running",successfulInspections:1,missedInspections:0,completedItems:[],pendingItems:[],retryAttempts:[],nextAction:"继续验证"},dynamicReportHistory:[{revision:1,generatedAt:"2026-12-25T01:00:00.000Z",status:"running",source:"local-runtime",snapshot:{nextAction:"等待巡检"}}]},host:{}};
+    installToolbar(baseConfig,state);const toolbar=document.getElementById("gpt-client-assistant-toolbar-root");clickButton(toolbar,"状态");
+    const text=toolbar.shadowRoot.textContent;
+    assert.match(text,/报告版本/);assert.match(text,/v2 · 历史 1/);assert.match(text,/历史版本 1/);assert.match(text,/v1/);assert.match(text,/等待巡检/);
+  });
+});
+
 test("status panel exposes an explicit read-only host status request", () => {
   withFakeDom((document) => {
     installToolbar(baseConfig, { task: { status: "idle" }, host: {} });

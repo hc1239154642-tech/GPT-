@@ -650,6 +650,26 @@ export function installToolbar(actionsConfig, runtimeState = null, buildPuaPromp
     appendDatumRow(section, "报告生成时间", report.generatedAt
       ? { value: formatDate(report.generatedAt), status: "available", source: "local-runtime-dynamic-report" }
       : { value: "不可读取", status: "unavailable", source: "运行时报告未提供" });
+    const reportHistory = Array.isArray(state.task?.dynamicReportHistory) ? state.task.dynamicReportHistory : [];
+    appendDatumRow(section, "报告版本", Number.isInteger(report.revision)
+      ? localTracked("v" + report.revision + " · 历史 " + reportHistory.length)
+      : { value: "不可读取", status: "unavailable", source: "运行时报告未提供版本号" });
+    if (reportHistory.length) {
+      const historyDetails = createElement("details", "dynamic-report-history");
+      historyDetails.appendChild(createElement("summary", "data-label", "历史版本 " + reportHistory.length));
+      const historyList = createElement("div", "dynamic-report-history-list");
+      reportHistory.slice(-(compact ? 3 : 10)).reverse().forEach((entry) => {
+        const revision = Number.isInteger(entry?.revision) ? "v" + entry.revision : "版本未知";
+        const when = entry?.generatedAt ? formatDate(entry.generatedAt) : "时间不可读取";
+        const status = statusText(entry?.status || "unknown");
+        const source = entry?.source || "来源不可读取";
+        const row = createElement("p", "muted", revision + " · " + status + " · " + when + " · " + source);
+        if (entry?.snapshot?.nextAction) row.title = "当时下一步：" + String(entry.snapshot.nextAction).slice(0, 500);
+        historyList.appendChild(row);
+      });
+      historyDetails.appendChild(historyList);
+      section.appendChild(historyDetails);
+    }
     appendDatumRow(section, "报告目标", report.objective
       ? localTracked(report.objective)
       : { value: "不可读取", status: "unavailable", source: "运行时报告未提供" });
@@ -1925,7 +1945,7 @@ Token 用量回执：${usage}`;
       format:"gpt-client-assistant-diagnostic",schemaVersion:1,pluginVersion:"0.4.4",
       generatedAt:new Date().toISOString(),description:String(description||"").trim().slice(0,4000),
       privacy:{secretsRedacted:true,conversationBodyIncluded:false,sessionAndThreadIdentifiersRedacted:true,note:"导出前仍应人工检查；本文件不会自动上传。"},
-      task:clean({taskId:task.taskId,objective:task.objective,status:task.status,startedAt:task.startedAt,stoppedAt:task.stoppedAt,stopReason:task.stopReason,progress:task.progress,dynamicReport:task.dynamicReport,retryExecution:task.retryExecution,retryReasons:task.retryReasons,history:(current.taskHistory||[]).slice(-10)}),
+      task:clean({taskId:task.taskId,objective:task.objective,status:task.status,startedAt:task.startedAt,stoppedAt:task.stoppedAt,stopReason:task.stopReason,progress:task.progress,dynamicReport:task.dynamicReport,dynamicReportHistory:(task.dynamicReportHistory||[]).slice(-30),retryExecution:task.retryExecution,retryReasons:task.retryReasons,history:(current.taskHistory||[]).slice(-10)}),
       host:clean({connection:host.connection,clientStatus:host.clientStatus,model:host.model,reasoning:host.reasoning,permissions:host.permissions,metrics:host.metrics,appServer:host.appServer,observations:(host.observations||[]).slice(-20)}),
       team:clean({enabled:current.team?.enabled,roles:(current.team?.roles||[]).map(role=>({id:role.id,enabled:role.enabled,dispatch:role.dispatch})),records:(current.team?.records||[]).slice(-30),totalRecords:current.team?.totalRecords}),
       handoff:clean(current.handoff||{}),
@@ -1954,7 +1974,7 @@ Token 用量回执：${usage}`;
     section.appendChild(createElement("p", "muted", "常用操作集中在同一行；屏幕较窄时自动换行。开关与本地偏好按需展开。"));
     const bugExportButton = makeButton("Bug 导出", "打开故障反馈、脱敏预览和诊断导出窗口");
     bugExportButton.addEventListener("click", () => {
-      const dialog = ui.diagnosticExportWindow?.isConnected ? ui.diagnosticExportWindow : createDiagnosticExportWindow(section, ui);
+      const dialog = ui.diagnosticExportWindow?.parentElement === section ? ui.diagnosticExportWindow : createDiagnosticExportWindow(section, ui);
       dialog.hidden = false;
     });
     section.appendChild(bugExportButton);
