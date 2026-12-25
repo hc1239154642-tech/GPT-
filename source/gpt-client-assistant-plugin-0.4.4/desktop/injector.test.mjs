@@ -662,7 +662,7 @@ test("first-level menu stays beside the composer, telemetry is a persistent stat
     assert.ok(collisionSafeTop + 26 <= 600 || collisionSafeTop >= 638, "metrics bar must not overlap the launcher after a vertical offset");
 
     const menuLabels = ui.topLayer.querySelectorAll("button").map((button) => button.textContent);
-    assert.deepEqual(menuLabels.slice(0, 4), ["工作台", "团队", "交接", "记忆"]);
+    assert.deepEqual(menuLabels.slice(0, 4), ["工作台", "团队", "任务", "记忆"]);
     assert.match(menuLabels[4], /^PUA(?:：|$)/);
     assert.equal(menuLabels[5], "设置");
     assert.equal(ui.operatingLayer.querySelectorAll("button").some((button) => button.textContent === "记忆"), false,
