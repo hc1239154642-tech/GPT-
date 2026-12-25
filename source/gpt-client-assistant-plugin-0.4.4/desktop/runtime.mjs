@@ -1262,6 +1262,7 @@ export class AssistantRuntime {
       throw new TypeError("A shared team output directory is required");
     }
     return this.#mutate((state, now) => {
+      if (!isFeatureEnabled(state, "team")) throw new Error("The team feature is disabled in local settings");
       if (state.team.enabled.value !== true) throw new Error("Team collaboration is not enabled");
       const currentSignature = createHash("sha256").update(JSON.stringify(state.task.dynamicReport ?? null)).digest("hex");
       if (currentSignature !== reportSignature) throw new Error("The shared dynamic report changed before role dispatch claimed it");
@@ -1315,6 +1316,7 @@ export class AssistantRuntime {
       throw new TypeError("A SHA-256 dynamic report signature is required");
     }
     return this.#mutate((state, now) => {
+      if (!isFeatureEnabled(state, "team")) throw new Error("The team feature is disabled in local settings");
       if (state.task.taskId !== taskId || state.task.dynamicReport?.taskId !== taskId) {
         throw new Error("The dynamic report changed before the role dispatch could start");
       }

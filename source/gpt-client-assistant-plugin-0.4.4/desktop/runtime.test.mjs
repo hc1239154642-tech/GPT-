@@ -1863,6 +1863,41 @@ test("team configuration is local, session availability requires host observatio
   assert.equal(final.team.records.at(-1).detail.index, 34);
 });
 
+test("team feature gates reject direct batch and role dispatch claims", async (t) => {
+  const { runtime } = await createHarness(t);
+  await runtime.recordHostObservation(
+    { connection: true, sessionId: TEST_SELECTED_SESSION_ID, openSessionIds: [TEST_SELECTED_SESSION_ID] },
+    { source: "cdp-target-list" }
+  );
+  await runtime.dispatch({ type: "team.save", enabled: true, roles: TEAM_ROLES.map((role) => ({
+    id: role.id, enabled: role.id === "planner", sessionId: null
+  })) });
+  const started = await runtime.dispatch({
+    type: "task.start", objective: "验证团队功能关闭后不能派发", selectedSessionId: TEST_SELECTED_SESSION_ID
+  });
+  const reportSignature = createHash("sha256").update(JSON.stringify(started.task.dynamicReport)).digest("hex");
+  await runtime.dispatch({ type: "controls.set-feature", feature: "team", enabled: false });
+  await assert.rejects(runtime.claimTeamDispatchBatch({
+    batchId: "team-disabled-batch-12345678", mode: "app-server", roleIds: ["planner"],
+    objective: "验证关闭后拒绝直接派发", outputDirectory: "F:/project/team-output",
+    reportSignature, sourceSessionId: null
+  }), /team feature is disabled/);
+  await assert.rejects(runtime.claimTeamRoleDispatch({
+    roleId: "planner", dispatchId: "team-disabled-role-12345678", taskId: started.task.taskId,
+    reportSignature
+  }), /team feature is disabled/);
+  const afterFeatureDisabled = await runtime.snapshot();
+  assert.equal(afterFeatureDisabled.team.roles.find((role) => role.id === "planner").dispatch.status, "idle");
+
+  await runtime.dispatch({ type: "controls.set-feature", feature: "team", enabled: true });
+  await runtime.dispatch({ type: "controls.set-features-enabled", enabled: false });
+  await assert.rejects(runtime.claimTeamDispatchBatch({
+    batchId: "team-global-disabled-12345678", mode: "app-server", roleIds: ["planner"],
+    objective: "验证总开关关闭后拒绝直接派发", outputDirectory: "F:/project/team-output",
+    reportSignature, sourceSessionId: null
+  }), /team feature is disabled/);
+});
+
 test("team dispatch claims a shared dynamic report and records same-session role delivery", async (t) => {
   const { runtime } = await createHarness(t);
   await runtime.recordHostObservation({ connection: true, sessionId: "current-session", openSessionIds: ["current-session"] }, { source: "cdp-target-list" });
