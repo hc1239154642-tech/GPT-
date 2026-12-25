@@ -1,6 +1,6 @@
 01e44c8510b7a842b71cc85d52df44d480534221ae345f0878a72a83b2a69bbe  ./desktop/cdp-error-diagnostics.test.mjs
 03a310f707f9b658ef29694ce38095e29095fd9bc33b20426564f33389bf7601  ./desktop/packaging/install-node.ps1
-d453574fdac43bc01aa07dfee7e472655dcdf65e3ffa592be202d2d8073745fa  ./desktop/codex-provider-manager.test.mjs
+8de8bcf212879d21d77c784576d0cd99edfe55db6eb06176b511a54e4fbd5b5b  ./desktop/codex-provider-manager.test.mjs
 058b25c6c4e67792e76c9199942788dcd61d6c8014f377140fbe40b549572090  ./desktop/context-engine.mjs
 0d02d9d7f530aa5080a0dc82f5d44235e63ceb533526e4d085c80a3f605e07f8  ./desktop/cdp-endpoint.test.mjs
 1304506fc0ab11bd120f4e1bce5ba5de3a9f279b8fece1db6b30e4b8dd9bb97a  ./tests/fixtures/context-retrieval-golden.json
@@ -30,7 +30,7 @@ d453574fdac43bc01aa07dfee7e472655dcdf65e3ffa592be202d2d8073745fa  ./desktop/code
 5b38481056205986564a2d8d32b4591f108b5bdab5c202321b74404986cba3df  ./desktop/packaging/build-launcher.ps1
 5ccbfce2fd88364ff154200a1afe7c98bfc9ab9f972170e7b0144f0d74efe8dd  ./desktop/packaging/uninstall.ps1
 5fe261d9eb8574fbd7a2f6edbb3a2920a17da36ce745d2282803cdf1c7f59601  ./CODEX-PROVIDER-COMPATIBILITY.md
-d0dce25ea2528578a8daf307cbdb198dcc3812205bb0164a4f9ea4e434997a4e  ./desktop/codex-provider-manager.mjs
+3e83a967f1fc45878a5481c6e6d25f703eeb53ae18ec5ca306c922f31dc4bf86  ./desktop/codex-provider-manager.mjs
 6d3d98d37a9850146dae907eafc669d2a8ba8cf95c341f94957ca0d63a288b58  ./skills/gpt-client-assistant/references/host-capabilities.md
 7126ca088ee698623a049386c52caa3764ed95690c018f56fb729d38bef93b1a  ./desktop/packaging/mcp-server.bat
 9ae8d82b778109ecb5e0ec15ae7faec55ebea56165289c912a1f9627d95bb273  ./desktop/runtime.mjs
@@ -52,7 +52,7 @@ d0dce25ea2528578a8daf307cbdb198dcc3812205bb0164a4f9ea4e434997a4e  ./desktop/code
 9e4be1760fdfe0a6a2ba94b4d240ed14db4b47ecb0de641cb6c2bae06c74319a  ./desktop/packaging/README.zh-CN.md
 9fc8932726da8247ee5234e84a8294707c2030d8d77b737583297118929cfadf  ./PRODUCT-VERIFICATION.md
 a062914ac47cdc6088eb69aed5e0d4df0f34524afc42820d6b2af3e9bf4b8887  ./desktop/cdp-error-diagnostics.mjs
-93519ec12f75d0449962ff75a93b932ed78973b19fa29d754155ee2f5529bbfe  ./desktop/injector.mjs
+8c6f449ea281ff24a410c372fb079e0b79a6cf84c4cee2ba1ca737b684c7df97  ./desktop/injector.mjs
 a7cbfba9a9b95fdf5082b6b474783e1b11080d420afed378afa628e181e71301  ./desktop/packaging/common.ps1
 a8e812c6f3c248904389a2b667660c5191c3842d308fd3156b1ae3915ba46d1d  ./desktop/packaging/restore.ps1
 4b02468c38840969d28adf870d31895af74fe723b41450a8e5e5a24c3ed60c67  ./desktop/toolbar-agent.mjs
