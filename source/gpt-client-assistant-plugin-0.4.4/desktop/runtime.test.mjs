@@ -1943,7 +1943,7 @@ test("API-key-only App Server authentication is identified without fabricating a
   assert.equal(state.host.appServer.authMode.value, "apikey");
   assert.equal(state.host.appServer.authMode.source, "codex-app-server");
   assert.equal(state.host.metrics.tokenUsage.value, null);
-  assert.equal(state.host.metrics.tokenUsage.status, "observed");
+  assert.equal(state.host.metrics.tokenUsage.status, "unavailable");
 });
 
 test("Codex App Server snapshots persist provenance and clear stale account metrics on disconnect", async (t) => {
