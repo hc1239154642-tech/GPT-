@@ -1,1 +1,1 @@
-Trigger manifest verification and complete Node regression suite after the 0.4.4 UX fixes.
+Trigger latest branch workflow including manifest and Node regression gates.
