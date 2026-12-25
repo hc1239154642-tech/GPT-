@@ -1,6 +1,6 @@
 01e44c8510b7a842b71cc85d52df44d480534221ae345f0878a72a83b2a69bbe  ./desktop/cdp-error-diagnostics.test.mjs
 03a310f707f9b658ef29694ce38095e29095fd9bc33b20426564f33389bf7601  ./desktop/packaging/install-node.ps1
-0501ea786a25e11d43ed3893639f10908e3136dffa77c01f1cbc660c9a21aa4a  ./desktop/codex-provider-manager.test.mjs
+d453574fdac43bc01aa07dfee7e472655dcdf65e3ffa592be202d2d8073745fa  ./desktop/codex-provider-manager.test.mjs
 058b25c6c4e67792e76c9199942788dcd61d6c8014f377140fbe40b549572090  ./desktop/context-engine.mjs
 0d02d9d7f530aa5080a0dc82f5d44235e63ceb533526e4d085c80a3f605e07f8  ./desktop/cdp-endpoint.test.mjs
 1304506fc0ab11bd120f4e1bce5ba5de3a9f279b8fece1db6b30e4b8dd9bb97a  ./tests/fixtures/context-retrieval-golden.json
@@ -30,10 +30,10 @@
 5b38481056205986564a2d8d32b4591f108b5bdab5c202321b74404986cba3df  ./desktop/packaging/build-launcher.ps1
 5ccbfce2fd88364ff154200a1afe7c98bfc9ab9f972170e7b0144f0d74efe8dd  ./desktop/packaging/uninstall.ps1
 5fe261d9eb8574fbd7a2f6edbb3a2920a17da36ce745d2282803cdf1c7f59601  ./CODEX-PROVIDER-COMPATIBILITY.md
-6cd85d9e73373cff9ec70f34ff7baec4453227f32c302604cdd4b2dc94d07529  ./desktop/codex-provider-manager.mjs
+d0dce25ea2528578a8daf307cbdb198dcc3812205bb0164a4f9ea4e434997a4e  ./desktop/codex-provider-manager.mjs
 6d3d98d37a9850146dae907eafc669d2a8ba8cf95c341f94957ca0d63a288b58  ./skills/gpt-client-assistant/references/host-capabilities.md
 7126ca088ee698623a049386c52caa3764ed95690c018f56fb729d38bef93b1a  ./desktop/packaging/mcp-server.bat
-74549a7abfdab7db6fd5b4f3a4c0294744f4b9db7d15a75d04ec640fa4b3a386  ./desktop/runtime.mjs
+9ae8d82b778109ecb5e0ec15ae7faec55ebea56165289c912a1f9627d95bb273  ./desktop/runtime.mjs
 7aae9885f1b356c60f12e757e2c2e08bdfa3a5fbfc0e64d536a58da953ec7896  ./desktop/PUA-MODULES.md
 7ad5ec7856c6f4cc8d9ff1f1000f0a9c9f65b544c8af2643e59e26cb3dd6bfa6  ./desktop/cdp-retry-adapter.test.mjs
 7f8a0659519205bba0cd0339cd71e524e8cf22f33de8bf4bdfac640b7d16e3c7  ./desktop/codex-app-server.mjs
@@ -52,10 +52,10 @@
 9e4be1760fdfe0a6a2ba94b4d240ed14db4b47ecb0de641cb6c2bae06c74319a  ./desktop/packaging/README.zh-CN.md
 9fc8932726da8247ee5234e84a8294707c2030d8d77b737583297118929cfadf  ./PRODUCT-VERIFICATION.md
 a062914ac47cdc6088eb69aed5e0d4df0f34524afc42820d6b2af3e9bf4b8887  ./desktop/cdp-error-diagnostics.mjs
-a3b78d0f1615d5bfa99df12685bf76b82ae31ad63f67a02ec291caa83301edbd  ./desktop/injector.mjs
+93519ec12f75d0449962ff75a93b932ed78973b19fa29d754155ee2f5529bbfe  ./desktop/injector.mjs
 a7cbfba9a9b95fdf5082b6b474783e1b11080d420afed378afa628e181e71301  ./desktop/packaging/common.ps1
 a8e812c6f3c248904389a2b667660c5191c3842d308fd3156b1ae3915ba46d1d  ./desktop/packaging/restore.ps1
-a9736bea7bc485c7f0a5a97b3fcd3cff4a648bf520482ac75dd95705367420e3  ./desktop/toolbar-agent.mjs
+4b02468c38840969d28adf870d31895af74fe723b41450a8e5e5a24c3ed60c67  ./desktop/toolbar-agent.mjs
 abe08fdcfd22791e4c9ca24a24389a2c80ff99b97b6be74fc6dc317a78442b71  ./desktop/codex-provider-config.test.mjs
 accbe7c897b256a72f0c42bda0418914bec8499ec9ad4a4eeba7ad54df65ac4a  ./desktop/embedding-provider.mjs
 acf2423514bb8c50e4c3b2248b9a0f26c18277506167f6da8b473ed18a3dcbda  ./tests/runtime-worker.mjs
