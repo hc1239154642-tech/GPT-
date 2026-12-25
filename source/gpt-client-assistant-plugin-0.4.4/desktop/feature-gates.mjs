@@ -13,7 +13,7 @@ export function featureForCommand(commandType) {
   if (type === "team.dispatch" || type === "team.batch.verify" || type.startsWith("team.")) return "team";
   if (type.startsWith("monitor.") || type.startsWith("task.") || type.startsWith("retry.")) return "monitor";
   if (type.startsWith("handoff.")) return "handoff";
-  if (type.startsWith("context.memory.")) return "memory";
+  if (type.startsWith("context.memory.") || type.startsWith("assistant.context.memory.") || type === "context.build" || type === "assistant.context.build") return "memory";
   if (type.startsWith("pua.")) return "pua";
   return null;
 }

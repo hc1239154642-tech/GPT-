@@ -1,6 +1,7 @@
 import { getOrchestrationProfile, getOrchestrationSummary } from "./orchestration-profile.mjs";
 import { assembleTaskContext, selectMemories } from "./context-engine.mjs";
 import { createEmbeddingProvider, scoreWithEmbeddings } from "./embedding-provider.mjs";
+import { isFeatureEnabled } from "./feature-gates.mjs";
 
 const RUNTIME_TOOL_NAMES = Object.freeze({
   status: "assistant.runtime.status",
@@ -318,6 +319,9 @@ export async function callRuntimeTool(name, args, runtime) {
     }
     if (name === RUNTIME_TOOL_NAMES.searchMemory) {
       const state = await runtime.snapshot();
+      if (!isFeatureEnabled(state, "context.memory.search")) {
+        return errorContent("The memory feature is disabled in local settings", state);
+      }
       let provider = null;
       let vector = { configured: false, scores: {}, model: null };
       let vectorError = null;
@@ -337,6 +341,9 @@ export async function callRuntimeTool(name, args, runtime) {
     }
     if (name === RUNTIME_TOOL_NAMES.buildContext) {
       const state = await runtime.snapshot();
+      if (!isFeatureEnabled(state, "context.build")) {
+        return errorContent("The memory feature is disabled in local settings", state);
+      }
       let provider = null;
       let vector = { configured: false, scores: {}, model: null };
       let vectorError = null;

@@ -24,6 +24,9 @@ test("command feature mapping covers team, monitor, handoff, memory and PUA oper
   assert.equal(featureForCommand("retry.record"), "monitor");
   assert.equal(featureForCommand("handoff.generate"), "handoff");
   assert.equal(featureForCommand("context.memory.save"), "memory");
+  assert.equal(featureForCommand("assistant.context.memory.search"), "memory");
+  assert.equal(featureForCommand("context.build"), "memory");
+  assert.equal(featureForCommand("assistant.context.build"), "memory");
   assert.equal(featureForCommand("pua.apply"), "pua");
 });
 
