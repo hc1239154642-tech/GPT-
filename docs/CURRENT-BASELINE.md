@@ -1,6 +1,6 @@
 # 当前开发基线与证据
 
-> 本文件记录 2026-12-25 renderer 注入作用域与单层分发包修复后的最新检查点。新会话仍须重新核对 Git HEAD、PR、Manifest 与 Actions。产品源码以冻结 Batch 2 展开基线为唯一来源，原始 ZIP 保持不变。
+> 本文件记录 2026-12-25 数据读取链路优化后的最新检查点。新会话仍须重新核对 Git HEAD、PR、Manifest 与 Actions。产品源码以冻结 Batch 2 展开基线为唯一来源，原始 ZIP 保持不变。
 
 ## 仓库与同一源码基线
 
@@ -10,7 +10,7 @@
 | 默认分支 | `main`（未修改） |
 | Batch 2 来源提交 | `5df2177cbdbcea3cb195ac33c8af64c585de6aa9` |
 | 产品源码原始基线 | `b32cf0666eb8c53a4bacf12f0e0dffd633916eec` |
-| 最新产品源码/测试提交 | `cafd87ed8e4c2c024da500b8c4520328d53cc6cc` |
+| 最新产品源码/测试提交 | `99a90b6b7b37506ee818c7d660f31b7262607d9a` |
 | 开发分支 | `work/gca-0.4.4-source-extract` |
 | PR | [#1](https://github.com/hc1239154642-tech/GPT-/pull/1) |
 | PR base | `baseline/gca-0.4.4-batch2` |
@@ -122,3 +122,33 @@ GitHub CI 使用自动化测试和模拟 App Server，不能代替目标机器�
 7. 目标机安装、升级、回滚、恢复官方客户端和真实 UI 验收。
 
 **结论：Run #168 对应 HEAD `92cdadfa24e56c2bea3f213751cf09a063490cda` 的 Linux/Windows Manifest、Linux 319 项、Windows Node 24/26 各 319 项全量回归、Windows 安装回滚及 104 项单层分发构建均通过。renderer 注入与工具栏基础交互已由用户真实 Windows MSIX 日志确认；本轮菜单联动仍待目标机安装最新包后验收。PR 保持 OPEN / Draft，版本保持 TEST-ONLY，不标记 Stable。**
+
+## 2026-12-25 数据读取链路优化（最新完整自动化证据）
+
+- 当前产品源码/测试/Manifest 检查点：99a90b6b7b37506ee818c7d660f31b7262607d9a；PR #1 仍 OPEN / Draft，未合并，main 未修改。
+- **Codex App Server 启动器发现**：除显式 GCA_CODEX_COMMAND / CODEX_CLI_PATH、Windows 独立安装、CODEX_HOME 和 PATH 外，新增检查 Windows Codex Desktop 的版本化用户运行时缓存：%LOCALAPPDATA%/OpenAI/Codex/bin/<version>/codex.exe。按版本目录排序发现可执行文件；缓存目录不可读时继续其他发现路径，不中断 CDP 工具栏。
+- **当前会话与 App Server 线程关联**：手动读取宿主状态时，先从当前 CDP 页面读取并保存 session/thread 身份，再请求 App Server；线程列表与当前页面身份精确匹配，不再先用过期快照查询。
+- **本机 SQLite / Rollout**：线程候选扫描由最近 12 条扩展为有界 200 条；查询按实际 Schema 动态选择列，兼容缺少 archived、rollout_path、tokens_used 等字段的版本；数据库首次不可读后按 30 秒退避重试。缺失 Token 不再伪装为 0。
+- **跨会话隔离**：有当前选定 Thread ID 时，SQLite 查询只选该线程；精确线程不存在时返回 SELECTED_THREAD_NOT_FOUND，不回退到其他最近线程；Rollout 内部 Thread ID 必须与数据库线程身份一致。精确匹配时置信度为 selected-thread-matched，不再标记成“最近线程未确认”。
+- **状态面板解析**：上下文用量读取不再强制要求同一块状态面板必须同时存在额度行；上下文剩余比例、已用/总 Token 可独立保留，缺失的额度状态仍单独为 null。
+- **不可读取原因**：模型/权限与巡检视图显示 App Server 连接错误码、本机数据库/Rollout 诊断；区分 CLI 缺失、App Server 超时/断连、数据库不可读、Schema 不兼容、无线程、Rollout 路径缺失、文件身份不匹配。账号级累计 Token 不会用本地线程 Token 代替。
+- **完整自动化 Run #199**：https://github.com/hc1239154642-tech/GPT-/actions/runs/51778036364，checkout HEAD 99a90b6b7b37506ee818c7d660f31b7262607d9a。Linux 与 Windows Jobs 均 SUCCESS。
+  - Linux Node 24：327 项，326 PASS、0 FAIL、1 Windows 专项 SKIP。
+  - Windows Node 24：327 PASS、0 FAIL、0 SKIP。
+  - Windows Node 26.15.1：327 PASS、0 FAIL、0 SKIP。
+  - Linux/Windows SOURCE-MANIFEST、Windows 安装/回滚、BAT/PowerShell 启动器、单层分发构建与 Artifact 上传全部 PASS。
+- **最新 TEST-ONLY Artifact**：Artifact ID 17845267347，351,170 bytes；Artifact SHA-256 / GitHub digest：1f8b5b9edd024c186b5c3add21544811c0b719980e406f7052b2cb28f4a41342。
+- 分发 ZIP SHA-256：9EEDD80B920931FC42C49A9A9433F82025A3D02E454B8DB86B391BEDC9FDC269；104 entries、根目录 23 项、CRC 全通过、嵌套 ZIP=0；96 项 SOURCE-MANIFEST 逐项匹配无差异。根目录直接包含安装入口与资源，无内层产品 ZIP。
+- 已实际下载 Artifact 并读取核验：文件大小 351,170 bytes；SHA-256 与 GitHub digest 一致；ZIP CRC 全通过；Manifest 96 项全部匹配。
+- 下载：https://github.com/hc1239154642-tech/GPT-/actions/runs/51778036364/artifacts/17845267347
+
+### 仍待目标机实测（不得以 CI 代替）
+
+用户此前真实 Windows MSIX 日志确认 renderer 注入与 CDP 工具栏可用，但当时 appServerConnected=false 且 CLI 未配置。此次新增 Desktop 版本化运行时发现后，必须在用户机器安装本次 TEST-ONLY 包并重新核验：
+1. health.json 中 appServerConnected、appServerCommandSource、appServerError；若 Desktop runtime cache 存在，应发现 desktop-runtime-cache 并尝试连接。没有找到时需保留具体失败原因，不能宣称已连接。
+2. “模型/权限”面板中的 App Server 连接与连接诊断；“状态”面板中的本机遥测诊断。
+3. 打开当前 Codex Desktop 会话后，确认前台 Thread ID 与 App Server selected thread 一致；本机指标置信度应为 selected-thread-matched，不能串到其他会话。
+4. 对照真实模型、推理档位、权限、上下文占用、线程 Token、账号额度；API-key-only 认证下账号级累计用量仍按接口能力显示不可读取。
+5. 关闭/重启 Codex Desktop 后再次读取，确认 App Server 连接重建、当前 Thread ID 重新关联、Rollout 追加数据能刷新。
+
+**当前结论：数据读取链路源码与自动化回归已通过；真实目标机 App Server 连接、当前线程关联和真实字段一致性仍为 NOT_RUN，版本继续 TEST-ONLY，不标记 Stable。**
