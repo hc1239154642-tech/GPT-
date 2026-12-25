@@ -1,5 +1,8 @@
 name: GPT Client Assistant 0.4.4 tests
 on:
+  push:
+    branches:
+      - work/gca-0.4.4-source-extract
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened]
