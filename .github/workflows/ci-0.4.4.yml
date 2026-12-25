@@ -3,7 +3,6 @@ name: GPT Client Assistant 0.4.4 regression
 on:
   push:
     branches:
-      - main
       - work/gca-0.4.4-source-extract
   pull_request:
     branches:
