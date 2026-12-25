@@ -80,7 +80,7 @@ de77720430505ec3e1adf5d175e15284569fdea393b1f61ac6f57bfc73bd6f26  ./desktop/hand
 df339b9f53050578d0c566213b148b9d39733e133deec1191ab07fc5b7e82a44  ./README.md
 df9284b8de85136eaa3e68a187c9c67e0f44f8719be3196efdb8ff76f65d6b84  ./desktop/handoff-dom.mjs
 e071c32172cb150ff741373101079c32bdfd61fb12e3ba9d0ecd5df947b8ff4a  ./desktop/packaging/卸载.bat
-e85e3dd11717b39d74cf4d77ddf727fd53c0eeaf616671df939f524d4ec1e55c  ./desktop/toolbar-agent.mjs
+8c895f3b20a0f4a79e7dcb86e68c73b2b202b9c3467f58ae912119d64f19dc3c  ./desktop/toolbar-agent.mjs
 e393172e52aa0ad875db660e5c23635346ae6b582b3e6b27f9e6546ca8bc017f  ./desktop/runtime-tools.test.mjs
 e54f5cb632dc034bdf2eaf4f23731545531f0559243e38fca851965894678e3e  ./desktop/handoff-executor.test.mjs
 eaf7e9becc801a92d08631fc86dc9b5e6524fdc15f9050a44f2cb4b3914297ad  ./desktop/feature-gates.test.mjs
