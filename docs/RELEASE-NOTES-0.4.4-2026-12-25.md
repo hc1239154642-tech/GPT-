@@ -4,7 +4,7 @@
 
 ## 本轮面板稳定性整改
 
-- 将 UI 版本升级为 `0.4.4-context-ui-2`，新版启动时替换旧 UI 实例。
+- 将 UI 版本升级为 `0.4.4-feature-center-2`，新版启动时替换旧 UI 实例。
 - 删除 `focusout` 无条件延迟重绘，避免焦点移动造成整块面板重新创建。
 - 后台状态更新不再替换当前打开的面板 DOM，保留展开行、滚动位置和用户输入状态。
 - 剩余时间、轮次和步骤在现有节点内更新；其他快照数据变化以“刷新 •”提示，由用户显式刷新，避免后台心跳闪烁。
@@ -23,23 +23,30 @@
 - threadId/turnId 双重身份核验；不匹配时标记 `unverified`。
 - API-key-only 认证不支持账号用量接口时明确显示不可读取原因。
 
+## 统一功能注册表增量
+
+- 以唯一注册表定义功能 ID、分类、定位、实际效果、菜单入口和命令契约。
+- 五项已接入能力由注册表自动生成独立勾选项，并在界面显示具体效果说明。
+- 功能开关、运行时 ID 校验和命令门禁复用同一注册表；关闭不删除历史，重新开启不自动重派。
+- 未实现闭环的规划能力不展示为空开关。
+
 ## 自动化回归
 
 权威结果见仓库 [CURRENT-BASELINE.md](../../docs/CURRENT-BASELINE.md)：
 
-- Linux：301 tests，300 PASS、0 FAIL、1 Windows 专项 SKIP。
-- Windows：301 tests，301 PASS、0 FAIL、0 SKIP。
+- Linux：304 tests，303 PASS、0 FAIL、1 Windows 专项 SKIP。
+- Windows：304 tests，304 PASS、0 FAIL、0 SKIP。
 - Linux/Windows 源码 Manifest 校验：PASS。
 - Windows PowerShell/BAT/MCP launcher/runtime rollback：PASS。
 - ZIP 生成及 95 个条目完整读取：PASS。
 
 ## 最新制品
 
-- GitHub Actions Run：[#111](https://github.com/hc1239154642-tech/GPT-/actions/runs/51734156658)
+- GitHub Actions Run：[#121](https://github.com/hc1239154642-tech/GPT-/actions/runs/51739748752)
 - Artifact：`gpt-client-assistant-plugin-0.4.4-fixed`
-- [下载最新 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51734156658/artifacts/17828034279)
-- 产品 ZIP SHA-256：`07C0AACF1956D58CD0EE10D88B05D9D6AAABA5C91A10CBA94511D49F5A70DD37`
-- GitHub Artifact digest：`sha256:0dd37a69bd37acaf5b340a7facbf5052620df4fe0782a555f38dd05f0ef890d0`
+- [下载最新 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51739748752/artifacts/17831015223)
+- 产品 ZIP SHA-256：`3CEB4EF07EF3CA96B03320DB18DC01E9FED28A131ABDF244BC4219F687AF9A88`
+- GitHub Artifact digest：`sha256:367d9c720d5a51aa7638885009e96565db103bf1df82abef7a84505e0dee421b`
 
 ## 未完成的发布门禁
 
