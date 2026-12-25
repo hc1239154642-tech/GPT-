@@ -216,6 +216,7 @@ test("missing host state renders unavailable values instead of sample telemetry"
     assert.match(text, /实时运行指标/);
     assert.match(text, /不可读取/);
     assert.doesNotMatch(text, /313|3\.5M|97%|20%/);
+    clickButton(toolbar, "更多工具与本地偏好");
     assert.doesNotThrow(() => clickButton(toolbar, "模型/权限"));
     assert.equal(toolbar.__gcaUi.activePanel, "model");
     assert.doesNotThrow(() => clickButton(toolbar, "状态"));
@@ -615,6 +616,7 @@ test("idle and terminal task buttons open the new-task form and queue a selected
         host: openSessions("session-alpha", "session-beta")
       });
       const toolbar = document.getElementById("gpt-client-assistant-toolbar-root");
+      clickButton(toolbar, "更多工具与本地偏好");
       const ui = toolbar.__gcaUi;
       assert.equal(ui.monitorButton.textContent, "巡检");
       ui.monitorButton.click();
@@ -1175,6 +1177,7 @@ test("PUA module selector queues only the approved local module identifiers", ()
   withFakeDom((document) => {
     installToolbar(baseConfig, { task: { status: "idle" }, host: {}, controls: { puaEnabled: local(true), puaModule: local("core") }, team: {} });
     const toolbar = document.getElementById("gpt-client-assistant-toolbar-root");
+    clickButton(toolbar, "更多工具与本地偏好");
     const select = toolbar.shadowRoot.querySelectorAll("select").find((item) => item.getAttribute("aria-label") === "本地 PUA 执行模块");
     assert.ok(select);
     assert.deepEqual(select.children.map((option) => option.value), ["core", "debugging", "evidence", "again", "done-check", "p7", "p9", "p10", "bounded-loop"]);
@@ -1190,6 +1193,7 @@ test("complexity control uses the toolbar-agent contract for runtime value mappi
   withFakeDom((document) => {
     installToolbar(baseConfig, { task: { status: "idle" }, host: {}, controls: { complexity: local("T3") }, team: { roles: [] } });
     const toolbar = document.getElementById("gpt-client-assistant-toolbar-root");
+    clickButton(toolbar, "更多工具与本地偏好");
     const select = toolbar.shadowRoot.querySelectorAll("select")[0];
     select.value = "T1";
     select.dispatch("change");
