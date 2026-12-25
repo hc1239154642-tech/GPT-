@@ -11,7 +11,7 @@
       "interface": {
         "displayName": "GPT 客户端助手",
         "shortDescription": "实时状态、独立线程团队与诊断",
-        "longDescription": "提供真实来源标注的 ChatGPT/Codex 页面只读观察、本机 Codex App Server 账号/额度/Token/线程数据、五角色独立线程团队执行、阶段门控、角色报告、巡检与证据交接。团队任务通过 thread/turn 身份和 turn/completed 回执确认执行，不把本地角色配置或共享简报当成在线 Agent。Codex App Server 需要本机已安装并登录 Codex CLI；该接口不等同于 ChatGPT 网页或桌面前台会话，页面路由无法匹配时明确显示未关联。无真实来源的数据保持不可读取。Windows 工具条只访问受支持的本机 CDP 页面，不读取会话正文。",
+        "longDescription": "提供真实来源标注的 ChatGPT/Codex 页面只读观察、本机 Codex App Server 账号/额度/Token/线程数据、五角色独立线程团队执行、阶段门控、角色报告、巡检与证据交接。团队任务通过 thread/turn 身份和 turn/completed 回执确认执行，不把本地角色配置或共享简报当成在线 Agent。Codex App Server 需要本机存在可执行且已登录的 Codex CLI；Windows 会自动尝试发现 Codex Desktop 已部署的用户级运行时，未发现时仍可安装独立 CLI 或配置 GCA_CODEX_COMMAND / CODEX_CLI_PATH。该接口不等同于 ChatGPT 网页或桌面前台会话，页面路由无法匹配时明确显示未关联。无真实来源的数据保持不可读取。Windows 工具条只访问受支持的本机 CDP 页面，不读取会话正文。",
         "developerName": "Local GPT Client Assistant",
         "category": "Productivity",
         "capabilities": [

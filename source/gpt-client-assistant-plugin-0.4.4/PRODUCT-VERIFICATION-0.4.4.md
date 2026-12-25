@@ -1,5 +1,15 @@
 # GPT 客户端助手 0.4.4 第一批验证记录
 
+## 2026-12-25 数据读取链路专项验证
+
+- Windows CLI 发现支持 Codex Desktop 用户级版本缓存目录；目录不可读时继续其他候选路径。
+- 本地遥测接收当前宿主/用户选择的线程身份，SQLite 通过参数化 `id = ?` 精确查找；不匹配时不回退其他最近线程。
+- 精确命中且 Rollout session identity 一致时，遥测置信度为 `selected-thread-matched`；不匹配时返回 `SELECTED_THREAD_NOT_FOUND`。
+- App Server 账号级使用量和本机线程级 Token 不互相代替。
+- Run #199：Linux 327 项（326 PASS、1 Windows-only SKIP）；Windows Node 24 与 Node 26.15.1 各 327 PASS；Windows 安装/回滚与单层分发构建 PASS。
+- Artifact ID `17845267347`，351,170 bytes，SHA-256 `1f8b5b9edd024c186b5c3add21544811c0b719980e406f7052b2cb28f4a41342`；104 entries、CRC PASS、嵌套 ZIP=0、96 项 Manifest 全部匹配。
+- 目标机 Codex Desktop runtime cache 是否存在、可执行或已登录仍待 HOST_VERIFIED；安装后需核对 health.json 的 `appServerConnected` 与实际数据来源。
+
 ## 基线
 
 - 输入源码快照：`gpt-client-assistant-plugin-0.4.3`（无 `.git` 元数据，无法确认远程分支/HEAD）。

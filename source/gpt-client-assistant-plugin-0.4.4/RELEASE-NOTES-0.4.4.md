@@ -1,5 +1,13 @@
 # GPT 客户端助手 0.4.4（开发中）
 
+## 2026-12-25 数据读取链路与线程身份隔离整改
+
+- Windows App Server 启动器发现新增 Codex Desktop 用户级版本缓存路径：`%LOCALAPPDATA%\\OpenAI\\Codex\\bin\\<version>\\codex.exe`；目录不可读或不存在时继续尝试其他已配置启动器。
+- 本地 SQLite/Rollout 遥测按当前宿主会话 ID 或用户选择的会话 ID 精确读取；指定线程不存在时返回 `SELECTED_THREAD_NOT_FOUND`，不静默回退到另一个最近线程。
+- 只有线程 ID 与 Rollout 身份一致时才将置信度标记为 `selected-thread-matched`。
+- 账号级用量、线程级 Token、本机遥测严格分离；API-key-only 不可读取账号累计用量时不以线程数据填充。
+- 自动化测试、Manifest、制品与目标机实测门禁以仓库根目录 `docs/CURRENT-BASELINE.md` 为准；真实 Windows Codex Desktop/App Server 连接仍需目标机安装后确认。
+
 ## 第一批已实现
 
 - 新增 `desktop/context-engine.mjs`：记忆记录规范、来源/信任治理、保留期限、BM25 检索排序、可选向量分数融合、上下文压缩和任务隔离组装。

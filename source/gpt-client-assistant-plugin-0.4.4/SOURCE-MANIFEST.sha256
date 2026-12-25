@@ -1,7 +1,7 @@
 01e44c8510b7a842b71cc85d52df44d480534221ae345f0878a72a83b2a69bbe  ./desktop/cdp-error-diagnostics.test.mjs
 03a310f707f9b658ef29694ce38095e29095fd9bc33b20426564f33389bf7601  ./desktop/packaging/install-node.ps1
 058b25c6c4e67792e76c9199942788dcd61d6c8014f377140fbe40b549572090  ./desktop/context-engine.mjs
-05c31ba351098cf675149f2350c6080c657790faa37efc59192663a876851ed2  ./BUILD-METADATA.md
+8c83073a848842db44c3da40c3ef1211985fdedc500928fda58e7ccf406fb48c  ./BUILD-METADATA.md
 0d02d9d7f530aa5080a0dc82f5d44235e63ceb533526e4d085c80a3f605e07f8  ./desktop/cdp-endpoint.test.mjs
 1304506fc0ab11bd120f4e1bce5ba5de3a9f279b8fece1db6b30e4b8dd9bb97a  ./tests/fixtures/context-retrieval-golden.json
 1404b09f8f5a49b7af6d646746611d2076db18f88661042a4b654fd71a893d22  ./assets/composer-icon.svg
@@ -21,7 +21,7 @@ c804c80fe04adb2ab1895e1f98916efd23e9299433c4f4699a246b638ec435d7  ./desktop/host
 ba0f19253c0761ffe8cc93d2d8b8a285f39e1f522872c919417ac8ea5a8cae2c  ./desktop/codex-local-telemetry.test.mjs
 359b9e25b2cd43d4216be122d72f9ef485739d418bc1e61198275511b2d993e9  ./desktop/command-feedback.mjs
 39b903f51fed7470ed64aa0129fb4eee3fbef66253cb5c1aa2f3a092ba8811bc  ./CONTEXT-QUALITY-SECURITY-TOOL-EXECUTION-0.4.4.md
-3da5d913775e681a9b144d81a60071e9291535907d20690f35508e7602e81a4a  ./plugin.json
+8690b3823ab3ce4c88e93c98de242210856001cd6cfcef6c2f639a9950a1d942  ./plugin.json
 43f731b97b8caf511fd0763912c595439145b14784228e5ec737d5b59d9737db  ./desktop/cdp-endpoint.mjs
 47d5bd674d3d2d16f1c31df77a6d3653ca5571b2277058d4e58db54d3a60adef  ./skills/gpt-client-assistant/agents/openai.yaml
 499dbccf1e3c3fa5c5caa53b5e49131298baff1ecbc82b9be439972c94591008  ./desktop/cdp-handoff-adapter.test.mjs
@@ -34,7 +34,7 @@ e5a7d8889c993c7b0bae9f6573e954af66237896ef72fb7558d051d8ecdbe706  ./desktop/inje
 5fe261d9eb8574fbd7a2f6edbb3a2920a17da36ce745d2282803cdf1c7f59601  ./CODEX-PROVIDER-COMPATIBILITY.md
 374ce0752a372ba4e431d5d6a1b1874728e2c3bf34b0ee3e7bf958a0765613b3  ./desktop/codex-local-telemetry.mjs
 6d3d98d37a9850146dae907eafc669d2a8ba8cf95c341f94957ca0d63a288b58  ./skills/gpt-client-assistant/references/host-capabilities.md
-70dbf3a10be60c96f128ae2b2b45dd1a396e2548405744e607353cdb4e8ca75e  ./RELEASE-NOTES-0.4.4.md
+05cd5ae30f2680b68a78c914e86eee309a3f9b29c8089f4c50214db9e40861fa  ./RELEASE-NOTES-0.4.4.md
 7126ca088ee698623a049386c52caa3764ed95690c018f56fb729d38bef93b1a  ./desktop/packaging/mcp-server.bat
 7aae9885f1b356c60f12e757e2c2e08bdfa3a5fbfc0e64d536a58da953ec7896  ./desktop/PUA-MODULES.md
 7ad5ec7856c6f4cc8d9ff1f1000f0a9c9f65b544c8af2643e59e26cb3dd6bfa6  ./desktop/cdp-retry-adapter.test.mjs
@@ -66,7 +66,7 @@ bc7dccf7cc68e8259d2a168b1db039265021641737b32431055d804ef8444235  ./desktop/pack
 bf2357bcd89ead1ca0425bf2d08dede38427e85e7cdfa26abd54e99a87fdddb6  ./desktop/launch-with-toolbar.ps1
 c24452a96151fd89a18748a2b3572fa80a01fb20e475bd8f3dba9a04ca26245c  ./desktop/embedding-provider.test.mjs
 7f8a0659519205bba0cd0339cd71e524e8cf22f33de8bf4bdfac640b7d16e3c7  ./desktop/codex-app-server.mjs
-c56217ab344b7082b98d93fe299d4c1f6b56f1eef15aaa796b06e258cbefabc3  ./PRODUCT-VERIFICATION-0.4.4.md
+6c0fe0f524dbbdc3231adbb3c28eb6c2fd4f544d481efa5167031da8f5f8f9d2  ./PRODUCT-VERIFICATION-0.4.4.md
 c6de092ac61029fa5ab9faf1c0e9ff69043eea9206b4e03f791da27b065124a5  ./desktop/packaging/build-distribution.ps1
 c7831f282fe0c37809b27b22895b938a50424dc4536283e85c41130b8b08f4f1  ./desktop/packaging/test-packaging.ps1
 c89a23c36072f7b8168556a8bfdf9cbe257a2962208c6ce80afdfa83f49c654a  ./desktop/team-dispatch-prompts.mjs

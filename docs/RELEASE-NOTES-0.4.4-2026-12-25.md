@@ -1,5 +1,13 @@
 # GPT 客户端助手 0.4.4 — 2026-12-25 开发候选说明
 
+## 本轮数据读取链路修复（2026-12-25）
+
+- Windows 自动发现 Codex Desktop 用户级 CLI 版本缓存；保留环境变量、独立安装、CODEX_HOME 与 PATH 兼容路径。
+- 本机 SQLite/Rollout 遥测按宿主会话 ID/用户选中会话精确关联，不再将“最近线程”指标冒充当前线程；无匹配时显示明确原因码。
+- 账号累计用量与线程 Token 独立，API-key-only 的账号用量限制继续明确显示。
+- Run #199：Linux 327 项（326 PASS、1 Windows-only SKIP）；Windows Node 24 与 Node 26.15.1 各 327 PASS；Windows 安装/回滚与单层分发构建 PASS。
+- Run #199 TEST-ONLY Artifact 已核验 104 项、CRC 全通过、无嵌套 ZIP、96 项 Manifest 全匹配；最新身份见仓库根目录 `docs/CURRENT-BASELINE.md`。
+
 <sup>状态：Draft / TEST-ONLY；不是正式稳定发行</sup>
 
 ## 本轮面板稳定性整改
