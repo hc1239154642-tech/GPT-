@@ -390,6 +390,11 @@ export function parseCodexUsageLines(lines, { threadId = null } = {}) {
   return summarize(state, "test-rollout", "test", Date.now());
 }
 
+function selectedThreadRequestMatches(thread, requestedThreadId) {
+  return typeof requestedThreadId === "string" && requestedThreadId.length > 0
+    && thread?.id === requestedThreadId;
+}
+
 function summarize(state, source, confidence, observedAt, stateDbTokens = null) {
   const totalTokens = state.totalTokens ?? safeNumber(stateDbTokens);
   const cacheHitRate = state.inputTokens > 0 && state.cachedInputTokens !== null && state.cachedInputTokens <= state.inputTokens
@@ -566,7 +571,10 @@ export function createCodexLocalTelemetry({
       };
       const rolloutRead = await refreshRollout();
       if (rolloutRead && headSessionId === selectedThread.id && threadState.isCodexDesktopRoot) {
-        const result = summarize(threadState, "state-db-recent", "recent-thread-unconfirmed", now(), selectedThread.tokensUsed);
+        const confidence = selectedThreadRequestMatches(selectedThread, lastSelectionRequestId)
+          ? "selected-thread-matched"
+          : "recent-thread-unconfirmed";
+        const result = summarize(threadState, "state-db-recent", confidence, now(), selectedThread.tokensUsed);
         result.detail = null;
         return result;
       }
