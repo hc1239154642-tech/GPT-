@@ -46,7 +46,7 @@
 
 ### 当前 CI 证据
 
-- 最终 CI HEAD：`645cf4e3e67fa65d4cf67063c38f077bed0e83a7`。
+- 最终 CI HEAD：`3f4e7037d48177ef258380f16e12245bdb86472f`。
 - Linux：296 项，295 PASS、0 FAIL、1 Windows-only SKIP。
 - Windows：296 项，296 PASS、0 FAIL、0 SKIP。
 - Windows 打包、安装回滚及完整性清单校验：PASS。
