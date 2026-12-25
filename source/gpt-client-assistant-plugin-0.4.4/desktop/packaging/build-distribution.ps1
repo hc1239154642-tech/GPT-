@@ -30,7 +30,7 @@ $launchers = [ordered]@{
 }
 foreach ($name in $launchers.Keys) {
     $target = $launchers[$name]
-    $body = '@echo off' + [Environment]::NewLine + 'setlocal' + [Environment]::NewLine + 'call "%~dp0' + $target + '"' + [Environment]::NewLine + 'exit /b %ERRORLEVEL%' + [Environment]::NewLine
+    $body = '@echo off' + [Environment]::NewLine + 'setlocal' + [Environment]::NewLine + 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0' + $target + '"' + [Environment]::NewLine + 'exit /b %ERRORLEVEL%' + [Environment]::NewLine
     [IO.File]::WriteAllText((Join-Path $outputRoot $name), $body, [Text.Encoding]::ASCII)
 }
 Copy-Item -LiteralPath (Join-Path $sourceRoot 'desktop\packaging\README.zh-CN.md') -Destination (Join-Path $outputRoot 'README-安装说明.md') -Force
