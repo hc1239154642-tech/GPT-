@@ -359,6 +359,25 @@ function safeRolloutPath(rolloutPath, sessionsRoot) {
   return fullPath.toLowerCase().startsWith(`${root.toLowerCase()}${path.sep}`) ? fullPath : null;
 }
 
+export function buildThreadSelectionQuery(columns) {
+  const available = new Set(Array.isArray(columns) ? columns : []);
+  if (!available.has("id")) return null;
+  const select = [
+    "id",
+    available.has("rollout_path") ? "rollout_path" : "NULL AS rollout_path",
+    available.has("tokens_used") ? "tokens_used" : "NULL AS tokens_used"
+  ];
+  const filters = [];
+  if (available.has("archived")) filters.push("(archived = 0 OR archived IS NULL)");
+  if (available.has("attached_thread_parent_id")) {
+    filters.push("(attached_thread_parent_id IS NULL OR attached_thread_parent_id = '')");
+  }
+  const recencyColumn = ["recency_at_ms", "updated_at_ms", "updated_at"].find((name) => available.has(name));
+  const order = recencyColumn ? ` ORDER BY ${recencyColumn} DESC` : " ORDER BY rowid DESC";
+  const where = filters.length ? ` WHERE ${filters.join(" AND ")}` : "";
+  return `SELECT ${select.join(", ")} FROM threads${where}${order} LIMIT 200`;
+}
+
 export function parseCodexUsageLines(lines, { threadId = null } = {}) {
   const state = newThreadState();
   for (const line of lines) safeParseJsonLine(line, state);
@@ -400,8 +419,9 @@ export function createCodexLocalTelemetry({
   now = Date.now
 } = {}) {
   let database;
-  let databaseUnavailable = false;
+  let databaseRetryAt = 0;
   let stateCheckedAt = Number.NEGATIVE_INFINITY;
+  let lastDetail = "LOCAL_TELEMETRY_NOT_INITIALIZED";
   let selectedThread = null;
   let rolloutPath = null;
   let rolloutSize = 0;
@@ -414,17 +434,21 @@ export function createCodexLocalTelemetry({
     if (!force && now() - stateCheckedAt < STATE_REFRESH_MS) return;
     stateCheckedAt = now();
     try {
-      if (!database && !databaseUnavailable) {
+      if (!database) {
+        if (now() < databaseRetryAt) return;
         const sqlite = await import("node:sqlite");
         database = new sqlite.DatabaseSync(stateDatabasePath, { readOnly: true });
       }
       if (!database) return;
       const columns = database.prepare("PRAGMA table_info(threads)").all().map((column) => column.name);
-      const recencyColumn = columns.includes("recency_at_ms") ? "recency_at_ms" : columns.includes("updated_at_ms") ? "updated_at_ms" : "updated_at";
-      const parentFilter = columns.includes("attached_thread_parent_id")
-        ? " AND (attached_thread_parent_id IS NULL OR attached_thread_parent_id = '')"
-        : "";
-      const records = database.prepare(`SELECT id, rollout_path, tokens_used, archived FROM threads WHERE archived=0${parentFilter} ORDER BY ${recencyColumn} DESC LIMIT 12`).all();
+      const query = buildThreadSelectionQuery(columns);
+      if (!query) {
+        selectedThread = null;
+        rolloutPath = null;
+        lastDetail = "THREADS_TABLE_SCHEMA_UNSUPPORTED";
+        return;
+      }
+      const records = database.prepare(query).all();
       let record = null;
       for (const candidate of records) {
         const candidatePath = safeRolloutPath(candidate.rollout_path, sessionsRoot);
@@ -438,10 +462,18 @@ export function createCodexLocalTelemetry({
           break;
         }
       }
-      if (!record || typeof record.id !== "string") return;
+      if (!record || typeof record.id !== "string") {
+        selectedThread = null;
+        rolloutPath = null;
+        headSessionId = null;
+        threadState = newThreadState();
+        lastDetail = records.length ? "NO_MATCHING_DESKTOP_ROOT_ROLLOUT" : "NO_LOCAL_THREADS";
+        return;
+      }
       const nextPath = safeRolloutPath(record.rollout_path, sessionsRoot);
       const changed = record.id !== selectedThread?.id || nextPath !== rolloutPath;
-      selectedThread = { id: record.id, tokensUsed: safeNumber(record.tokens_used) ?? 0 };
+      selectedThread = { id: record.id, tokensUsed: safeNumber(record.tokens_used) };
+      lastDetail = nextPath ? "ROLLOUT_PENDING_READ" : "ROLLOUT_PATH_UNAVAILABLE";
       if (changed) {
         rolloutPath = nextPath;
         rolloutSize = 0;
@@ -451,11 +483,14 @@ export function createCodexLocalTelemetry({
         threadState = newThreadState();
       }
     } catch {
-      if (!database) databaseUnavailable = true;
       database?.close();
       database = null;
+      databaseRetryAt = now() + 30_000;
       selectedThread = null;
       rolloutPath = null;
+      headSessionId = null;
+      threadState = newThreadState();
+      lastDetail = "LOCAL_STATE_DATABASE_UNAVAILABLE";
     }
   };
 
@@ -513,17 +548,22 @@ export function createCodexLocalTelemetry({
         confidence: "unavailable",
         source: "unavailable",
         observedAt: now(),
+        detail: lastDetail,
         metrics: { rounds: null, steps: null, tokensPerSecond: null, tokenUsage: null, cacheHitRate: null, contextUsage: null }
       };
       const rolloutRead = await refreshRollout();
       if (rolloutRead && headSessionId === selectedThread.id && threadState.isCodexDesktopRoot) {
-        return summarize(threadState, "state-db-recent", "recent-thread-unconfirmed", now(), selectedThread.tokensUsed);
+        const result = summarize(threadState, "state-db-recent", "recent-thread-unconfirmed", now(), selectedThread.tokensUsed);
+        result.detail = null;
+        return result;
       }
+      lastDetail = rolloutPath ? "ROLLOUT_FILE_UNREADABLE_OR_IDENTITY_MISMATCH" : "ROLLOUT_PATH_UNAVAILABLE";
       return {
         threadId: selectedThread.id,
         confidence: "recent-thread-unconfirmed",
         source: "state-db-recent",
         observedAt: now(),
+        detail: lastDetail,
         metrics: { rounds: null, steps: null, tokensPerSecond: null, tokenUsage: selectedThread.tokensUsed, cacheHitRate: null, contextUsage: null }
       };
     },

@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { createCodexLocalTelemetry, parseCodexUsageLines } from "./codex-local-telemetry.mjs";
+import { buildThreadSelectionQuery, createCodexLocalTelemetry, parseCodexUsageLines } from "./codex-local-telemetry.mjs";
 
 function record(type, payload, extra = {}) {
   return JSON.stringify({ type, payload, ...extra });
@@ -30,6 +30,36 @@ function validDesktopRollout(threadId) {
     record("event_msg", { type: "task_complete", turn_id: "turn-2" })
   ];
 }
+
+test("thread selection adapts to schema variants and scans a wider bounded candidate window", () => {
+  const modern = buildThreadSelectionQuery(["id", "rollout_path", "tokens_used", "archived", "attached_thread_parent_id", "recency_at_ms"]);
+  assert.match(modern, /archived = 0/);
+  assert.match(modern, /attached_thread_parent_id IS NULL/);
+  assert.match(modern, /ORDER BY recency_at_ms DESC LIMIT 200$/);
+  const older = buildThreadSelectionQuery(["id", "updated_at_ms"]);
+  assert.match(older, /NULL AS rollout_path/);
+  assert.match(older, /NULL AS tokens_used/);
+  assert.doesNotMatch(older, /archived/);
+  assert.match(older, /ORDER BY updated_at_ms DESC LIMIT 200$/);
+  assert.equal(buildThreadSelectionQuery(["rollout_path", "tokens_used"]), null);
+});
+
+test("local telemetry tolerates an older SQLite schema and never invents zero token usage", async (t) => {
+  const temporaryDirectory = await mkdtemp(path.join(os.tmpdir(), "gca-local-telemetry-schema-"));
+  const databasePath = path.join(temporaryDirectory, "state.sqlite");
+  const database = new DatabaseSync(databasePath);
+  database.exec("CREATE TABLE threads (id TEXT PRIMARY KEY, updated_at_ms INTEGER NOT NULL)");
+  database.prepare("INSERT INTO threads (id, updated_at_ms) VALUES (?, ?)").run("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee", 10);
+  database.close();
+
+  const telemetry = createCodexLocalTelemetry({ home: temporaryDirectory, stateDatabasePath: databasePath, sessionsRoot: path.join(temporaryDirectory, "sessions") });
+  t.after(() => telemetry.close());
+  t.after(() => rm(temporaryDirectory, { recursive: true, force: true }));
+  const snapshot = await telemetry.snapshot();
+  assert.equal(snapshot.threadId, "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee");
+  assert.equal(snapshot.metrics.tokenUsage, null);
+  assert.equal(snapshot.detail, "ROLLOUT_PATH_UNAVAILABLE");
+});
 
 test("rollout metrics derive cumulative tokens cache ratio TPS and context without exposing records", () => {
   const threadId = "11111111-2222-4333-8444-555555555555";
