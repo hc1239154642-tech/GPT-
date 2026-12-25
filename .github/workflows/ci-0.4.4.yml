@@ -113,6 +113,12 @@ jobs:
           PY
       - name: Run complete Node regression suite on Windows
         run: node --test tests/*.test.mjs desktop/*.test.mjs
+      - name: Switch to Node.js 26.15.1 for host runtime compatibility regression
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26.15.1
+      - name: Run complete Node regression suite on Node.js 26.15.1
+        run: node --test tests/*.test.mjs desktop/*.test.mjs
       - name: Run Windows packaging and installer rollback tests
         shell: pwsh
         run: ./desktop/packaging/test-packaging.ps1
