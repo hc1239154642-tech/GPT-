@@ -445,12 +445,19 @@ export function installToolbar(actionsConfig, runtimeState = null, buildPuaPromp
   };
   const uiAppearanceSignature = () => readAppearance();
 
-  const appendDatumRow = (parent, label, datum, suffix = "") => {
+  const appendDatumRow = (parent, label, datum, suffix = "", includeMetadata = false) => {
     const row = createElement("div", "data-row");
     const name = createElement("span", "data-label", label);
     const value = readDatum(datum, suffix);
     const result = createElement("span", "data-value", value.value);
-    const source = createElement("span", "data-source", value.source);
+    const metadata = includeMetadata ? [
+      "来源：" + value.source,
+      "范围：" + (value.scope || "不可读取"),
+      "时间：" + formatMetricTime(value.observedAt),
+      value.detail ? "说明：" + value.detail : null
+    ].filter(Boolean).join("；") : value.source;
+    const source = createElement("span", "data-source", metadata);
+    source.title = metadata;
     row.append(name, result, source);
     parent.appendChild(row);
     return row;
@@ -1026,8 +1033,8 @@ Token 用量回执：${usage}`;
     appendDatumRow(section, "宿主任务记忆", state.memory?.taskMemory ?? null);
     appendDatumRow(section, "宿主交接记忆", state.memory?.handoffMemory ?? null);
     appendDatumRow(section, "上下文保留", state.memory?.contextRetention ?? null);
-    appendDatumRow(section, "页面上下文占用", metricData("contextUsage"));
-    appendDatumRow(section, "账号累计 Token", metricData("tokenUsage"));
+    appendDatumRow(section, "页面上下文占用", formatPercentage(metricData("contextUsage")), "", true);
+    appendDatumRow(section, "账号累计 Token", metricData("tokenUsage"), " tok", true);
     const localTokenMetric = state.host?.localTelemetry?.metrics?.tokenUsage ?? null;
     appendDatumRow(section, "最近本机会话 Token（未必是前台会话）", localTokenMetric);
     const clientStatus = state.host?.clientStatus;
@@ -1148,6 +1155,13 @@ Token 用量回执：${usage}`;
     appendHostReadButton(parent, ui);
     renderTaskSummary(parent, ui);
     renderDynamicReport(parent);
+    const metricsSection = createElement("section", "panel-section metrics-provenance-section");
+    metricsSection.appendChild(createElement("h3", "section-title", "实时指标与来源"));
+    appendDatumRow(metricsSection, "生成速度", metricData("tokensPerSecond"), " tok/s", true);
+    appendDatumRow(metricsSection, "缓存命中率", formatPercentage(metricData("cacheHitRate")), "", true);
+    appendDatumRow(metricsSection, "上下文占用", formatPercentage(metricData("contextUsage")), "", true);
+    appendDatumRow(metricsSection, "账号累计 Token", metricData("tokenUsage"), " tok", true);
+    parent.appendChild(metricsSection);
     const startableStatuses = new Set(["idle", "completed", "expired"]);
     if (startableStatuses.has(state.task?.status)) {
       const retryExecution = state.task?.retryExecution || {};

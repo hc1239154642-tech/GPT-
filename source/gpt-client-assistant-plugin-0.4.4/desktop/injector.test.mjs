@@ -1087,6 +1087,13 @@ test("live metrics expose their source, session scope, and observation time", ()
     assert.match(accountSource, /账号级累计用量/);
     assert.match(accountSource, /不以本地线程累计 Token 替代账号累计用量/);
     assert.equal(ui.metricRefs.tokenUsage.valueElement.textContent, "不可读取");
+    clickButton(toolbar, "状态");
+    const statusPanelText = ui.panelBody.textContent;
+    assert.match(statusPanelText, /实时指标与来源/);
+    assert.match(statusPanelText, /来源：本机当前会话 Rollout 记录/);
+    assert.match(statusPanelText, /范围：thread-12345678/);
+    assert.match(statusPanelText, /时间：/);
+    assert.match(statusPanelText, /账号级累计用量/);
   });
 });
 
