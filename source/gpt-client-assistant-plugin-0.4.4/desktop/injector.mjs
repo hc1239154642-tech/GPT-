@@ -350,6 +350,7 @@ export function installToolbar(actionsConfig, runtimeState = null, buildPuaPromp
     anchorMode: "composer",
     dragEnabled: false,
     launcherWidth: 300,
+    launcherLayout: "adaptive",
     launcherOpacity: 0.72,
     launcherOffsetX: 0,
     launcherOffsetY: 0,
@@ -374,6 +375,7 @@ export function installToolbar(actionsConfig, runtimeState = null, buildPuaPromp
     anchorMode: value?.anchorMode === "screen" ? "screen" : "composer",
     dragEnabled: value?.dragEnabled === true,
     launcherWidth: Math.round(numberInRange(value?.launcherWidth, defaultAppearance.launcherWidth, 220, 720)),
+    launcherLayout: ["compact", "adaptive", "spacious"].includes(value?.launcherLayout) ? value.launcherLayout : "adaptive",
     launcherOpacity: numberInRange(value?.launcherOpacity, defaultAppearance.launcherOpacity, 0.25, 1),
     launcherOffsetX: Math.round(numberInRange(value?.launcherOffsetX, defaultAppearance.launcherOffsetX, -600, 600)),
     launcherOffsetY: Math.round(numberInRange(value?.launcherOffsetY, defaultAppearance.launcherOffsetY, -300, 300)),
@@ -428,6 +430,7 @@ export function installToolbar(actionsConfig, runtimeState = null, buildPuaPromp
     ui.host.style.setProperty?.("--gca-metrics-offset-x", `${appearance.metricsOffsetX}px`);
     ui.host.style.setProperty?.("--gca-metrics-offset-y", `${appearance.metricsOffsetY}px`);
     if (ui.launcher?.style) ui.launcher.style.opacity = String(appearance.launcherOpacity);
+    ui.launcher?.setAttribute?.("data-layout", appearance.launcherLayout);
     ui.shell.classList?.toggle("appearance-drag-enabled", appearance.dragEnabled);
     for (const key of METRIC_KEYS) {
       const metric = ui.metricRefs[key];
@@ -1964,6 +1967,19 @@ Token 用量回执：${usage}`;
     dragRow.append(dragToggle, createElement("span", "form-label", "开启拖动定位"));
     parent.appendChild(dragRow);
 
+    const layoutRow = createElement("label", "form-row");
+    layoutRow.appendChild(createElement("span", "form-label", "菜单布局"));
+    const layoutSelect = createElement("select", "control-select");
+    layoutSelect.setAttribute("aria-label", "菜单布局密度");
+    layoutSelect.setAttribute("data-appearance-key", "launcherLayout");
+    for (const [value, label] of [["compact", "紧凑"], ["adaptive", "自适应"], ["spacious", "宽松"]]) {
+      const option = createElement("option", "", label); option.value = value; layoutSelect.appendChild(option);
+    }
+    layoutSelect.value = appearance.launcherLayout;
+    layoutSelect.addEventListener("change", () => applyAppearance(ui, { ...ui.appearance, launcherLayout: layoutSelect.value }));
+    layoutRow.appendChild(layoutSelect);
+    parent.appendChild(layoutRow);
+
     const fields = [
       ["菜单宽度", "launcherWidth", 220, 720, 10, "px"],
       ["菜单透明度", "launcherOpacity", 0.25, 1, 0.05, ""],
@@ -2187,6 +2203,11 @@ Token 用量回执：${usage}`;
       .launcher .operating-layer .form-row { gap:6px; }
       .launcher .operating-layer .form-label { display:inline; }
       .launcher .operating-layer .inline-status { display:none; }
+      .launcher[data-layout="compact"] { gap:3px; }
+      .launcher[data-layout="compact"] .operating-layer, .launcher[data-layout="compact"] .tools-action-row { gap:3px; }
+      .launcher[data-layout="spacious"] { gap:8px; padding:5px 8px; }
+      .launcher[data-layout="spacious"] .operating-layer, .launcher[data-layout="spacious"] .tools-action-row { gap:8px; }
+      .launcher[data-layout="adaptive"] .operating-layer { gap:6px; }
        .operating-layer { display:flex; flex-direction:column; align-items:stretch; width:100%; gap:9px; }
       .tools-action-row { display:flex; flex-wrap:wrap; align-items:center; gap:6px; width:100%; }
       .tools-action-row button { flex:0 0 auto; }
@@ -2477,6 +2498,16 @@ Token 用量回执：${usage}`;
       setPanelNotice(ui, "PUA 模块切换请求已提交；仅在本地 PUA 开启时注入模块规则。");
     });
     puaModuleLabel.appendChild(puaModuleSelect);
+    const puaEnabledLabel = createElement("label", "feature-toggle-row");
+    const puaEnabledCheckbox = createElement("input", "feature-toggle-checkbox");
+    puaEnabledCheckbox.type = "checkbox";
+    puaEnabledCheckbox.checked = unwrap(state.controls?.puaEnabled, false) === true;
+    puaEnabledCheckbox.setAttribute("aria-label", "启用本地 PUA 执行");
+    puaEnabledCheckbox.addEventListener("change", () => {
+      enqueue("controls.set-pua", { enabled: puaEnabledCheckbox.checked });
+      setPanelNotice(ui, puaEnabledCheckbox.checked ? "正在启用本地 PUA 执行；仅影响本地提示词策略。" : "正在关闭本地 PUA 执行。");
+    });
+    puaEnabledLabel.append(puaEnabledCheckbox, createElement("span", "form-label", "本地 PUA 执行"));
     const parametersButton = panelButton("参数", "查看宿主可读参数", "parameters");
     const featureToggleRows = createElement("div", "feature-toggle-grid");
     const featuresEnabledLabel = createElement("label", "feature-toggle-row feature-toggle-global");
@@ -2509,7 +2540,7 @@ Token 用量回执：${usage}`;
     const preferences = createElement("details", "tools-preferences");
     preferences.appendChild(createElement("summary", "", "功能开关与本地偏好"));
     const preferencesBody = createElement("div", "tools-preferences-body");
-    preferencesBody.append(featuresEnabledLabel, featureToggleRows, complexityLabel, puaModuleLabel, parametersButton);
+    preferencesBody.append(featuresEnabledLabel, featureToggleRows, puaEnabledLabel, complexityLabel, puaModuleLabel, parametersButton);
     preferences.appendChild(preferencesBody);
     operatingLayer.append(toolsActions, preferences);
     launcher.appendChild(operatingLayer);
@@ -2623,6 +2654,7 @@ Token 用量回执：${usage}`;
       panelPositions: readPanelPositions(),
       panelSections: readPanelSections(),
       preferencesDetails: preferences,
+      puaEnabledCheckbox,
       settingsButton,
       activePanel: null,
       panelOpen: false,
@@ -2642,7 +2674,7 @@ Token 用量回执：${usage}`;
       retryEvidenceDraft: "",
       progressDraft: null
     };
-    bindPanelSection(ui, preferences, "tools.preferences", false);
+    bindPanelSection(ui, preferences, "tools.preferences", true);
     host.__gcaUi = ui;
     applyAppearance(ui, ui.appearance);
     panelHeading.addEventListener("pointerdown", (event) => {
@@ -2826,6 +2858,8 @@ Token 用量回执：${usage}`;
     ui.puaButton.disabled = !featureEnabled("pua");
     ui.complexity.disabled = !globalFeaturesEnabled;
     ui.puaModuleSelect.disabled = !featureEnabled("pua");
+    ui.puaEnabledCheckbox.checked = unwrap(state.controls?.puaEnabled, false) === true;
+    ui.puaEnabledCheckbox.disabled = !featureEnabled("pua");
     const puaEnabled = unwrap(state.controls?.puaEnabled, null);
     setText(ui.puaButton, !featureEnabled("pua") ? "PUA：功能关闭" : typeof puaEnabled === "boolean"
       ? "PUA：本地" + (puaEnabled ? "开启" : "关闭")

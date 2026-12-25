@@ -642,6 +642,14 @@ test("appearance panel exposes launcher and telemetry size opacity and offset co
     assert.match(toolbar.shadowRoot.textContent, /菜单宽度/);
     assert.match(toolbar.shadowRoot.textContent, /状态栏透明度/);
     assert.ok(toolbar.shadowRoot.querySelectorAll("input").some((input) => input.getAttribute("data-appearance-key") === "launcherWidth"));
+    const layout = toolbar.shadowRoot.querySelectorAll("select").find((item) => item.getAttribute("data-appearance-key") === "launcherLayout");
+    assert.ok(layout);
+    assert.equal(layout.value, "adaptive");
+    layout.value = "compact";
+    layout.dispatch("change");
+    assert.equal(ui.appearance.launcherLayout, "compact");
+    assert.equal(ui.launcher.getAttribute("data-layout"), "compact");
+    assert.equal(JSON.parse(globalThis.window.localStorage.getItem("gca-toolbar-appearance-v1")).launcherLayout, "compact");
     assert.ok(toolbar.shadowRoot.querySelectorAll("input").some((input) => input.getAttribute("data-appearance-key") === "metricsOffsetY"));
     const styleText = [...toolbar.shadowRoot.children].find((item) => item.tagName === "STYLE")?.textContent || "";
     assert.match(styleText, /\.launcher \.appearance-button \{ position:static/);
@@ -1563,6 +1571,11 @@ test("feature checkboxes persist local settings and disable their real action bu
     assert.equal(ui.handoffButton.disabled, true);
     assert.equal(ui.memoryButton.disabled, true);
     assert.equal(ui.puaButton.disabled, true);
+    assert.equal(ui.puaEnabledCheckbox.checked, true);
+    assert.equal(ui.puaEnabledCheckbox.disabled, true);
+    ui.puaEnabledCheckbox.checked = false;
+    ui.puaEnabledCheckbox.dispatch("change");
+    assert.ok(globalThis.window.__gcaCommandQueue.some(({ type, enabled }) => type === "controls.set-pua" && enabled === false));
 
     ui.featuresEnabledCheckbox.checked = false;
     ui.featuresEnabledCheckbox.dispatch("change");
