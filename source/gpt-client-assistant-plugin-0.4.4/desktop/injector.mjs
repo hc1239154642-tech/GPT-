@@ -6,7 +6,7 @@
 export function installToolbar(actionsConfig, runtimeState = null, buildPuaPrompt = null) {
   const ROOT_ID = "gpt-client-assistant-toolbar-root";
   const MARKER = "data-gpt-client-assistant-toolbar";
-  const TOOLBAR_VERSION = "0.4.4-context-ui-1";
+  const TOOLBAR_VERSION = "0.4.4-context-ui-2";
   const LAUNCHER_OFFSET = 42;
   // Keep the launcher short by default so it does not cover the host composer.
   // Third-party themes can override these CSS variables on the toolbar host.
@@ -555,6 +555,7 @@ export function installToolbar(actionsConfig, runtimeState = null, buildPuaPromp
   };
 
   const renderTaskSummary = (parent, ui) => {
+    ui.liveStatusRows = Object.create(null);
     const section = createElement("section", "panel-section");
     section.appendChild(createElement("h3", "section-title", "巡检状态"));
     const hostReadButton = makeButton("读取宿主状态", "只读回读当前 Codex 页面可见的模型、权限、轮次和步骤", "button secondary host-read-button");
@@ -603,8 +604,8 @@ export function installToolbar(actionsConfig, runtimeState = null, buildPuaPromp
     }
     appendDatumRow(section, "宿主生成状态", hostData("generation"));
     appendDatumRow(section, "当前阶段", state.task?.currentStage ?? state.task?.phase ?? state.task?.progress?.status ?? null);
-    appendDatumRow(section, "当前轮次", metricData("rounds"));
-    appendDatumRow(section, "当前步骤", metricData("steps"));
+    ui.liveStatusRows.rounds = appendDatumRow(section, "当前轮次", metricData("rounds"));
+    ui.liveStatusRows.steps = appendDatumRow(section, "当前步骤", metricData("steps"));
     const telemetry = state.host?.localTelemetry;
     appendDatumRow(section, "本机指标来源", telemetry?.source ?? null);
     appendDatumRow(section, "本机会话匹配", telemetry?.confidence ?? null);
@@ -631,10 +632,10 @@ export function installToolbar(actionsConfig, runtimeState = null, buildPuaPromp
     appendDatumRow(section, "下次计划时间", state.task?.nextInspectionAt ? { value: formatDate(state.task.nextInspectionAt), status: "available", source: "local-tracked" } : null);
     appendDatumRow(section, "截止时间", state.task?.deadlineAt ? { value: formatDate(state.task.deadlineAt), status: "available", source: "local-tracked" } : null);
     if (Number.isFinite(state.task?.remainingMs)) {
-      appendDatumRow(section, "剩余总时长", localTracked(formatDuration(state.task.remainingMs)));
+      ui.liveStatusRows.remaining = appendDatumRow(section, "剩余总时长", localTracked(formatDuration(state.task.remainingMs)));
     } else if (state.task?.deadlineAt) {
       const remaining = new Date(state.task.deadlineAt).getTime() - Date.now();
-      appendDatumRow(section, "剩余总时长", localTracked(formatDuration(remaining)));
+      ui.liveStatusRows.remaining = appendDatumRow(section, "剩余总时长", localTracked(formatDuration(remaining)));
     }
     appendDatumRow(section, "停止原因", state.task?.stopReason || null);
     appendDatumRow(section, "最近错误", state.task?.errorReason || state.task?.lastError || state.task?.lastInspection?.error
@@ -1666,7 +1667,8 @@ Token 用量回执：${usage}`;
     const host = state.host || {};
     const signatureValue = {
       name,
-      tools: name === "tools" ? { controls: state.controls, taskStatus: task.status } : undefined,
+      // Tool controls are patched in place by renderState, not by replacing the panel DOM.
+      tools: name === "tools" ? { view: "tools" } : undefined,
       task: name === "status" ? {
         status: task.status,
         taskHistory: Array.isArray(state.taskHistory) ? state.taskHistory.slice(-20).map((entry) => {
@@ -1766,16 +1768,48 @@ Token 用量回执：${usage}`;
     ui.panel.style.position = "fixed";
     ui.panel.style.right = "auto";
     ui.panel.style.width = `${width}px`;
-    const saved = ui.panelPositions?.[ui.activePanel];
+
+    // All views use one floating shell. Migrate the first legacy per-view point
+    // to a shared anchor so switching the view cannot move the window.
+    const legacySaved = ui.panelPositions?.[ui.activePanel];
+    const saved = ui.panelPositions?.shared || legacySaved;
     if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
       const left = Math.max(8, Math.min(saved.x, viewportWidth - width - 8));
       const top = Math.max(8, Math.min(saved.y, viewportHeight - 120));
+      if (!ui.panelPositions.shared) {
+        ui.panelPositions.shared = { x: left, y: top };
+        savePanelPositions(ui.panelPositions);
+      }
+      ui.panelAutoPosition = { left, top, bottom: null, maxHeight: viewportHeight * 0.72 };
       ui.panel.style.left = `${left}px`;
       ui.panel.style.top = `${top}px`;
       ui.panel.style.bottom = "auto";
       ui.panel.style.maxHeight = `${Math.min(viewportHeight * 0.72, viewportHeight - top - 8)}px`;
       return;
     }
+
+    // Keep the initial composer-relative anchor stable across heartbeat and scroll.
+    // Viewport changes only clamp the cached point; they do not re-anchor to a moving composer.
+    if (ui.panelAutoPosition) {
+      const cached = ui.panelAutoPosition;
+      const left = Math.max(8, Math.min(cached.left, viewportWidth - width - 8));
+      ui.panel.style.left = `${left}px`;
+      if (Number.isFinite(cached.top)) {
+        const top = Math.max(8, Math.min(cached.top, viewportHeight - 120));
+        ui.panel.style.top = `${top}px`;
+        ui.panel.style.bottom = "auto";
+        ui.panel.style.maxHeight = `${Math.min(viewportHeight * 0.72, viewportHeight - top - 8)}px`;
+        ui.panelAutoPosition = { ...cached, left, top };
+      } else {
+        const bottom = Math.max(8, Math.min(Number(cached.bottom) || 8, viewportHeight - 8));
+        ui.panel.style.top = "auto";
+        ui.panel.style.bottom = `${bottom}px`;
+        ui.panel.style.maxHeight = `${Math.min(Number(cached.maxHeight) || viewportHeight * 0.62, viewportHeight * 0.62, viewportHeight - bottom - 8)}px`;
+        ui.panelAutoPosition = { ...cached, left, bottom };
+      }
+      return;
+    }
+
     if (!rect) return;
     const editorTop = rect.top || viewportHeight - 160;
     const launcherTop = Math.max(8, editorTop - LAUNCHER_OFFSET);
@@ -1783,13 +1817,19 @@ Token 用量回执：${usage}`;
     ui.panel.style.left = `${left}px`;
     ui.panel.style.top = "auto";
     if (launcherTop >= 160) {
-      ui.panel.style.bottom = `${viewportHeight - launcherTop + 8}px`;
-      ui.panel.style.maxHeight = `${Math.min(viewportHeight * 0.62, launcherTop - 16)}px`;
+      const bottom = viewportHeight - launcherTop + 8;
+      const maxHeight = Math.min(viewportHeight * 0.62, launcherTop - 16);
+      ui.panel.style.bottom = `${bottom}px`;
+      ui.panel.style.maxHeight = `${maxHeight}px`;
+      ui.panelAutoPosition = { left, top: null, bottom, maxHeight };
     } else {
       const belowTop = Math.min(viewportHeight - 140, rect.bottom + 8);
-      ui.panel.style.top = `${Math.max(8, belowTop)}px`;
+      const top = Math.max(8, belowTop);
+      const maxHeight = Math.min(viewportHeight * 0.62, viewportHeight - belowTop - 8);
+      ui.panel.style.top = `${top}px`;
       ui.panel.style.bottom = "auto";
-      ui.panel.style.maxHeight = `${Math.min(viewportHeight * 0.62, viewportHeight - belowTop - 8)}px`;
+      ui.panel.style.maxHeight = `${maxHeight}px`;
+      ui.panelAutoPosition = { left, top, bottom: null, maxHeight };
     }
   };
 
@@ -1988,11 +2028,12 @@ Token 用量回执：${usage}`;
     const reset = makeButton("恢复默认", "恢复助手菜单、状态栏和浮动面板默认布局");
     reset.addEventListener("click", () => {
       ui.panelPositions = {};
+        ui.panelAutoPosition = null;
       ui.panelSections = {};
       savePanelPositions(ui.panelPositions);
       savePanelSections(ui.panelSections);
       applyAppearance(ui, { ...defaultAppearance });
-      renderPanel(ui);
+      renderPanel(ui, { force: true });
     });
     parent.append(apply, reset);
   };
@@ -2050,7 +2091,8 @@ Token 用量回执：${usage}`;
     parent.appendChild(section);
   };
 
-  const renderPanel = (ui) => {
+  const renderPanel = (ui, options = {}) => {
+    const force = options.force === true;
     const panel = ui.panel;
     const name = ui.activePanel;
     if (name !== "tools" && ui.operatingLayer.parentElement !== ui.controlsDetails) {
@@ -2073,13 +2115,28 @@ Token 用量回执：${usage}`;
     const signature = panelSignature(name);
     const activeElement = ui.shadow.activeElement;
     ui.panelBody.hidden = false;
-    if (ui.renderedPanel === name && ui.lastPanelSignature === signature) {
+    if (ui.renderedPanel === name && ui.lastPanelSignature === signature && !force) {
       positionPanel(ui);
       return;
     }
     const isEditingText = activeElement && panel.contains(activeElement)
       && (activeElement.tagName === "TEXTAREA" || (activeElement.tagName === "INPUT" && activeElement.type !== "checkbox"));
-    if (ui.renderedPanel === name && isEditingText) return;
+    if (ui.renderedPanel === name && isEditingText) {
+      ui.panelDirty = true;
+      return;
+    }
+    if (ui.renderedPanel === name && ui.panelOpen && !force) {
+      // Never replace a visible panel during a background state heartbeat.
+      // Patch live counters in place and defer the full snapshot refresh to the user.
+      ui.panelDirty = true;
+      ui.refreshButton?.setAttribute?.("data-dirty", "true");
+      if (ui.refreshButton) {
+        ui.refreshButton.title = "数据已更新，点击刷新当前面板";
+        setText(ui.refreshButton, "刷新 •");
+      }
+      positionPanel(ui);
+      return;
+    }
     if (ui.renderedPanel) {
       ui.panelDetails ||= Object.create(null);
       ui.panelScrollPositions ||= Object.create(null);
@@ -2105,6 +2162,12 @@ Token 用量回执：${usage}`;
     ui.panelScrollPositions[name] = Number(ui.panelBody.scrollTop) || 0;
     ui.renderedPanel = name;
     ui.lastPanelSignature = signature;
+    ui.panelDirty = false;
+    ui.refreshButton?.setAttribute?.("data-dirty", "false");
+    if (ui.refreshButton) {
+      ui.refreshButton.title = "刷新当前面板数据";
+      setText(ui.refreshButton, "刷新");
+    }
     positionLauncher(ui);
     positionPanel(ui);
     positionMetricsBar(ui);
@@ -2294,7 +2357,7 @@ Token 用量回执：${usage}`;
         setPanelNotice(ui, "没有找到可用输入框，提示词未插入。");
         ui.activePanel = "status";
         ui.lastPanelSignature = null;
-        renderPanel(ui);
+        renderPanel(ui, { force: true });
         return false;
       }
       if (!insertPrompt(currentEditor, action.prompt)) return false;
@@ -2315,11 +2378,12 @@ Token 用量回执：${usage}`;
     const panelButton = (label, title, panelName) => {
       const button = makeButton(label, title);
       button.addEventListener("click", () => {
-        ui.activePanel = ui.activePanel === panelName ? null : panelName;
+        // Selecting the current view refreshes it; it never collapses the content body.
+        ui.activePanel = panelName;
         ui.panelOpen = true;
         setPanelNotice(ui, "状态按来源区分。不可读取的字段不会用示例值填充。");
         ui.lastPanelSignature = null;
-        renderPanel(ui);
+        renderPanel(ui, { force: true });
       });
       return bindPromptContext(button, panelName, label);
     };
@@ -2330,7 +2394,7 @@ Token 用量回执：${usage}`;
       ui.panelOpen = true;
       ui.lastPanelSignature = null;
       setPanelNotice(ui, "请选择当前已打开的会话并填写任务目标，再启动巡检。");
-      renderPanel(ui);
+      renderPanel(ui, { force: true });
     });
     bindPromptContext(selectSessionButton, "monitor", "巡检");
     const monitorButton = makeButton("巡检", "启动或暂停本地 5 分钟巡检调度", "button primary");
@@ -2343,7 +2407,7 @@ Token 用量回执：${usage}`;
         setPanelNotice(ui, status === "idle"
           ? "选择一个已打开会话并填写任务目标，再开始巡检。"
           : "当前任务已结束。选择一个已打开会话并填写新目标，可开始下一项任务。");
-        renderPanel(ui);
+        renderPanel(ui, { force: true });
         return;
       }
       const isRunning = state.task?.status === "running" || state.task?.status === "active";
@@ -2352,7 +2416,7 @@ Token 用量回执：${usage}`;
       ui.activePanel = "status";
       ui.panelOpen = true;
       ui.lastPanelSignature = null;
-      renderPanel(ui);
+      renderPanel(ui, { force: true });
     });
     bindPromptContext(monitorButton, "monitor", "巡检");
     const handoffButton = makeButton("交接", "生成本地交接报告并查看新会话/交付状态");
@@ -2362,7 +2426,7 @@ Token 用量回执：${usage}`;
       ui.activePanel = "handoff";
       ui.panelOpen = true;
       ui.lastPanelSignature = null;
-      renderPanel(ui);
+      renderPanel(ui, { force: true });
     });
     bindPromptContext(handoffButton, "handoff", "交接");
     const primaryTeamButton = panelButton("团队", "查看五个角色绑定和配置记录", "team");
@@ -2382,7 +2446,7 @@ Token 用量回执：${usage}`;
       ui.panelOpen = true;
       ui.lastPanelSignature = null;
       setPanelNotice(ui, "PUA 开关和模块仅影响本地提示词注入，不改变宿主权限。");
-      renderPanel(ui);
+      renderPanel(ui, { force: true });
     });
     const complexityLabel = createElement("label", "form-row");
     complexityLabel.appendChild(createElement("span", "form-label", "复杂度"));
@@ -2403,7 +2467,7 @@ Token 用量回执：${usage}`;
       ui.panelOpen = true;
       ui.lastPanelSignature = null;
       setPanelNotice(ui, "本地复杂度偏好已提交，不会替宿主修改模型参数。");
-      renderPanel(ui);
+      renderPanel(ui, { force: true });
     });
     complexityLabel.appendChild(complexity);
     complexityLabel.appendChild(createElement("span", "inline-status", "本地偏好"));
@@ -2504,7 +2568,7 @@ Token 用量回执：${usage}`;
     launchButton.addEventListener("click", () => {
       ui.panelOpen = !ui.panelOpen;
       ui.notice = "选择功能查看详情。指标、本地控制和提示词模板可按需展开。";
-      renderPanel(ui);
+      renderPanel(ui, { force: ui.panelOpen });
     });
 
     const panelHeading = createElement("div", "panel-heading");
@@ -2514,7 +2578,9 @@ Token 用量回执：${usage}`;
       ui.panelOpen = false;
       renderPanel(ui);
     });
-    panelHeading.append(title, close);
+    const refreshButton = makeButton("刷新", "刷新当前面板数据", "button panel-refresh-button");
+    refreshButton.addEventListener("click", () => renderPanel(ui, { force: true }));
+    panelHeading.append(title, close, refreshButton);
     const panelBody = createElement("div", "panel-body");
     const moreToolsButton = makeButton("更多工具与本地偏好", "打开常用功能、开关和本地偏好", "button more-tools-button");
     moreToolsButton.addEventListener("click", () => {
@@ -2522,7 +2588,7 @@ Token 用量回执：${usage}`;
       ui.panelOpen = true;
       ui.lastPanelSignature = null;
       setPanelNotice(ui, "常用功能入口已集中到此面板。设置会保存在本机，宿主状态仍以实际回执为准。");
-      renderPanel(ui);
+      renderPanel(ui, { force: true });
     });
     launcher.append(brand, launcherDragHandle, topLayer, moreToolsButton, launchButton);
     panel.append(panelHeading, promptActions, panelBody);
@@ -2549,6 +2615,10 @@ Token 用量回执：${usage}`;
       panel,
       panelTitle: title,
       panelBody,
+      refreshButton,
+      panelAutoPosition: null,
+      panelDirty: false,
+      liveStatusRows: Object.create(null),
       controlsDetails,
       metricsDetails: metricsBar,
       moreToolsButton,
@@ -2591,7 +2661,7 @@ Token 用量回执：${usage}`;
     applyAppearance(ui, ui.appearance);
     panelHeading.addEventListener("pointerdown", (event) => {
       const target = event.target;
-      const interactiveTarget = target === close
+      const interactiveTarget = target === close || target === refreshButton
         || target?.closest?.("button, input, select, textarea, a, [role='button'], [contenteditable='true']");
       if (interactiveTarget) return;
       if ((event.button !== undefined && event.button !== 0) || (window.innerWidth || 1024) <= 520) return;
@@ -2650,10 +2720,13 @@ Token 用量回执：${usage}`;
     const finishDrag = (event) => {
       const panelDrag = ui.panelDrag;
       if (panelDrag && (panelDrag.pointerId === undefined || event.pointerId === undefined || panelDrag.pointerId === event.pointerId)) {
-        ui.panelPositions[panelDrag.panelName] = {
+        const point = {
           x: Number.parseFloat(ui.panel.style.left) || 8,
           y: Number.parseFloat(ui.panel.style.top) || 8
         };
+        ui.panelPositions.shared = point;
+        if (panelDrag.panelName) ui.panelPositions[panelDrag.panelName] = point;
+        ui.panelAutoPosition = { left: point.x, top: point.y, bottom: null, maxHeight: Number.parseFloat(ui.panel.style.maxHeight) || 480 };
         ui.panelDrag = null;
         savePanelPositions(ui.panelPositions);
       }
@@ -2664,7 +2737,8 @@ Token 用量回执：${usage}`;
     };
     window.addEventListener?.("pointerup", finishDrag);
     window.addEventListener?.("pointercancel", finishDrag);
-    panel.addEventListener("focusout", () => window.setTimeout(() => renderPanel(ui), 0));
+    // Focus movement is not a request to replace the active panel.
+    // Background updates and explicit view actions own panel rendering.
     const dismissOutside = (event) => {
       if (!host.isConnected || !ui.panelOpen) return;
       const path = event.composedPath?.() || [];
@@ -2715,6 +2789,28 @@ Token 用量回执：${usage}`;
     }
   };
 
+  const updateDatumRow = (row, datum, suffix = "") => {
+    if (!row?.children?.[1]) return;
+    const value = readDatum(datum, suffix);
+    setText(row.children[1], value.value);
+    if (row.children[2]) {
+      setText(row.children[2], value.source);
+      row.children[2].title = value.source;
+    }
+  };
+
+  const refreshLiveStatusRows = (ui) => {
+    if (ui.renderedPanel !== "status" || !ui.panelOpen) return;
+    updateDatumRow(ui.liveStatusRows?.rounds, metricData("rounds"));
+    updateDatumRow(ui.liveStatusRows?.steps, metricData("steps"));
+    const remainingMs = Number.isFinite(state.task?.remainingMs)
+      ? state.task.remainingMs
+      : state.task?.deadlineAt ? Date.parse(state.task.deadlineAt) - Date.now() : null;
+    updateDatumRow(ui.liveStatusRows?.remaining, Number.isFinite(remainingMs)
+      ? localTracked(formatDuration(remainingMs))
+      : null);
+  };
+
   const renderState = (ui) => {
     const running = state.task?.status === "running" || state.task?.status === "active";
     const startable = ["idle", "completed", "expired"].includes(state.task?.status);
@@ -2744,6 +2840,8 @@ Token 用量回执：${usage}`;
     ui.puaButton.title = "打开 PUA 本地执行偏好与模块设置；功能开关关闭时不会注入。";
     const complexityValue = String(unwrap(state.controls?.complexity, "T3"));
     ui.complexity.value = ["T1", "T2", "T3"].includes(complexityValue) ? complexityValue : "T3";
+    const puaModuleValue = String(unwrap(state.controls?.puaModule, "core"));
+    if ([...(ui.puaModuleSelect.options || [])].some((option) => option.value === puaModuleValue)) ui.puaModuleSelect.value = puaModuleValue;
     const teamButtonText = `团队 ${activeRoleCount()}/5角色`;
     const hostTeamCount = readDatum(state.team?.agentCount);
     const hasHostTeamCount = hostTeamCount.value !== "不可读取" && hostTeamCount.value !== "未知";
@@ -2753,6 +2851,7 @@ Token 用量回执：${usage}`;
       ? `子代理数，来源：${hostTeamCount.source}`
       : `${teamButtonText}（未读取子代理数）`;
     renderMetrics(ui);
+    refreshLiveStatusRows(ui);
     renderPanel(ui);
   };
 

@@ -299,6 +299,7 @@ test("status panel ignores heartbeat-only refreshes and preserves expanded secti
       const initialState = {
         task: {
           status: "idle",
+          remainingMs: 120000,
           dynamicReport: { status: "running", revision: 1, generatedAt: "2026-12-25T00:00:00.000Z", completedItems: [], pendingItems: [], nextAction: "继续" },
           dynamicReportHistory: [{ revision: 1, status: "running", generatedAt: "2026-12-25T00:00:00.000Z", source: "local-runtime" }]
         },
@@ -324,7 +325,9 @@ test("status panel ignores heartbeat-only refreshes and preserves expanded secti
       assert.ok(firstDetails, "dynamic report history details should be rendered");
       firstDetails.open = true;
       ui.panelBody.scrollTop = 120;
+      const firstRemaining = ui.liveStatusRows.remaining.children[1].textContent;
       const firstSection = ui.panelBody.children[2];
+      assert.equal(ui.panel.listeners.get("focusout"), undefined, "focus changes must not schedule a panel rebuild");
       ui.panelDrag = { panelName: "status" };
       ui.panel.style.left = "222px";
       ui.panel.style.top = "333px";
@@ -343,6 +346,7 @@ test("status panel ignores heartbeat-only refreshes and preserves expanded secti
         ...initialState,
         task: {
           ...initialState.task,
+          remainingMs: 118000,
           dynamicReport: { ...initialState.task.dynamicReport, revision: 2, nextAction: "完成回归" },
           dynamicReportHistory: [
             ...initialState.task.dynamicReportHistory,
@@ -353,9 +357,17 @@ test("status panel ignores heartbeat-only refreshes and preserves expanded secti
       installToolbar(baseConfig, updatedState);
       const updatedDetails = findDetails();
       assert.ok(updatedDetails);
-      assert.notEqual(updatedDetails, firstDetails, "real data change may rebuild the panel");
-      assert.equal(updatedDetails.open, true, "expanded details state must survive a real data refresh");
-      assert.equal(ui.panelBody.scrollTop, 120, "panel scroll position must survive a real data refresh");
+      assert.equal(updatedDetails, firstDetails, "background data changes must not replace an open panel");
+      assert.equal(updatedDetails.open, true, "expanded details stay open during background refresh");
+      assert.equal(ui.panelBody.scrollTop, 120, "scroll position stays fixed during background refresh");
+      assert.notEqual(ui.liveStatusRows.remaining.children[1].textContent, firstRemaining, "countdown updates in place");
+      assert.equal(ui.panelDirty, true, "background data changes mark the panel as needing explicit refresh");
+      ui.refreshButton.click();
+      const refreshedDetails = findDetails();
+      assert.notEqual(refreshedDetails, firstDetails, "explicit refresh may rebuild the panel");
+      assert.equal(refreshedDetails.open, true, "expanded details survive explicit refresh");
+      assert.equal(ui.panelBody.scrollTop, 120, "scroll position survives explicit refresh");
+      assert.equal(ui.panelDirty, false);
     } finally {
       Date.now = originalNow;
     }
@@ -379,11 +391,46 @@ test("more tools entry opens a real panel with one responsive row of common acti
     }
     assert.ok(labels.some((label) => label.startsWith("PUA")), "PUA entry is present");
     assert.match(ui.operatingLayer.textContent, /功能开关与本地偏好/);
+    const toolsSection = ui.panelBody.children[1];
+    const preferencesDetails = ui.preferencesDetails;
+    preferencesDetails.open = true;
+    const updatedState = {
+      task: { status: "running" },
+      host: {},
+      controls: { featuresEnabled: local(true), features: { monitor: local(true) } }
+    };
+    installToolbar(baseConfig, updatedState);
+    assert.equal(ui.activePanel, "tools", "background state refresh must not switch the active view");
+    assert.equal(ui.panelBody.children[1], toolsSection, "background state refresh must not rebuild the tools panel");
+    assert.equal(ui.preferencesDetails, preferencesDetails);
+    assert.equal(preferencesDetails.open, true, "preferences remain expanded during background refresh");
+    clickButton(toolbar, "状态");
+    assert.equal(ui.activePanel, "status");
+    assert.equal(ui.panelBody.hidden, false);
+    clickButton(toolbar, "状态");
+    assert.equal(ui.activePanel, "status", "selecting the current view refreshes rather than collapsing it");
+    assert.equal(ui.panelBody.hidden, false);
     clickButton(toolbar, "关闭");
     assert.equal(ui.panel.hidden, true);
     clickButton(toolbar, "更多工具与本地偏好");
     assert.equal(ui.panel.hidden, false);
     assert.equal(ui.activePanel, "tools");
+  });
+});
+
+test("floating panel keeps its initial anchor across composer reflow and content switches", () => {
+  withFakeDom((document) => {
+    installToolbar(baseConfig, { task: { status: "idle" }, host: {}, controls: {} });
+    const toolbar = document.getElementById("gpt-client-assistant-toolbar-root");
+    const ui = toolbar.__gcaUi;
+    clickButton(toolbar, "更多工具与本地偏好");
+    const initial = { left: ui.panel.style.left, top: ui.panel.style.top, bottom: ui.panel.style.bottom };
+    document.editor.getBoundingClientRect = () => ({ left: 480, top: 120, bottom: 158, width: 360, height: 38 });
+    clickButton(toolbar, "状态");
+    assert.equal(ui.panel.style.left, initial.left);
+    assert.equal(ui.panel.style.top, initial.top);
+    assert.equal(ui.panel.style.bottom, initial.bottom);
+    assert.equal(ui.activePanel, "status");
   });
 });
 
@@ -401,7 +448,7 @@ test("Bug export opens a diagnostic window and previews a redacted evidence bund
   });
 });
 
-test("floating panel positions are independently remembered per panel and can be dragged by the title", () => {
+test("floating panel position stays shared across content views and can be dragged by the title", () => {
   withFakeDom((document) => {
     installToolbar(baseConfig, { task: { status: "idle" }, host: {}, controls: {} });
     const toolbar = document.getElementById("gpt-client-assistant-toolbar-root");
@@ -424,6 +471,9 @@ test("floating panel positions are independently remembered per panel and can be
     statusButton.click();
     assert.equal(ui.activePanel, "status");
     assert.equal(ui.panelPositions.tools.x, 140);
+    assert.equal(ui.panel.style.left, "140px", "switching panel content must keep the shared floating position");
+    assert.equal(ui.panel.style.top, "625px");
+    assert.deepEqual(ui.panelPositions.shared, { x: 140, y: 625 });
     clickButton(toolbar, "更多工具与本地偏好");
     assert.equal(ui.panel.style.left, "140px");
     assert.equal(ui.panel.style.top, "625px");
