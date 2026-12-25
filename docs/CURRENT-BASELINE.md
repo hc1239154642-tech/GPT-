@@ -42,6 +42,7 @@ Windows 专项覆盖 10 个 PowerShell 脚本、5 个 BAT 入口、Node runtime 
 - [下载最新 0.4.4 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51728050599/artifacts/17824999103)
 - Artifact ID：`17824999103`
 - ZIP 条目：95
+- ZIP 大小：320,317 bytes
 - ZIP SHA-256：`5945DF2830112C3B7C6C55CCDE90D759313738265061B148BD1087F39BEBABC8`
 - GitHub Artifact digest：`sha256:b4d1bc51c8040d472aaf10196e79fc3acc36c50052b4268b524b663dc4084451`
 - 创建时间：2026-12-25 04:57 UTC；预计过期：2027-01-08 04:57 UTC。
