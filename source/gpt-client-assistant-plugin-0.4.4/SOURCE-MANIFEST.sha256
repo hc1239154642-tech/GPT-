@@ -18,7 +18,7 @@
 318d806eb7160904f24c1a8ef219cc1573183179c7a8af767839524b78e33c8e  ./desktop/packaging/恢复官方客户端.bat
 c804c80fe04adb2ab1895e1f98916efd23e9299433c4f4699a246b638ec435d7  ./desktop/host-adapter.test.mjs
 34cbc17d1a0a360bbb9459af8f6ea71d6bf2348bf4fa9389b23f761ab99dd423  ./desktop/packaging/配置与诊断.bat
-34cdfa43360f498cedf7ae6833b0a48e24eb2610e8b1feab552ecf42d3c329c0  ./desktop/codex-local-telemetry.test.mjs
+7bbb4b6e7ed79056c2eb28b54b6fcb0810a5d39e49648dd7e4a6f3042ce5d561  ./desktop/codex-local-telemetry.test.mjs
 359b9e25b2cd43d4216be122d72f9ef485739d418bc1e61198275511b2d993e9  ./desktop/command-feedback.mjs
 39b903f51fed7470ed64aa0129fb4eee3fbef66253cb5c1aa2f3a092ba8811bc  ./CONTEXT-QUALITY-SECURITY-TOOL-EXECUTION-0.4.4.md
 3da5d913775e681a9b144d81a60071e9291535907d20690f35508e7602e81a4a  ./plugin.json
@@ -32,7 +32,7 @@ e5a7d8889c993c7b0bae9f6573e954af66237896ef72fb7558d051d8ecdbe706  ./desktop/inje
 5b38481056205986564a2d8d32b4591f108b5bdab5c202321b74404986cba3df  ./desktop/packaging/build-launcher.ps1
 5ccbfce2fd88364ff154200a1afe7c98bfc9ab9f972170e7b0144f0d74efe8dd  ./desktop/packaging/uninstall.ps1
 5fe261d9eb8574fbd7a2f6edbb3a2920a17da36ce745d2282803cdf1c7f59601  ./CODEX-PROVIDER-COMPATIBILITY.md
-60ce36ec27c43b29d4d481730008255acb58187685ccbc1ab3915c87d5c447a9  ./desktop/codex-local-telemetry.mjs
+8e898885f3eaa0dd21449a4a602a4617507ffe76a2b556d153619a0235094721  ./desktop/codex-local-telemetry.mjs
 6d3d98d37a9850146dae907eafc669d2a8ba8cf95c341f94957ca0d63a288b58  ./skills/gpt-client-assistant/references/host-capabilities.md
 70dbf3a10be60c96f128ae2b2b45dd1a396e2548405744e607353cdb4e8ca75e  ./RELEASE-NOTES-0.4.4.md
 7126ca088ee698623a049386c52caa3764ed95690c018f56fb729d38bef93b1a  ./desktop/packaging/mcp-server.bat
@@ -80,7 +80,7 @@ de77720430505ec3e1adf5d175e15284569fdea393b1f61ac6f57bfc73bd6f26  ./desktop/hand
 df339b9f53050578d0c566213b148b9d39733e133deec1191ab07fc5b7e82a44  ./README.md
 df9284b8de85136eaa3e68a187c9c67e0f44f8719be3196efdb8ff76f65d6b84  ./desktop/handoff-dom.mjs
 e071c32172cb150ff741373101079c32bdfd61fb12e3ba9d0ecd5df947b8ff4a  ./desktop/packaging/卸载.bat
-826e482f8ed8ae9e2af7fdfd19dcce62fffe70e4e213e0db2c635306efa748a4  ./desktop/toolbar-agent.mjs
+5ff05d99125be3b4160dffb6af0eeb99790d5b063c7819f93df9231a34ad880b  ./desktop/toolbar-agent.mjs
 e393172e52aa0ad875db660e5c23635346ae6b582b3e6b27f9e6546ca8bc017f  ./desktop/runtime-tools.test.mjs
 e54f5cb632dc034bdf2eaf4f23731545531f0559243e38fca851965894678e3e  ./desktop/handoff-executor.test.mjs
 eaf7e9becc801a92d08631fc86dc9b5e6524fdc15f9050a44f2cb4b3914297ad  ./desktop/feature-gates.test.mjs
