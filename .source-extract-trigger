@@ -1,1 +1,1 @@
-Trigger final manifest, metrics metadata, field visibility, and Windows packaging regression checks.
+Trigger full Linux and Windows regression after manifest refresh for panel state and lock recovery.
