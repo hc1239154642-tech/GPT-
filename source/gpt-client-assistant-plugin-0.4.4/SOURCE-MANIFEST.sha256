@@ -22,7 +22,7 @@ d4e51c40b7fd09728bebb502e2cb8ea3149e5a35cd2a21159dc54565953e587e  ./desktop/acti
 7ad5ec7856c6f4cc8d9ff1f1000f0a9c9f65b544c8af2643e59e26cb3dd6bfa6  ./desktop/cdp-retry-adapter.test.mjs
 f69697a0cc5703b6a7bcb886436e8aefb3ffe8a4010066762a9353405cfba8c0  ./desktop/cdp-team-dispatch-adapter.mjs
 8deed48a6ac0b48f63b7341427bc4e05a0c68846c9553f8da2db53b5964422bf  ./desktop/cdp-team-dispatch-adapter.test.mjs
-495b1c9823f90442294985f0b86a642c278bfe594e3ab0772741692e8d3242bc  ./desktop/codex-app-server.mjs
+ff0a145cfd1c0d18cd03f30332432fd4c775aac62b246ba51ec6614e412a4374  ./desktop/codex-app-server.mjs
 310b04b3339b20506494cc1dda84c0268b6c8fc91323843b5ab796a29d9283ea  ./desktop/codex-app-server.test.mjs
 149dd53408c966adafdc1217a70128ea302a3b1bb37e194499fa1a8ffb76dd52  ./desktop/codex-local-telemetry.mjs
 63fb87def257beb0c4d01c0ba09e3b8e04839d6764930168e102b7e62a2d03ef  ./desktop/codex-local-telemetry.test.mjs
@@ -88,6 +88,6 @@ b8e0b130f523a1a8c8b7c35612dc43b45f99b9a3fd1e432d9a7059aaba4952c6  ./skills/gpt-c
 47d5bd674d3d2d16f1c31df77a6d3653ca5571b2277058d4e58db54d3a60adef  ./skills/gpt-client-assistant/agents/openai.yaml
 6d3d98d37a9850146dae907eafc669d2a8ba8cf95c341f94957ca0d63a288b58  ./skills/gpt-client-assistant/references/host-capabilities.md
 1304506fc0ab11bd120f4e1bce5ba5de3a9f279b8fece1db6b30e4b8dd9bb97a  ./tests/fixtures/context-retrieval-golden.json
-7bd17ce6d94de31b01805c88a0c1ec34af8cb640685db67620ffdf11fc0bef64  ./tests/fixtures/fake-codex-app-server.mjs
+bb770df16b1251f418682a299fa7cb18f021f1082afd42701cc8fd65c1988461  ./tests/fixtures/fake-codex-app-server.mjs
 fe94adf959b8565c3b490cd2f9c7b5d686541135e052da8d2f802669fc21ed71  ./tests/plugin.test.mjs
 acf2423514bb8c50e4c3b2248b9a0f26c18277506167f6da8b473ed18a3dcbda  ./tests/runtime-worker.mjs
