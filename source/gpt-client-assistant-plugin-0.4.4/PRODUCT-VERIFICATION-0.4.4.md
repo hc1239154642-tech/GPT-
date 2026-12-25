@@ -125,3 +125,34 @@
 ### 本轮未关闭事项
 
 CI 的 App Server 测试使用模拟服务，不等于真实 Codex Desktop、真实 CLI 登录或真实 API 中转站验收。目标机 CDP、Provider 认证继承、App Server 真实线程/轮次、真实五角色执行、代理重启后的人工核验恢复仍为 NOT_RUN/待实机验证。当前保持 TEST-ONLY / Draft。
+
+
+---
+
+## 2026-12-25 当前权威验证更新（覆盖此前旧 HEAD/测试数字）
+
+### 同一基线
+
+- Batch 2 来源提交：`5df2177cbdbcea3cb195ac33c8af64c585de6aa9`。
+- 产品源码基线：`b32cf0666eb8c53a4bacf12f0e0dffd633916eec`。
+- 开发分支：`work/gca-0.4.4-source-extract`；当前 HEAD：`3b4769c53c44f420af04df06e5e78af9d528772e`。
+- PR #1 OPEN / Draft；默认分支 main 未修改；原始 Batch 2 ZIP 未修改。
+
+### 当前 CI 与制品
+
+- Run #87：Linux 299 tests，298 PASS / 0 FAIL / 1 Windows 专项 SKIP。
+- Windows 299 tests，299 PASS / 0 FAIL / 0 SKIP。
+- Manifest 两端 PASS；Windows PowerShell / BAT / MCP launcher / runtime rollback PASS。
+- ZIP 95 entries；SHA-256 `17BFB9F55E6DA24C43EB8FA9CBC841F21CE3EA8137FEB8AE13D1C2E827649282`。
+- Artifact ID `17825671469`；digest `sha256:51acd2a9ad73efcda5f237f1c355d370d482ca27334968feba282a7e5d108ffa`。
+
+### 新增数据真实性与恢复身份检查
+
+- `account/read` 返回 `account.type = "apiKey"` 时，运行时识别为 API Key 认证；API-key-only 不支持 `account/usage/read` 的限制会在账号累计 Token 字段解释。
+- 不用 Rollout 线程累计替代账号累计 Token；其他线程级指标继续显示原始来源、范围和观察时间。
+- 团队检查点核验必须同时匹配请求的 threadId 和 turnId；thread 身份不一致时即使 turnId 相同也标记 `unverified`。
+- 核验是只读操作，不自动恢复、重派或重复提交角色。
+
+### 未关闭实机门禁
+
+自动化 App Server 使用测试夹具。目标机真实 Codex Desktop/Profile、CLI 认证继承、第三方 Provider 协议、App Server 连接、五角色线程执行、结果读取与代理重启恢复仍待用户 Windows 环境验证。当前状态仍是源码/CI/Windows 打包自动化通过，真实宿主验收 NOT_RUN，产品保持 TEST-ONLY / Draft。

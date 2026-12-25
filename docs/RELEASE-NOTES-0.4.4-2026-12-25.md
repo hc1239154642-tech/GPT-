@@ -6,30 +6,33 @@
 
 本轮围绕 001–006 界面与功能控制整改，并继续补强 Codex App Server 团队执行闭环：
 
-- 总开关和单项功能开关进入真实运行时门禁，不再仅隐藏 UI；关闭后停止对应功能，配置入口仍可重新启用。
+- 总开关和单项功能开关进入真实运行时门禁；关闭后停止对应功能，配置入口仍可重新启用。
 - 状态栏字段开关、来源/范围/观察时间展示和持久化回归；账号累计 Token 不使用本机线程数据冒充。
 - 修复“更多工具与本地偏好”面板入口；主要操作入口集中并支持响应式换行。
 - 累计记录默认折叠；浮动面板独立保存位置、标题栏拖动和边界约束。
 - Codex CLI 启动器发现覆盖显式环境变量、Windows 独立安装位置、CODEX_HOME 和 PATH。
 - App Server 增加既有 thread/turn 只读读取、轮次历史分页和持久化批次核验；核验不会自动重新派发角色。
+- 批次核验增加 threadId 与 turnId 双重身份核对，thread/read 身份不匹配时拒绝核销为完成。
+- App Server 账号累计 Token 按认证能力显示；API-key-only 认证不支持 account/usage/read 时明确说明原因。
 - MCP 记忆检索/上下文组装执行 memory 功能门禁；团队角色权限测试验证不自动审批、限定写入目录和关闭网络。
 
 ## 自动化回归
 
-当前权威结果见仓库 [CURRENT-BASELINE.md](../../docs/CURRENT-BASELINE.md)：
+权威结果见仓库 [CURRENT-BASELINE.md](../../docs/CURRENT-BASELINE.md)：
 
-- Linux：296 tests，295 PASS、0 FAIL、1 Windows 专项 SKIP。
-- Windows：296 tests，296 PASS、0 FAIL、0 SKIP。
+- Linux：299 tests，298 PASS、0 FAIL、1 Windows 专项 SKIP。
+- Windows：299 tests，299 PASS、0 FAIL、0 SKIP。
 - Linux/Windows 源码 Manifest 校验：PASS。
-- Windows PowerShell 打包/安装回滚：PASS。
+- Windows PowerShell/BAT/MCP launcher/runtime rollback：PASS。
 - ZIP 生成及 95 个条目完整读取：PASS。
 
-## 制品
+## 最新制品
 
-- GitHub Actions Run：[#76](https://github.com/hc1239154642-tech/GPT-/actions/runs/51722847948)
+- GitHub Actions Run：[#87](https://github.com/hc1239154642-tech/GPT-/actions/runs/51727114190)
 - Artifact：`gpt-client-assistant-plugin-0.4.4-fixed`
-- ZIP SHA-256：`4E5B8DE6839473616042387DEE6D3D03D41DEEE6C584C82FECE351AFE4A5939B`
-- Artifact digest：`sha256:ec31558cf146dcd3739a9d1a893c15a065df143d7f9cc78b754cd2e6dc39e60b`
+- [下载最新 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51727114190/artifacts/17825671469)
+- ZIP SHA-256：`17BFB9F55E6DA24C43EB8FA9CBC841F21CE3EA8137FEB8AE13D1C2E827649282`
+- Artifact digest：`sha256:51acd2a9ad73efcda5f237f1c355d370d482ca27334968feba282a7e5d108ffa`
 
 ## 未完成的发布门禁
 
@@ -39,4 +42,4 @@
 - 真实账号级用量、线程回执和五角色模型执行。
 - 真实代理重启后的线程核验、人工恢复与完整安装回退流程。
 
-CI 使用模拟 App Server 测试夹具；CI 全绿只证明对应自动化范围。以上实机事项没有回执前，0.4.4 保持 TEST-ONLY / Draft，不标记 Stable。
+CI 使用模拟 App Server 测试夹具；CI 全绿只证明对应自动化范围。API-key-only 登录不能读取 App Server 的账号累计 Token 汇总，界面会显示不可读取原因，不以线程累计替代。以上实机事项没有回执前，0.4.4 保持 TEST-ONLY / Draft，不标记 Stable。

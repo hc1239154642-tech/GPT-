@@ -63,3 +63,16 @@
 ## 2026-12-25 当前基线勘误与权威 CI 收据
 
 本节取代本文件之前引用的旧 HEAD `3f4e7037d48177ef258380f16e12245bdb86472f` 和旧 296 项回归收据。当前 HEAD 为 `e51f5fc13af50127f30438c55d8f9469d404b46d`，对应 Actions Run #76（`51722847948`）：Linux 296 tests / 295 PASS / 0 FAIL / 1 SKIP；Windows 296 tests / 296 PASS / 0 FAIL / 0 SKIP；Windows 打包回滚和 ZIP 完整性校验 PASS。当前 ZIP 为 95 entries，SHA-256 `4E5B8DE6839473616042387DEE6D3D03D41DEEE6C584C82FECE351AFE4A5939B`。真实 Windows Codex Desktop、CLI 登录、第三方中转认证和五角色真实执行仍未验收；保持 Draft / TEST-ONLY。
+
+
+---
+
+## 2026-12-25 当前权威收据（覆盖此前旧 HEAD 与测试数字）
+
+- 当前源码/仓库 HEAD：`3b4769c53c44f420af04df06e5e78af9d528772e`；产品源码基线仍为 `b32cf0666eb8c53a4bacf12f0e0dffd633916eec`，来源归档提交仍为 `5df2177cbdbcea3cb195ac33c8af64c585de6aa9`。
+- Actions Run #87：Linux 299 tests / 298 PASS / 0 FAIL / 1 Windows 专项 SKIP；Windows 299 tests / 299 PASS / 0 FAIL / 0 SKIP。
+- Manifest 两端 PASS；Windows PowerShell 10 脚本、BAT 5 入口、MCP stdio PATH 隔离、Node runtime rollback 和官方 Node.js v26.15.1 包校验 PASS。
+- ZIP 95 entries；SHA-256：`17BFB9F55E6DA24C43EB8FA9CBC841F21CE3EA8137FEB8AE13D1C2E827649282`。
+- Artifact：`17825671469`；digest：`sha256:51acd2a9ad73efcda5f237f1c355d370d482ca27334968feba282a7e5d108ffa`。
+- 新增 API-key-only 账号用量限制识别和 threadId/turnId 双重核验；不确定线程身份不会标记完成或自动重派。
+- 真实 Windows Codex Desktop、CLI 登录、第三方 Provider 协议、真实五角色执行与恢复仍未验收；继续保持 Draft / TEST-ONLY。
