@@ -7,7 +7,7 @@ import { FEATURE_REGISTRY, isFeatureIdEnabled } from "./feature-gates.mjs";
 export function installToolbar(actionsConfig, runtimeState = null, buildPuaPrompt = null) {
   const ROOT_ID = "gpt-client-assistant-toolbar-root";
   const MARKER = "data-gpt-client-assistant-toolbar";
-  const TOOLBAR_VERSION = "0.4.4-feature-center-3";
+  const TOOLBAR_VERSION = "0.4.4-feature-center-4";
   const LAUNCHER_OFFSET = 42;
   // Keep the launcher short by default so it does not cover the host composer.
   // Third-party themes can override these CSS variables on the toolbar host.
@@ -82,14 +82,30 @@ export function installToolbar(actionsConfig, runtimeState = null, buildPuaPromp
   };
 
   const findComposer = () => {
-    const candidates = Array.from(document.querySelectorAll(
-      '[contenteditable="true"], textarea, [role="textbox"]'
-    )).filter((element) => {
-      if (!isVisible(element) || element.closest(`#${ROOT_ID}`)) return false;
+    // Search the active document and open Shadow DOM roots. Codex can replace
+    // its editor implementation without changing the outer page document.
+    const selector = '[contenteditable]:not([contenteditable="false"]), [data-lexical-editor="true"], [data-slate-editor="true"], textarea, [role="textbox"]';
+    const roots = [document];
+    const visited = new Set();
+    const candidates = [];
+    while (roots.length) {
+      const root = roots.pop();
+      if (!root || visited.has(root)) continue;
+      visited.add(root);
+      try { candidates.push(...root.querySelectorAll(selector)); } catch (_) {}
+      let descendants = [];
+      try { descendants = root.querySelectorAll("*"); } catch (_) {}
+      for (const element of descendants) {
+        if (element.shadowRoot) roots.push(element.shadowRoot);
+      }
+    }
+    const eligible = candidates.filter((element) => {
+      if (!isVisible(element) || element.closest?.(`#${ROOT_ID}`)) return false;
+      if (element.getAttribute?.("aria-disabled") === "true" || element.getAttribute?.("contenteditable") === "false") return false;
       const rect = element.getBoundingClientRect();
       return rect.width >= 180 && rect.height >= 18;
     });
-    if (!candidates.length) return null;
+    if (!eligible.length) return null;
 
     const score = (element) => {
       const text = [
@@ -101,14 +117,14 @@ export function installToolbar(actionsConfig, runtimeState = null, buildPuaPromp
       ].filter(Boolean).join(" ").toLowerCase();
       let value = 0;
       if (/message|prompt|composer|输入|发送|消息|询问/.test(text)) value += 10;
-      if (element.matches('[contenteditable="true"]')) value += 5;
+      if (element.matches?.('[contenteditable]:not([contenteditable="false"])')) value += 5;
       if (element.closest("form")) value += 3;
       const rect = element.getBoundingClientRect();
       value += Math.min(rect.width / 300, 3);
       return value;
     };
-    candidates.sort((a, b) => score(b) - score(a));
-    return candidates[0];
+    eligible.sort((a, b) => score(b) - score(a));
+    return eligible[0];
   };
 
   const applyLocalPromptPreferences = (prompt) => {
@@ -1814,7 +1830,16 @@ Token 用量回执：${usage}`;
       return;
     }
 
-    if (!rect) return;
+    if (!rect) {
+      const left = 12;
+      const top = Math.max(12, Math.round(viewportHeight * 0.2));
+      ui.panel.style.left = `${left}px`;
+      ui.panel.style.top = `${top}px`;
+      ui.panel.style.bottom = "auto";
+      ui.panel.style.maxHeight = `${Math.max(160, viewportHeight - top - 12)}px`;
+      ui.panelAutoPosition = { left, top, bottom: null, maxHeight: viewportHeight - top - 12 };
+      return;
+    }
     const editorTop = rect.top || viewportHeight - 160;
     const launcherTop = Math.max(8, editorTop - LAUNCHER_OFFSET);
     const left = Math.max(12, Math.min(rect.left || 12, viewportWidth - width - 12));
@@ -1842,14 +1867,14 @@ Token 用量回执：${usage}`;
     const rect = editor?.getBoundingClientRect?.();
     const appearance = ui.appearance || defaultAppearance;
     const followsComposer = appearance.anchorMode === "composer";
-    if (!rect && followsComposer) return;
+    const useComposerAnchor = Boolean(rect) && followsComposer;
     const viewportWidth = window.innerWidth || document.documentElement?.clientWidth || 1024;
     const viewportHeight = window.innerHeight || 768;
     const preferredWidth = numberInRange(appearance.launcherWidth, defaultAppearance.launcherWidth, 220, 720);
     const width = Math.min(preferredWidth, Math.max(0, viewportWidth - 24));
-    const baseLeft = followsComposer ? (rect?.left || 12) : 12;
+    const baseLeft = useComposerAnchor ? (rect?.left || 12) : 12;
     const editorTop = rect?.top || viewportHeight - 160;
-    const baseTop = followsComposer ? Math.max(8, editorTop - LAUNCHER_OFFSET) : Math.max(8, viewportHeight - 82);
+    const baseTop = useComposerAnchor ? Math.max(8, editorTop - LAUNCHER_OFFSET) : Math.max(8, viewportHeight - 82);
     const anchorLeft = Math.max(12, Math.min(baseLeft, viewportWidth - width - 12));
     const minOffsetX = 12 - anchorLeft;
     const maxOffsetX = viewportWidth - width - 12 - anchorLeft;
@@ -1871,14 +1896,14 @@ Token 用量回执：${usage}`;
     const editor = findComposer();
     const rect = editor?.getBoundingClientRect?.();
     const appearance = ui.appearance || defaultAppearance;
-    if (!rect && appearance.anchorMode === "composer") return;
+    // Keep the status strip visible while Composer is mounting.
     const viewportWidth = window.innerWidth || document.documentElement?.clientWidth || 1024;
     const viewportHeight = window.innerHeight || 768;
     const launcherRect = ui.launcher.getBoundingClientRect?.();
     const launcherLeft = Number.isFinite(launcherRect?.left) ? launcherRect.left : (rect?.left || 12);
     const launcherTop = Number.isFinite(launcherRect?.top)
       ? launcherRect.top
-      : appearance.anchorMode === "composer" ? Math.max(8, (rect?.top || 0) - LAUNCHER_OFFSET) : Math.max(8, viewportHeight - 82);
+      : rect && appearance.anchorMode === "composer" ? Math.max(8, (rect.top || 0) - LAUNCHER_OFFSET) : Math.max(8, viewportHeight - 82);
     const measuredLauncherWidth = Number.isFinite(launcherRect?.width) && launcherRect.width > 0
       ? launcherRect.width
       : numberInRange(appearance.launcherWidth, defaultAppearance.launcherWidth, 220, 720);
@@ -2898,10 +2923,10 @@ Token 用量回执：${usage}`;
 
   const ensureToolbar = () => {
     const editor = findComposer();
-    if (!editor) return { installed: false, reason: "composer-not-found" };
-    const mount = findMount(editor);
-    if (!mount) return { installed: false, reason: "mount-not-found" };
-
+    // Composer discovery is an anchor enhancement, not a prerequisite for
+    // exposing local controls. The launcher falls back to the viewport and
+    // automatically re-anchors on the next observer/heartbeat pass.
+    const mount = editor ? findMount(editor) : null;
     const overlayRoot = document.body || document.documentElement;
     let host = document.getElementById(ROOT_ID);
     if (host && host.parentElement !== overlayRoot) host.remove();
@@ -2919,7 +2944,7 @@ Token 用量回执：${usage}`;
     if (host.parentElement !== overlayRoot) overlayRoot.appendChild(host);
     positionLauncher(ui);
     positionMetricsBar(ui);
-    return { installed: true, mountTag: mount.tagName, editorTag: editor.tagName };
+    return { installed: true, anchor: editor ? "composer" : "viewport-fallback", mountTag: mount?.tagName || null, editorTag: editor?.tagName || null };
   };
 
   const initial = ensureToolbar();

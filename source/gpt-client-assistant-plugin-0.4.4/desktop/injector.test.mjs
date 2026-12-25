@@ -142,6 +142,15 @@ class FakeDocument {
   }
   getElementById(id) { return this.elementsById.get(id) || null; }
   querySelectorAll(selector) {
+    if (selector === "*") {
+      const result = [];
+      const visit = (node) => {
+        for (const child of node.children || []) { result.push(child); visit(child); }
+      };
+      visit(this.documentElement);
+      return result;
+    }
+    if (this.composerAvailable === false) return [];
     return selector.includes("contenteditable") || selector.includes("textarea") || selector.includes("textbox")
       ? [this.editor]
       : [];
@@ -207,6 +216,37 @@ function clickButton(root, text) {
   assert.ok(button, `missing button ${text}`);
   button.click();
 }
+
+test("composer discovery traverses open Shadow DOM roots", () => {
+  withFakeDom((document) => {
+    document.editor.remove();
+    const host = document.createElement("section");
+    const shadow = host.attachShadow();
+    const editor = document.createElement("div");
+    editor.setAttribute("contenteditable", "true");
+    editor.setAttribute("aria-label", "Message composer");
+    shadow.appendChild(editor);
+    document.body.appendChild(host);
+
+    const result = installToolbar(baseConfig);
+    assert.equal(result.installed, true);
+    assert.equal(result.anchor, "composer");
+    assert.equal(result.editorTag, "DIV");
+  });
+});
+
+test("toolbar remains reachable in viewport fallback while Composer is delayed", () => {
+  withFakeDom((document) => {
+    document.composerAvailable = false;
+    const result = installToolbar(baseConfig);
+    assert.equal(result.installed, true);
+    assert.equal(result.anchor, "viewport-fallback");
+    assert.equal(result.editorTag, null);
+    const toolbar = document.getElementById("gpt-client-assistant-toolbar-root");
+    assert.ok(toolbar);
+    assert.ok(toolbar.shadowRoot);
+  });
+});
 
 test("missing host state renders unavailable values instead of sample telemetry", () => {
   withFakeDom((document) => {
