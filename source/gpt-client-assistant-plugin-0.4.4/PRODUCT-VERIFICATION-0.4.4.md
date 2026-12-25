@@ -168,3 +168,10 @@ CI 的 App Server 测试使用模拟服务，不等于真实 Codex Desktop、真
 - App Server `account.type=apiKey` 被识别为 API Key-only 认证；账号累计 Token 不填充本地线程累计值，明确说明 `account/usage/read` 在 API Key-only 登录下不可用。
 
 真实 Codex Desktop、真实中转站认证继承、真实账号用量、五角色独立线程和目标机安装回滚仍待实机验证。当前保持 TEST-ONLY / Draft。
+
+
+---
+
+## 当前证据索引
+
+本文件中的旧 HEAD、CI 次数、测试数字和 Artifact 摘要仅作为历史记录，不再作为当前验收结论。当前产品源码/包提交、Manifest、Linux/Windows 回归结果、ZIP SHA-256、GitHub Artifact digest 与未关闭的实机门禁，统一以仓库根目录 `docs/CURRENT-BASELINE.md` 为准。每次交付前必须按该文件所指向的最新 Actions Run 重新核对，不得沿用本文件中的历史制品链接。

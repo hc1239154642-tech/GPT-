@@ -85,3 +85,10 @@
 - Windows 安装回滚和打包检查 PASS；产品 ZIP 95 entries，SHA-256 `17BFB9F55E6DA24C43EB8FA9CBC841F21CE3EA8137FEB8AE13D1C2E827649282`。
 - Artifact digest：`sha256:51acd2a9ad73efcda5f237f1c355d370d482ca27334968feba282a7e5d108ffa`。
 - 真实 Windows Codex Desktop、真实第三方 API 中转认证继承、App Server 多角色执行和目标机回滚仍未验收；本版本保持 TEST-ONLY / Draft。
+
+
+---
+
+## 当前证据索引
+
+本文件中的旧 HEAD、CI 次数、测试数字和 Artifact 摘要仅作为历史记录，不再作为当前验收结论。当前产品源码/包提交、Manifest、Linux/Windows 回归结果、ZIP SHA-256、GitHub Artifact digest 与未关闭的实机门禁，统一以仓库根目录 `docs/CURRENT-BASELINE.md` 为准。每次交付前必须按该文件所指向的最新 Actions Run 重新核对，不得沿用本文件中的历史制品链接。
