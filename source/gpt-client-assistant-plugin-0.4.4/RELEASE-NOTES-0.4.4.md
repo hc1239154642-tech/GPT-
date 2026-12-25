@@ -45,12 +45,12 @@
 
 ### 当前 CI 证据
 
-- 源码功能基线：`0bd17d2130b9d7803a4628bb5ecfbe8196a0cfed`（本文件与完整性清单随后有文档提交）。
+- 最终 CI HEAD：`12b27e7eb1208521dcbb8d2b0788ce49e24b1cad`（产品源码基线为 `0bd17d2130b9d7803a4628bb5ecfbe8196a0cfed`，后续仅更新文档、清单与 Windows Git Blob 校验流程）。
 - Linux：296 项，295 PASS、0 FAIL、1 Windows-only SKIP。
 - Windows：296 项，296 PASS、0 FAIL、0 SKIP。
 - Windows 打包、安装回滚及完整性清单校验：PASS。
-- 95 个归档条目；ZIP SHA-256：`E2FD86BC95ED83C4544E2C07C5A69604ADA383846622653B49637BA7852E3AF0`。
-- CI artifact digest：`f95546c96cac6d352aa4d4d19c6e64d451651ec3bcddb5ccfb9e1bb714fa0345`。
+- 95 个归档条目；ZIP SHA-256：`4D9CDA2A31AA106C50464C888B05F01E6A58DE72D78761BB44715A1810B63E05`。
+- CI artifact digest：`08aab968ef9000df1ae7a44a292bde5028d5d31f16028a05ebc8aa942c2ba68e`。
 
 ### 仍需真实宿主验收
 
