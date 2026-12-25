@@ -2309,8 +2309,6 @@ Token 用量回执：${usage}`;
     const toolsActions = createElement("div", "tools-action-row");
     toolsActions.append(selectSessionButton, monitorButton, handoffButton, statusDetailsButton, modelButton, memoryButton, puaButton);
     const preferences = createElement("details", "tools-preferences");
-    bindPanelSection(ui, preferences, "tools.preferences", false);
-    ui.preferencesDetails = preferences;
     preferences.appendChild(createElement("summary", "", "功能开关与本地偏好"));
     const preferencesBody = createElement("div", "tools-preferences-body");
     preferencesBody.append(featuresEnabledLabel, featureToggleRows, complexityLabel, puaModuleLabel, parametersButton);
@@ -2421,6 +2419,7 @@ Token 用量回执：${usage}`;
       appearance: readAppearance(),
       panelPositions: readPanelPositions(),
       panelSections: readPanelSections(),
+      preferencesDetails: preferences,
       settingsButton,
       activePanel: null,
       panelOpen: false,
@@ -2440,6 +2439,7 @@ Token 用量回执：${usage}`;
       retryEvidenceDraft: "",
       progressDraft: null
     };
+    bindPanelSection(ui, preferences, "tools.preferences", false);
     host.__gcaUi = ui;
     applyAppearance(ui, ui.appearance);
     title.addEventListener("pointerdown", (event) => {
