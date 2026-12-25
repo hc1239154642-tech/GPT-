@@ -1,71 +1,59 @@
 # 当前开发基线与证据
 
-> 本文件是 2026-12-25 当前权威快照。每次新会话必须重新核对 Git HEAD、PR、Manifest 和 Actions；SHA 与测试数字只对本次提交有效。产品源码始终从冻结的 Batch 2 展开基线继续修改，原始 ZIP 未修改。
+> 快照：2026-12-25。每次继续开发必须重新读取分支、PR、HEAD、Manifest 与 Actions；本文件是本轮收据，不替代实时核验。
 
-## 仓库与同一基线
+## 仓库与统一基线
 
-| 项目 | 当前值 |
+| 项目 | 本轮核验 |
 |---|---|
 | 仓库 | `hc1239154642-tech/GPT-` |
-| 默认分支 | `main`（未修改） |
-| Batch 2 来源提交 | `5df2177cbdbcea3cb195ac33c8af64c585de6aa9` |
-| 产品源码基线 Commit | `b32cf0666eb8c53a4bacf12f0e0dffd633916eec` |
-| 当前已验证产品源码/包提交 | `9493e35f878932b3ee3cb43d864dfd795f00ef41` |
-| 开发分支 | `work/gca-0.4.4-source-extract` |
-| PR | [#1](https://github.com/hc1239154642-tech/GPT-/pull/1) |
+| 冻结来源提交 | `5df2177cbdbcea3cb195ac33c8af64c585de6aa9` |
+| 原始 Batch 2 ZIP | 保留不变 |
+| 产品源码基线 | `b32cf0666eb8c53a4bacf12f0e0dffd633916eec` |
+| 开发分支 HEAD | `47a58583b82c21844cb1644c6a3583a881ccd0bc` |
+| PR | [#1](https://github.com/hc1239154642-tech/GPT-/pull/1)，OPEN / Draft / 未合并 |
 | PR base | `baseline/gca-0.4.4-batch2` |
-| PR 状态 | OPEN / Draft，未合并 |
+| PR head branch | `work/gca-0.4.4-source-extract` |
 
-原始 Batch 2 ZIP 保留不变；展开源码位于 `source/gpt-client-assistant-plugin-0.4.4/`。本轮所有产品改动都在同一开发分支、同一产品源码基线上完成，没有重置、替换或混用旧版本源码。
+原始归档未改写，全部源码修复和测试在同一冻结源码基线上累计提交。不得将旧 HEAD、旧 ZIP 或旧 CI 结果混作当前证据。
 
-## 最新自动化证据
+## 当前 CI 收据
 
 - Workflow：GPT Client Assistant 0.4.4 regression
-- Run：[#92 / 51727703137](https://github.com/hc1239154642-tech/GPT-/actions/runs/51727703137)
-- checkout HEAD：`9493e35f878932b3ee3cb43d864dfd795f00ef41`
-- Linux 与 Windows 两个 Job 均 SUCCESS。
+- Run [#97 / 51727992972](https://github.com/hc1239154642-tech/GPT-/actions/runs/51727992972)
+- checkout：`47a58583b82c21844cb1644c6a3583a881ccd0bc`
+- Linux Job：SUCCESS；源码 Manifest PASS；300 tests：299 PASS、0 FAIL、1 Windows 专项 SKIP。
+- Windows Job：SUCCESS；源码 Manifest PASS；300 tests：300 PASS、0 FAIL、0 SKIP。
+- Windows PowerShell 语法检查：10 个脚本 PASS。
+- Node.js runtime rollback：安装前保留与安装后恢复 PASS。
+- BAT 相对路径检查：5 个入口 PASS。
+- MCP stdio 启动器：PATH 隔离下 NVM_SYMLINK 解析与外部数据目录映射 PASS。
+- Node.js v26.15.1 官方清单、官方 ZIP、SHA-256、解压回读 PASS。
+- EXE 旁置 BAT 启动（中文/空格路径）PASS。
+- Windows ZIP 构建与归档读取校验 PASS；95 entries。
+- 产品 ZIP SHA-256：`14FE63D3F299A056F33EF8BA9D2FD15F188AA475CC41AD0C574B714F6AE8D3DF`。
+- Artifact digest：`sha256:a035e2c3191fc5b5cded36c33118954e7d682c7074a6004bebbfc29967f7e92b`。
+- [下载本轮 0.4.4 TEST-ONLY 制品](https://github.com/hc1239154642-tech/GPT-/actions/runs/51727992972/artifacts/17825796959)。
 
-| 检查 | 结果 |
-|---|---|
-| Linux 源码 Manifest | PASS |
-| Linux Node 全量回归 | 299 tests：298 PASS、0 FAIL、1 Windows 专项 SKIP |
-| Windows 源码 Manifest | PASS |
-| Windows Node 全量回归 | 299 tests：299 PASS、0 FAIL、0 SKIP |
-| Windows PowerShell / BAT / MCP launcher / runtime rollback | PASS |
-| Windows ZIP 构建及 95 个归档条目读取校验 | PASS |
+Artifact 为外层 Actions 下载包；外层包含一个产品 ZIP。Artifact digest 为外层上传制品摘要，产品 ZIP SHA-256 为内层文件哈希，两者不可混用。Run #97 下载回读应分别验证外层/内层 CRC 与 95 项归档内容。
 
-Windows 专项覆盖 10 个 PowerShell 脚本、5 个 BAT 入口、Node runtime 安装前保留与安装后回滚、PATH 隔离下 MCP stdio 启动器、官方 Node.js v26.15.1 下载清单与 SHA-256、EXE 旁置 BAT 的中文/空格路径启动。
+## 本轮新增修复
 
-## 当前制品身份
+- 从 App Server account snapshot 识别 `account.type=apiKey`，归一化为 `authMode=apikey`。
+- 账号累计 Token 仍保持不可读取，不以本地线程计数填充；在 API Key-only 模式下显示明确原因：App Server 的 `account/usage/read` 账号累计用量接口不支持仅 API Key 登录。
+- 账号累计用量缺失时保留接口来源与最近观测时间；未知认证类型不推断为 API Key。
+- 浮动面板拖动期间阻止心跳刷新将面板吸附回旧坐标；序列化失败时采用稳定签名，避免每次刷新重建内容。
+- 新增回归验证：拖动过程中连续宿主刷新不改变用户当前面板位置，工具面板重挂载不重复搬移操作层。
 
-- Artifact：`gpt-client-assistant-plugin-0.4.4-fixed`
-- [下载最新 0.4.4 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51727703137/artifacts/17826066463)
-- Artifact ID：`17826066463`
-- ZIP 条目：95
-- ZIP SHA-256：`C79EA2ECA1F7D83DA65BE3616C8628654CB07BF0030F89DF711E797FCD30EF24`
-- GitHub Artifact digest：`sha256:fa38ec655a0e74d2b96cb7ce534935018b0eb0be21b4a524b93e29f2072394f2`
-- 创建时间：2026-12-25 04:54 UTC；预计过期：2027-01-08 04:54 UTC。
+## 未关闭的真实宿主验收
 
-ZIP 文件 SHA-256 与 GitHub 上传 Artifact digest 是不同层级的摘要，不可互换。
+CI 运行在 GitHub 托管环境并使用模拟 App Server，不能替代用户目标机验收。以下仍为 NOT_RUN / 待用户 Windows 主机：
 
-## 本轮修复
+1. 实际 Codex Desktop 版本/Profile、CDP 注入与面板视觉/交互。
+2. 第三方 API 中转站 Base URL/API Key 在 Codex CLI/App Server 的真实认证继承与 Responses/SSE/Tools 兼容。
+3. 真实账号用量权限和认证模式；API Key-only 不支持的账号累计用量需如实显示。
+4. 五角色真实独立线程、turn/completed 回执、产物与权限沙箱。
+5. 代理重启后既有 thread/turn 核验及人工恢复。
+6. 用户目标机安装、升级、恢复官方客户端、卸载和回退。
 
-- 001–006：功能总开关与单项开关进入真实运行时门禁；状态栏字段持久化；来源、范围、观察时间展示；浮动面板位置和视口边界；“更多工具与本地偏好”真实打开；主要操作入口集中并响应式换行；累计记录默认折叠。
-- Codex App Server：CLI 启动器发现、既有 thread/turn 只读读取、历史分页、持久化批次核验；核验不自动重派。
-- 账号用量：识别 `account/read` 的 `apiKey` 认证类型；API-key-only 不支持 `account/usage/read` 时明确显示不可读取原因，不以本机线程统计替代。
-- 恢复身份：批次核验同时校验 threadId 和 turnId；thread/read 身份不匹配时拒绝核销为完成，标记 `unverified`。
-- 包内版本说明与产品验证文档已指向本文件作为当前权威证据索引。
-
-## 仍未关闭的真实宿主门禁
-
-GitHub CI 使用自动化测试和模拟 App Server，不能代替用户目标机器。以下仍为 NOT_RUN / 待实机验证：
-
-1. 用户实际 Windows Codex Desktop 版本、Profile、CDP 连接和面板交互。
-2. 第三方 API 中转站 Base URL/API Key 的 CLI 认证继承，以及真实 Responses、SSE、Tools、Structured Outputs 兼容性。
-3. 目标机 Codex CLI 安装路径、登录状态、App Server 启动、重连与账号数据读取。
-4. 真实账号额度、累计 Token、线程通知及字段来源/新鲜度；API-key-only 模式下账号累计 Token 按接口限制显示不可读取。
-5. 五角色真实独立线程创建、turn 执行、完成回执、结果文件读取和权限沙箱。
-6. 代理中断/重启后读取既有 thread/turn，由用户决定后续操作；不得自动重复派发不确定任务。
-7. 目标机安装、升级、回滚、恢复官方客户端和真实 UI 验收。
-
-**结论：当前源码 Manifest、Linux/Windows 自动化回归与 Windows 打包均通过；目标机器真实宿主验收仍未关闭。版本继续保持 TEST-ONLY / Draft，不标记 Stable。**
+**结论：当前同一源码基线的 Linux/Windows CI、300 项回归、Windows 安装回滚与 TEST-ONLY 包构建均通过；真实宿主验收尚未完成。PR 保持 Draft，不标记 Stable。**

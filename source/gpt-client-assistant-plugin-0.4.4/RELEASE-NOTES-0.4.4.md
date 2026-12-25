@@ -101,3 +101,13 @@
 - Windows 安装回滚和打包检查 PASS；产品 ZIP 95 entries，SHA-256 `4AEEC70C9D2A48A901DA99ECE3C165FF12658CEFF9677323A2C5AFAB62DC55F5`。
 - Artifact digest：`sha256:70b219935a9ae142c77742494193e1d85d029aa152903b9ec86f5797190b6d21`。
 - 真实 Windows Codex Desktop、真实第三方 API 中转认证继承、App Server 多角色执行和目标机回滚仍未验收；本版本保持 TEST-ONLY / Draft。
+
+
+## 2026-12-25 最新修复与构建收据
+
+- API Key-only App Server 认证现在有明确状态识别；账号累计 Token 不可读取时说明 `account/usage/read` 的限制，不以本地线程统计冒充账号用量。
+- 面板拖动期间阻止心跳刷新重置坐标；操作层重挂载避免重复搬移。
+- Run #97 / `51727992972`：Linux 300 tests（299 PASS、0 FAIL、1 SKIP）；Windows 300 tests（300 PASS、0 FAIL、0 SKIP）。
+- Windows 安装回滚和打包检查 PASS；产品 ZIP 95 entries，SHA-256 `14FE63D3F299A056F33EF8BA9D2FD15F188AA475CC41AD0C574B714F6AE8D3DF`。
+- Artifact digest：`sha256:a035e2c3191fc5b5cded36c33118954e7d682c7074a6004bebbfc29967f7e92b`。
+- 真实 Windows Codex Desktop、真实第三方 API 中转认证继承、App Server 多角色执行和目标机回滚仍未验收；本版本保持 TEST-ONLY / Draft。

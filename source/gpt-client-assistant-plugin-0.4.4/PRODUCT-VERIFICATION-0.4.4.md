@@ -187,3 +187,16 @@ CI 的 App Server 测试使用模拟服务，不等于真实 Codex Desktop、真
 - App Server `account.type=apiKey` 被识别为 API Key-only 认证；账号累计 Token 不填充本地线程累计值，明确说明 `account/usage/read` 在 API Key-only 登录下不可用。
 
 真实 Codex Desktop、真实中转站认证继承、真实账号用量、五角色独立线程和目标机安装回滚仍待实机验证。当前保持 TEST-ONLY / Draft。
+
+
+## 2026-12-25 最新 CI 与 API Key 用量说明
+
+本节覆盖此前引用的旧 HEAD/旧 Run 收据。当前产品源码与仓库文档位于同一开发分支 `47a58583b82c21844cb1644c6a3583a881ccd0bc`。
+
+- Run #97 / `51727992972`：Linux 300 tests（299 PASS、0 FAIL、1 Windows 专项 SKIP）；Windows 300 tests（300 PASS、0 FAIL、0 SKIP）。
+- 两平台 SOURCE-MANIFEST 校验 PASS；Windows PowerShell/BAT/Node.js runtime 安装回滚和 ZIP 构建 PASS。
+- 产品 ZIP：95 entries；SHA-256 `14FE63D3F299A056F33EF8BA9D2FD15F188AA475CC41AD0C574B714F6AE8D3DF`；Artifact digest `sha256:a035e2c3191fc5b5cded36c33118954e7d682c7074a6004bebbfc29967f7e92b`。
+- App Server `account.type=apiKey` 被识别为 API Key-only 认证；账号累计 Token 不填充本地线程累计值，明确说明 `account/usage/read` 在 API Key-only 登录下不可用。
+- 面板拖动期间的宿主心跳刷新不再重置用户坐标；操作层重挂载有幂等保护。
+
+真实 Codex Desktop、真实中转站认证继承、真实账号用量、五角色独立线程和目标机安装回滚仍待实机验证。当前保持 TEST-ONLY / Draft。
