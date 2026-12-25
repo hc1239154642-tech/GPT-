@@ -212,3 +212,15 @@ GitHub CI 使用自动化测试和模拟 App Server，不能代替目标机器�
 5. 重启 Codex Desktop 后验证 App Server 重连和当前线程重新关联。
 
 **结论：源码、Manifest、Linux/Windows Node 24/26 全量回归、Windows 安装回滚和最终单层测试包均通过；目标机 App Server 连接与真实数据一致性尚未验收。继续保持 PR OPEN / Draft、TEST-ONLY，不标记 Stable。**
+
+---
+
+## 当前 PR HEAD 精确复验与最终可下载制品（Run #207）
+
+- Run #207：`51779253184`，checkout PR HEAD `65d9879230c170caaf3daf08d1a91da75bcf866b`；该 HEAD 的产品源码子树仍为 `081e6ef32a316149c6cd5bb88148bcf25f6540e5`，其余为基线/证据文档同步。
+- Linux 与 Windows Jobs 均 SUCCESS；Linux Node 24 为 327 项（326 PASS、0 FAIL、1 Windows-only SKIP）；Windows Node 24 与 Node 26.15.1 各 327 PASS、0 FAIL、0 SKIP；两平台 Manifest、Windows 安装/回滚、单层分发构建与 Artifact 上传均 PASS。
+- 当前 PR HEAD Artifact ID：`17846332996`；352,608 bytes；Artifact SHA-256 / GitHub digest：`acc2d7468eb4f3fd2c3781cde0f404b6caf2d5b8018762ed6148251edd11bf83`。
+- 已实际下载该 Artifact 并回读：104 ZIP entries、根目录直接文件 23 项、CRC 全通过、嵌套 ZIP=0、SOURCE-MANIFEST 96 项全部匹配；包内确认包含 `desktop-runtime-cache`、`SELECTED_THREAD_NOT_FOUND`、`appServerCommandSource` 与 `appServerLastError`。
+- [下载当前 PR HEAD 单层 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51779253184/artifacts/17846332996)。
+
+本节之后若仅更新根目录动态基线/证据文档，不改变产品源码子树；真实 Windows Codex Desktop/App Server 连接与数据一致性仍必须由目标机安装后确认，不得用 Run #207 代替。
