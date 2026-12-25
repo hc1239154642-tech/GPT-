@@ -1087,7 +1087,7 @@ export function installToolbar(actionsConfig, runtimeState = null, buildPuaPromp
         profileInputs[key] = input; providerSection.appendChild(input);
       }
       const wireApi = createElement("select", "session-input provider-wire-api");
-      for (const value of ["responses", "chat"]) { const option = createElement("option", "", value); option.value = value; wireApi.appendChild(option); }
+      for (const value of ["responses"]) { const option = createElement("option", "", value); option.value = value; wireApi.appendChild(option); }
       wireApi.setAttribute("aria-label", "Provider 协议"); providerSection.appendChild(wireApi);
       providerSection.appendChild(addHeading);
       const addProfile = makeButton("保存新 Provider 配置", "只保存配置元数据；API Key 必须预先配置在系统环境变量中");
