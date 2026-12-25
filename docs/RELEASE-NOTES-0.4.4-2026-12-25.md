@@ -18,6 +18,7 @@
 - 新增 null 控件、错误控件类型、null observation 和畸形 metadata 的回归反例。
 - Codex CLI 缺失时返回 `CLI_NOT_FOUND` 并停止尝试启动裸 `codex`；App Server 属于可选能力，不阻断 CDP 工具栏和本地功能。
 - `health.json` 新增 `lastTickErrorPhase` / `lastTickErrorSummary`，renderer 注入和命令处理的可恢复故障会保留阶段与脱敏摘要。
+- 将 renderer toolbar 注入与 read-only 页面观测分成独立诊断阶段，分别标记 `renderer-toolbar-inject` / `renderer-read-only-observation`。
 - 团队独立线程功能在 CLI 缺失时给出准确提示及本地配置入口。
 
 ## 其他既有整改
@@ -50,11 +51,11 @@
 
 ## 最新制品
 
-- GitHub Actions Run：[#129](https://github.com/hc1239154642-tech/GPT-/actions/runs/51744661005)
+- GitHub Actions Run：[#131](https://github.com/hc1239154642-tech/GPT-/actions/runs/51744974042)
 - Artifact：`gpt-client-assistant-plugin-0.4.4-fixed`
-- [下载最新 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51744661005/artifacts/17832431897)
-- 产品 ZIP SHA-256：`906EBE0E60418C387995FD2CC857F17221829FDE1AC27A83F359D297E421D684`
-- GitHub Artifact digest：`sha256:668f6741138c3b041c306ab3022d8f1b50346323e5258ecf793c69bdab95a957`
+- [下载最新 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51744974042/artifacts/17831833419)
+- 产品 ZIP SHA-256：`9754007759D5F5CAC62B3570328B573FBE20001B64EE34EBEA275FB4268C8BEB`
+- GitHub Artifact digest：`sha256:1291fdcf737b122fe7935bf507333364f4bf6ac5e2028a6aa5c6a2a35cd43894`
 
 ## 未完成的发布门禁
 

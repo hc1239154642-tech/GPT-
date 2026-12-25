@@ -10,7 +10,7 @@
 | 默认分支 | `main`（未修改） |
 | Batch 2 来源提交 | `5df2177cbdbcea3cb195ac33c8af64c585de6aa9` |
 | 产品源码原始基线 | `b32cf0666eb8c53a4bacf12f0e0dffd633916eec` |
-| 最后一次产品代码/测试提交 | `e5a37b9efcebb9d3ecd26c2cdd01d546a6362f12` |
+| 最后一次产品代码/测试提交 | `ffb27fd27044122e2ce7ca624a221e8f0db2262c` |
 | 开发分支 | `work/gca-0.4.4-source-extract` |
 | PR | [#1](https://github.com/hc1239154642-tech/GPT-/pull/1) |
 | PR base | `baseline/gca-0.4.4-batch2` |
@@ -21,8 +21,8 @@
 ## 最新完整自动化证据
 
 - Workflow：GPT Client Assistant 0.4.4 regression
-- Run：[#129 / 51744661005](https://github.com/hc1239154642-tech/GPT-/actions/runs/51744661005)
-- checkout HEAD：`e5a37b9efcebb9d3ecd26c2cdd01d546a6362f12`
+- Run：[#131 / 51744974042](https://github.com/hc1239154642-tech/GPT-/actions/runs/51744974042)
+- checkout HEAD：`ffb27fd27044122e2ce7ca624a221e8f0db2262c`
 - Linux 与 Windows 两个 Job 均 SUCCESS。
 
 | 检查 | 结果 |
@@ -40,13 +40,13 @@
 ## 当前 TEST-ONLY 制品
 
 - Artifact：`gpt-client-assistant-plugin-0.4.4-fixed`
-- [下载最新 0.4.4 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51744661005/artifacts/17832431897)
-- Artifact ID：`17832431897`
+- [下载最新 0.4.4 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51744974042/artifacts/17831833419)
+- Artifact ID：`17831833419`
 - 产品 ZIP 条目：95
-- 产品 ZIP SHA-256：`906EBE0E60418C387995FD2CC857F17221829FDE1AC27A83F359D297E421D684`
-- GitHub Artifact 上传包大小：327,527 bytes
-- GitHub Artifact digest：`sha256:668f6741138c3b041c306ab3022d8f1b50346323e5258ecf793c69bdab95a957`
-- 创建时间：2026-12-25 07:07 UTC；预计过期：2027-01-08 07:07 UTC。
+- 产品 ZIP SHA-256：`9754007759D5F5CAC62B3570328B573FBE20001B64EE34EBEA275FB4268C8BEB`
+- GitHub Artifact 上传包大小：327,638 bytes
+- GitHub Artifact digest：`sha256:1291fdcf737b122fe7935bf507333364f4bf6ac5e2028a6aa5c6a2a35cd43894`
+- 创建时间：2026-12-25 07:10 UTC；预计过期：2027-01-08 07:07 UTC。
 
 产品 ZIP SHA-256 与 GitHub 上传 Artifact digest 是不同层级的摘要，不可互换。
 
@@ -67,6 +67,7 @@
 - 新增空观测、畸形控件、非字符串字段的最小反例测试。
 - Codex CLI 未安装/未配置时返回 `CLI_NOT_FOUND`，不再启动裸 `codex` 产生 `spawn codex ENOENT`；CDP 工具栏和本地功能不依赖 App Server。
 - `health.json` 新增 `lastTickErrorPhase` 与脱敏 `lastTickErrorSummary`；可保留 renderer 注入、命令队列等被隔离故障的阶段信息。
+- renderer 注入与只读页面观测分成 `renderer-toolbar-inject` / `renderer-read-only-observation` 两个阶段，便于定位 `app://-` 是注入失败还是观测失败。
 - 团队独立线程不可用时显示 CLI 缺失/配置提示，不再笼统提示已安装并登录。
 
 ## 统一功能注册表增量
@@ -96,4 +97,4 @@ GitHub CI 使用自动化测试和模拟 App Server，不能代替目标机器�
 6. 代理中断/重启后读取既有 thread/turn，由用户决定后续操作；不得自动重复派发不确定任务。
 7. 目标机安装、升级、回滚、恢复官方客户端和真实 UI 验收。
 
-**结论：Run #129 对应当前产品源码的 Linux/Windows Manifest、Node 24 与 Windows Node 26.15.1 全量回归、Windows 安装回滚和 95 项打包均通过；真实 Codex Desktop 宿主验收仍未关闭。版本保持 TEST-ONLY / Draft，不标记 Stable。**
+**结论：Run #131 对应当前产品源码的 Linux/Windows Manifest、Node 24 与 Windows Node 26.15.1 全量回归、Windows 安装回滚和 95 项打包均通过；真实 Codex Desktop 宿主验收仍未关闭。版本保持 TEST-ONLY / Draft，不标记 Stable。**
