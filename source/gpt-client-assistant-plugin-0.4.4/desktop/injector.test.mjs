@@ -333,6 +333,45 @@ test("floating panel positions are independently remembered per panel and can be
   });
 });
 
+test("cumulative records start collapsed and remember independent section expansion", () => {
+  withFakeDom((document) => {
+    const state = {
+      task: { status: "idle" },
+      host: {},
+      team: {
+        enabled: local(true),
+        totalRecords: 8,
+        records: [{ title: "阶段记录", status: "completed", createdAt: "2026-12-25T02:30:00.000Z", summary: "测试记录明细" }]
+      },
+      controls: {}
+    };
+    installToolbar(baseConfig, state);
+    let toolbar = document.getElementById("gpt-client-assistant-toolbar-root");
+    clickButton(toolbar, "团队");
+    let ui = toolbar.__gcaUi;
+    assert.equal(ui.teamRecordsDetails.open, false, "cumulative records are collapsed by default");
+    assert.equal(ui.teamRecordsDetails.querySelectorAll("summary")[0].textContent, "累计记录 8");
+    ui.teamRecordsDetails.open = true;
+    ui.teamRecordsDetails.dispatch("toggle");
+    assert.equal(JSON.parse(globalThis.window.localStorage.getItem("gca-toolbar-panel-sections-v1"))["team.records"], true);
+
+    clickButton(toolbar, "更多工具与本地偏好");
+    assert.equal(ui.preferencesDetails.open, false);
+    ui.preferencesDetails.open = true;
+    ui.preferencesDetails.dispatch("toggle");
+    assert.equal(JSON.parse(globalThis.window.localStorage.getItem("gca-toolbar-panel-sections-v1"))["tools.preferences"], true);
+
+    toolbar.remove();
+    installToolbar(baseConfig, state);
+    toolbar = document.getElementById("gpt-client-assistant-toolbar-root");
+    clickButton(toolbar, "团队");
+    ui = toolbar.__gcaUi;
+    assert.equal(ui.teamRecordsDetails.open, true, "team records expansion survives reinjection");
+    clickButton(toolbar, "更多工具与本地偏好");
+    assert.equal(ui.preferencesDetails.open, true, "tools preferences expansion is stored separately");
+  });
+});
+
 test("first-level menu stays beside the composer, telemetry is a persistent status bar, and right-click inserts its prompt", () => {
   withFakeDom((document) => {
     const config = {

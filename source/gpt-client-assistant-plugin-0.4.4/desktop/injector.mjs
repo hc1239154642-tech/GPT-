@@ -343,6 +343,7 @@ export function installToolbar(actionsConfig, runtimeState = null, buildPuaPromp
 
   const APPEARANCE_KEY = "gca-toolbar-appearance-v1";
   const PANEL_POSITIONS_KEY = "gca-toolbar-panel-positions-v1";
+  const PANEL_SECTIONS_KEY = "gca-toolbar-panel-sections-v1";
   const METRIC_KEYS = ["rounds", "steps", "tokensPerSecond", "tokenUsage", "cacheHitRate", "contextUsage"];
   const defaultAppearance = {
     themeMode: "system",
@@ -395,6 +396,24 @@ export function installToolbar(actionsConfig, runtimeState = null, buildPuaPromp
   };
   const savePanelPositions = (positions) => {
     try { window.localStorage?.setItem(PANEL_POSITIONS_KEY, JSON.stringify(positions || {})); } catch (_) {}
+  };
+  const readPanelSections = () => {
+    try {
+      const value = JSON.parse(window.localStorage?.getItem(PANEL_SECTIONS_KEY) || "{}");
+      if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+      return Object.fromEntries(Object.entries(value).filter(([, open]) => typeof open === "boolean"));
+    } catch (_) { return {}; }
+  };
+  const savePanelSections = (sections) => {
+    try { window.localStorage?.setItem(PANEL_SECTIONS_KEY, JSON.stringify(sections || {})); } catch (_) {}
+  };
+  const bindPanelSection = (ui, element, key, defaultOpen = false) => {
+    const saved = ui.panelSections?.[key];
+    element.open = typeof saved === "boolean" ? saved : defaultOpen;
+    element.addEventListener("toggle", () => {
+      ui.panelSections[key] = element.open === true;
+      savePanelSections(ui.panelSections);
+    });
   };
   const applyAppearance = (ui, rawAppearance, { persist = true } = {}) => {
     const appearance = normalizeAppearance(rawAppearance);
@@ -682,7 +701,32 @@ export function installToolbar(actionsConfig, runtimeState = null, buildPuaPromp
     appendDatumRow(section, "宿主当前会话", hostData("sessionId"));
     appendDatumRow(section, "团队记录的会话", state.team?.currentSessionId ?? null);
     appendDatumRow(section, "启用角色槽位", localControl(`${activeRoleCount()}/5`));
-    appendDatumRow(section, "累计记录", typeof state.team?.totalRecords === "number" ? localTracked(state.team.totalRecords) : null);
+    const teamRecords = Array.isArray(state.team?.records) ? state.team.records : [];
+    const teamRecordCount = typeof state.team?.totalRecords === "number" ? state.team.totalRecords : teamRecords.length;
+    const recordsDetails = createElement("details", "team-records-details");
+    const recordsSummary = createElement("summary", "data-label", "累计记录 " + teamRecordCount);
+    recordsSummary.title = "展开查看最近团队记录";
+    recordsDetails.appendChild(recordsSummary);
+    const recordsList = createElement("div", "team-record-list");
+    const recentRecords = teamRecords.slice(-8).reverse();
+    if (!recentRecords.length) {
+      recordsList.appendChild(createElement("p", "muted", "暂无可读取的记录明细。"));
+    } else {
+      recentRecords.forEach((record) => {
+        const row = createElement("div", "team-record-row");
+        const title = record?.title || record?.type || record?.kind || "团队记录";
+        const status = record?.status || "已记录";
+        const time = formatMetricTime(record?.createdAt || record?.updatedAt || record?.timestamp);
+        row.appendChild(createElement("p", "team-record-title", String(title) + " · " + String(status)));
+        row.appendChild(createElement("p", "muted", "时间：" + time));
+        if (record?.summary || record?.detail) row.appendChild(createElement("p", "muted", String(record.summary || record.detail).slice(0, 500)));
+        recordsList.appendChild(row);
+      });
+    }
+    recordsDetails.appendChild(recordsList);
+    bindPanelSection(ui, recordsDetails, "team.records", false);
+    ui.teamRecordsDetails = recordsDetails;
+    section.appendChild(recordsDetails);
     appendHostReadButton(section, ui);
     const availableSessionIds = openSessionIds();
     if (availableSessionIds.length) {
@@ -1842,7 +1886,9 @@ Token 用量回执：${usage}`;
     const reset = makeButton("恢复默认", "恢复助手菜单、状态栏和浮动面板默认布局");
     reset.addEventListener("click", () => {
       ui.panelPositions = {};
+      ui.panelSections = {};
       savePanelPositions(ui.panelPositions);
+      savePanelSections(ui.panelSections);
       applyAppearance(ui, { ...defaultAppearance });
       renderPanel(ui);
     });
@@ -1936,6 +1982,11 @@ Token 用量回执：${usage}`;
       .feature-toggle-grid { display:flex; flex-wrap:wrap; gap:6px 10px; }
       .feature-toggle-row { display:inline-flex; align-items:center; gap:5px; min-height:22px; padding:2px 4px; border:1px solid var(--gca-border); border-radius:6px; background:var(--gca-surface); }
       .feature-toggle-checkbox { width:14px; height:14px; accent-color:#2563eb; }
+      .team-records-details { margin-top:6px; border:1px solid var(--gca-border); border-radius:8px; padding:6px 8px; }
+      .team-records-details > summary { cursor:pointer; user-select:none; }
+      .team-record-list { display:grid; gap:6px; padding-top:8px; }
+      .team-record-row { padding:6px 8px; border-radius:6px; background:var(--gca-surface); }
+      .team-record-title { margin:0 0 3px; font-weight:600; }
       .launcher { flex-wrap:wrap; height:auto; min-height:30px; overflow:visible; }
       .launcher .panel-nav { flex-wrap:wrap; }
       .launcher .more-tools-button { flex:0 1 auto; max-width:220px; white-space:normal; }
@@ -2244,6 +2295,8 @@ Token 用量回执：${usage}`;
     const toolsActions = createElement("div", "tools-action-row");
     toolsActions.append(selectSessionButton, monitorButton, handoffButton, statusDetailsButton, modelButton, memoryButton, puaButton);
     const preferences = createElement("details", "tools-preferences");
+    bindPanelSection(ui, preferences, "tools.preferences", false);
+    ui.preferencesDetails = preferences;
     preferences.appendChild(createElement("summary", "", "功能开关与本地偏好"));
     const preferencesBody = createElement("div", "tools-preferences-body");
     preferencesBody.append(featuresEnabledLabel, featureToggleRows, complexityLabel, puaModuleLabel, parametersButton);
@@ -2353,6 +2406,7 @@ Token 用量回执：${usage}`;
       metricRefs,
       appearance: readAppearance(),
       panelPositions: readPanelPositions(),
+      panelSections: readPanelSections(),
       settingsButton,
       activePanel: null,
       panelOpen: false,
