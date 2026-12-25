@@ -3,15 +3,20 @@ on:
   push:
     branches:
       - work/gca-0.4.4-source-extract
+  pull_request:
+    branches:
+      - main
+    types: [opened, synchronize, reopened]
 permissions:
   contents: write
+  pull-requests: read
 jobs:
   expand:
-    if: "!contains(github.event.head_commit.message, '[source-expanded]')"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref }}
           fetch-depth: 0
       - name: Safely extract source archive
         run: |
@@ -43,7 +48,23 @@ jobs:
                               dst.write(chunk)
           print(f"Extracted {sum(1 for p in destination.rglob('*') if p.is_file())} files")
           PY
-      - name: Commit expanded source tree
+      - name: Commit expanded source tree to PR branch
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add source
+          if git diff --cached --quiet; then
+            echo "No source files to commit"
+          else
+            git commit -m "chore: expand 0.4.4 source archive [source-expanded]"
+            git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${HEAD_REF}"
+          fi
+      - name: Commit expanded source tree on push branch
+        if: github.event_name == 'push'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -54,3 +75,34 @@ jobs:
             git commit -m "chore: expand 0.4.4 source archive [source-expanded]"
             git push origin HEAD
           fi
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verify source manifest
+        working-directory: source/gpt-client-assistant-plugin-0.4.4
+        run: |
+          python - <<'PY'
+          import hashlib, pathlib, sys
+          root = pathlib.Path(".")
+          errors = []
+          for line in (root / "SOURCE-MANIFEST.sha256").read_text(encoding="utf-8").splitlines():
+              if not line.strip():
+                  continue
+              expected, rel = line.split(None, 1)
+              rel = rel.lstrip("* ")
+              path = root / rel
+              if not path.is_file():
+                  errors.append(f"MISSING {rel}")
+                  continue
+              actual = hashlib.sha256(path.read_bytes()).hexdigest()
+              if actual.lower() != expected.lower():
+                  errors.append(f"HASH {rel}: {actual} != {expected}")
+          if errors:
+              print("\n".join(errors))
+              sys.exit(1)
+          print("SOURCE-MANIFEST: PASS")
+          PY
+      - name: Run complete Node regression suite
+        working-directory: source/gpt-client-assistant-plugin-0.4.4
+        run: node --test tests/*.test.mjs desktop/*.test.mjs
