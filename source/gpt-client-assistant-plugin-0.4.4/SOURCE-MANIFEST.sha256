@@ -24,7 +24,7 @@ a062914ac47cdc6088eb69aed5e0d4df0f34524afc42820d6b2af3e9bf4b8887  ./desktop/cdp-
 01e44c8510b7a842b71cc85d52df44d480534221ae345f0878a72a83b2a69bbe  ./desktop/cdp-error-diagnostics.test.mjs
 43f731b97b8caf511fd0763912c595439145b14784228e5ec737d5b59d9737db  ./desktop/cdp-endpoint.mjs
 47d5bd674d3d2d16f1c31df77a6d3653ca5571b2277058d4e58db54d3a60adef  ./skills/gpt-client-assistant/agents/openai.yaml
-47dca2aec5e8376f8fbca5638075415b43a30bc966c26824a3e7364f212ff34c  ./desktop/packaging/README.zh-CN.md
+9e4be1760fdfe0a6a2ba94b4d240ed14db4b47ecb0de641cb6c2bae06c74319a  ./desktop/packaging/README.zh-CN.md
 499dbccf1e3c3fa5c5caa53b5e49131298baff1ecbc82b9be439972c94591008  ./desktop/cdp-handoff-adapter.test.mjs
 4d0e8dd0aa84c59d608ee52275394620c38f521fe4ee71c5ff33c87f96e32d34  ./desktop/handoff-executor.mjs
 4e566c22897e717d93d0a23d194eee0a8716bca9320dd30d0563ae8763d4266f  ./desktop/pua-engine.test.mjs
@@ -71,7 +71,7 @@ c89a23c36072f7b8168556a8bfdf9cbe257a2962208c6ce80afdfa83f49c654a  ./desktop/team
 cd19884c728f827f95dd899a7b0bf08c1e8f202cec5c57118502d0397cfcfd8e  ./desktop/runtime-tools.mjs
 cfaf1cd3781b014f16028a1d775cc0be2c24dfc09ae738f0cce6dbf07d00408e  ./desktop/README.md
 d269337eaaf5d98c6b6923aeb0183bbbf2f87f057ce2e5101f0edaf15250b3ed  ./desktop/probe-composer.mjs
-d280ec0bd85e98b0fb7cfb9f50b52ddc498ffbba9913cb9a366695d8fb1e32e8  ./RELEASE-NOTES-0.4.4.md
+70dbf3a10be60c96f128ae2b2b45dd1a396e2548405744e607353cdb4e8ca75e  ./RELEASE-NOTES-0.4.4.md
 d4e51c40b7fd09728bebb502e2cb8ea3149e5a35cd2a21159dc54565953e587e  ./desktop/actions.json
 d72df361385a53f4b75b765ef78f0f31da795181a2229036dbf160f2484875d9  ./desktop/packaging/install.ps1
 d94c08ac34e3d0fed23e860c46bc0248512ed6d342e1141e37ddc27826267af4  ./desktop/context-engine.test.mjs
