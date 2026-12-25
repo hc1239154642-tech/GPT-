@@ -412,7 +412,12 @@ export function installToolbar(actionsConfig, runtimeState = null, buildPuaPromp
     ui.shell.classList?.toggle("appearance-drag-enabled", appearance.dragEnabled);
     for (const key of METRIC_KEYS) {
       const metric = ui.metricRefs[key];
-      if (metric?.box) metric.box.hidden = !appearance.visibleMetrics[key];
+      if (metric?.box) {
+        const visible = appearance.visibleMetrics[key] !== false;
+        metric.box.hidden = !visible;
+        metric.box.style.display = visible ? "" : "none";
+        metric.box.setAttribute?.("aria-hidden", visible ? "false" : "true");
+      }
     }
     if (persist) saveAppearance(appearance);
     positionLauncher(ui);

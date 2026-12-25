@@ -517,6 +517,7 @@ test("appearance preferences toggle telemetry fields, allow a screen anchor, and
     roundsToggle.checked = false;
     roundsToggle.dispatch("change");
     assert.equal(ui.metricRefs.rounds.box.hidden, true);
+    assert.equal(ui.metricRefs.rounds.box.style.display, "none");
     assert.equal(ui.appearance.visibleMetrics.rounds, false);
 
     const opacityInput = toolbar.shadowRoot.querySelectorAll("input")
@@ -578,7 +579,12 @@ test("status bar visibility preferences survive toolbar reinjection", () => {
       .find((input) => input.getAttribute("data-appearance-metric") === "rounds");
     roundsToggle.checked = false;
     roundsToggle.dispatch("change");
+    const stepsToggle = toolbar.shadowRoot.querySelectorAll("input")
+      .find((input) => input.getAttribute("data-appearance-metric") === "steps");
+    stepsToggle.checked = false;
+    stepsToggle.dispatch("change");
     assert.equal(toolbar.__gcaUi.metricRefs.rounds.box.hidden, true);
+    assert.equal(toolbar.__gcaUi.metricRefs.steps.box.hidden, true);
     toolbar.remove();
 
     installToolbar(baseConfig);
@@ -588,7 +594,32 @@ test("status bar visibility preferences survive toolbar reinjection", () => {
       .find((input) => input.getAttribute("data-appearance-metric") === "rounds");
     assert.ok(restoredToggle);
     assert.equal(restoredToggle.checked, false);
+    const restoredStepsToggle = toolbar.shadowRoot.querySelectorAll("input")
+      .find((input) => input.getAttribute("data-appearance-metric") === "steps");
+    assert.equal(restoredStepsToggle.checked, false);
     assert.equal(toolbar.__gcaUi.metricRefs.rounds.box.hidden, true);
+    assert.equal(toolbar.__gcaUi.metricRefs.steps.box.hidden, true);
+    assert.equal(toolbar.__gcaUi.metricRefs.rounds.box.style.display, "none");
+    restoredToggle.checked = true;
+    restoredToggle.dispatch("change");
+    assert.equal(toolbar.__gcaUi.metricRefs.rounds.box.hidden, false);
+    assert.equal(toolbar.__gcaUi.metricRefs.rounds.box.style.display, "");
+    const saved = JSON.parse(globalThis.window.localStorage.getItem("gca-toolbar-appearance-v1"));
+    assert.equal(saved.visibleMetrics.rounds, true);
+    assert.equal(toolbar.__gcaUi.metricRefs.steps.box.hidden, true, "reenabling one field leaves the other disabled");
+    restoredStepsToggle.checked = true;
+    restoredStepsToggle.dispatch("change");
+    assert.equal(toolbar.__gcaUi.metricRefs.steps.box.hidden, false);
+    toolbar.remove();
+    installToolbar(baseConfig);
+    toolbar = document.getElementById("gpt-client-assistant-toolbar-root");
+    clickButton(toolbar, "设置");
+    const reenabledToggle = toolbar.shadowRoot.querySelectorAll("input")
+      .find((input) => input.getAttribute("data-appearance-metric") === "rounds");
+    assert.equal(reenabledToggle.checked, true);
+    assert.equal(toolbar.__gcaUi.metricRefs.rounds.box.hidden, false);
+    assert.equal(toolbar.__gcaUi.metricRefs.steps.box.hidden, false);
+    assert.equal(toolbar.__gcaUi.metricRefs.rounds.box.style.display, "");
   });
 });
 
