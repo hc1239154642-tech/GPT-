@@ -1,5 +1,5 @@
 import { spawn as nodeSpawn } from "node:child_process";
-import { existsSync, realpathSync } from "node:fs";
+import { existsSync, readdirSync, realpathSync } from "node:fs";
 import { EventEmitter } from "node:events";
 import { createInterface } from "node:readline";
 import path from "node:path";
@@ -68,6 +68,7 @@ export function resolveCodexCommand({
   env = process.env,
   platform = process.platform,
   exists = existsSync,
+  readDir = readdirSync,
   realpath = (candidate) => realpathSync.native(candidate)
 } = {}) {
   const windows = platform === "win32";
@@ -85,6 +86,26 @@ export function resolveCodexCommand({
         command: pathApi.join(env.LOCALAPPDATA, "Programs", "OpenAI", "Codex", "bin", "codex.exe"),
         source: "standalone-install"
       });
+
+      // The Windows Desktop app may relocate its bundled CLI into a
+      // versioned per-user runtime directory instead of the standalone path.
+      const runtimeBin = pathApi.join(env.LOCALAPPDATA, "OpenAI", "Codex", "bin");
+      candidates.push({ command: pathApi.join(runtimeBin, "codex.exe"), source: "desktop-runtime-cache" });
+      try {
+        const runtimeDirectories = readDir(runtimeBin, { withFileTypes: true })
+          .filter((entry) => entry && typeof entry.isDirectory === "function" && entry.isDirectory())
+          .map((entry) => entry.name)
+          .filter((name) => typeof name === "string" && name && !name.startsWith("."))
+          .sort((left, right) => right.localeCompare(left, undefined, { numeric: true }));
+        for (const directory of runtimeDirectories) {
+          candidates.push({
+            command: pathApi.join(runtimeBin, directory, "codex.exe"),
+            source: "desktop-runtime-cache"
+          });
+        }
+      } catch (_) {
+        // Runtime cache is optional; continue with CODEX_HOME and PATH.
+      }
     }
     const codexHome = normalizeCommand(env.CODEX_HOME)
       || (typeof env.USERPROFILE === "string" && env.USERPROFILE.trim()
