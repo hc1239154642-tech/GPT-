@@ -64,7 +64,8 @@ jobs:
         run: |
           git config core.autocrlf false
           git config core.eol lf
-          git reset --hard HEAD
+          git checkout-index --force --all
+          git status --short
       - name: Verify source manifest
         shell: bash
         env:
