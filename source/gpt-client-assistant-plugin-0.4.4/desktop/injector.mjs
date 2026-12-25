@@ -1909,10 +1909,55 @@ Token 用量回执：${usage}`;
     parent.append(apply, reset);
   };
 
+  const buildDiagnosticPayload = (description) => {
+    const sensitiveKey = /(?:api.?key|access.?token|refresh.?token|authorization|cookie|password|secret|session.?id|thread.?id|turn.?id|envkeyvalue)/i;
+    const clean = (value, key = "", depth = 0) => {
+      if (sensitiveKey.test(key)) return "[已脱敏]";
+      if (depth > 8) return "[深度限制]";
+      if (value === null || typeof value === "boolean" || typeof value === "number") return value;
+      if (typeof value === "string") return value.replace(/\bBearer\s+[A-Za-z0-9._~+/=-]+/gi,"Bearer [已脱敏]").replace(/((?:api[_-]?key|access[_-]?token|refresh[_-]?token|password|secret)\s*[:=]\s*)[^\s,;]+/gi,"$1[已脱敏]").replace(/([?&](?:token|key|auth|signature)=)[^&#\s]+/gi,"$1[已脱敏]").slice(0,4000);
+      if (Array.isArray(value)) return value.slice(-50).map(v=>clean(v,key,depth+1));
+      if (typeof value === "object") { const out={}; for(const [k,v] of Object.entries(value).slice(0,100)){if(/^(?:messages|conversationBody|rawHtml|promptContent)$/i.test(k))continue;out[k]=clean(v,k,depth+1);}return out; }
+      return String(value).slice(0,1000);
+    };
+    const current=stateRef.current||{},task=current.task||{},host=current.host||{};
+    return {
+      format:"gpt-client-assistant-diagnostic",schemaVersion:1,pluginVersion:"0.4.4",
+      generatedAt:new Date().toISOString(),description:String(description||"").trim().slice(0,4000),
+      privacy:{secretsRedacted:true,conversationBodyIncluded:false,sessionAndThreadIdentifiersRedacted:true,note:"导出前仍应人工检查；本文件不会自动上传。"},
+      task:clean({taskId:task.taskId,objective:task.objective,status:task.status,startedAt:task.startedAt,stoppedAt:task.stoppedAt,stopReason:task.stopReason,progress:task.progress,dynamicReport:task.dynamicReport,retryExecution:task.retryExecution,retryReasons:task.retryReasons,history:(current.taskHistory||[]).slice(-10)}),
+      host:clean({connection:host.connection,clientStatus:host.clientStatus,model:host.model,reasoning:host.reasoning,permissions:host.permissions,metrics:host.metrics,appServer:host.appServer,observations:(host.observations||[]).slice(-20)}),
+      team:clean({enabled:current.team?.enabled,roles:(current.team?.roles||[]).map(role=>({id:role.id,enabled:role.enabled,dispatch:role.dispatch})),records:(current.team?.records||[]).slice(-30),totalRecords:current.team?.totalRecords}),
+      handoff:clean(current.handoff||{}),
+      controls:clean({featuresEnabled:current.controls?.featuresEnabled,features:current.controls?.features,puaEnabled:current.controls?.puaEnabled,complexity:current.controls?.complexity,puaModule:current.controls?.puaModule})
+    };
+  };
+  const createDiagnosticExportWindow = (parent, ui) => {
+    const dialog=createElement("section","panel-section diagnostic-export-window");
+    dialog.hidden=true;dialog.setAttribute("role","dialog");dialog.setAttribute("aria-modal","true");dialog.setAttribute("aria-label","Bug 反馈与诊断导出");
+    const heading=createElement("div","panel-heading");heading.appendChild(createElement("h3","section-title","Bug 反馈与诊断导出"));
+    const close=makeButton("关闭诊断窗口","关闭 Bug 诊断窗口");close.addEventListener("click",()=>{dialog.hidden=true;});heading.appendChild(close);
+    const description=createElement("textarea","diagnostic-description");description.setAttribute("aria-label","问题描述与复现步骤");description.setAttribute("placeholder","描述问题、复现步骤、预期结果……");description.rows=4;
+    const privacy=createElement("p","notice","导出包含当前任务、动态报告、最近宿主观测、团队记录和交接证据；不包含会话正文。密钥和会话/线程标识会脱敏。导出仅保存在本机，不会自动上传。");
+    const preview=createElement("pre","diagnostic-preview");preview.hidden=true;
+    const buttons=createElement("div","button-row");
+    const previewButton=makeButton("预览脱敏报告","生成并检查即将导出的诊断内容");
+    previewButton.addEventListener("click",()=>{const payload=buildDiagnosticPayload(description.value);preview.textContent=JSON.stringify(payload,null,2);preview.hidden=false;ui.diagnosticPreview=preview.textContent;});
+    const exportButton=makeButton("导出诊断 JSON","下载脱敏后的本地诊断包","button primary");
+    exportButton.addEventListener("click",()=>{const payload=buildDiagnosticPayload(description.value);const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json;charset=utf-8"});const objectUrl=URL.createObjectURL(blob);const link=createElement("a");link.href=objectUrl;link.download="gca-bug-diagnostic-"+new Date().toISOString().replace(/[:.]/g,"-")+".json";link.click();URL.revokeObjectURL(objectUrl);});
+    buttons.append(previewButton,exportButton);dialog.append(heading,description,privacy,buttons,preview);parent.appendChild(dialog);ui.diagnosticExportWindow=dialog;ui.diagnosticPreview="";return dialog;
+  };
+
   const renderToolsPanel = (parent, ui) => {
     const section = createElement("section", "panel-section tools-panel-section");
     section.appendChild(createElement("h3", "section-title", "常用功能入口"));
     section.appendChild(createElement("p", "muted", "常用操作集中在同一行；屏幕较窄时自动换行。开关与本地偏好按需展开。"));
+    const bugExportButton = makeButton("Bug 导出", "打开故障反馈、脱敏预览和诊断导出窗口");
+    bugExportButton.addEventListener("click", () => {
+      const dialog = ui.diagnosticExportWindow?.isConnected ? ui.diagnosticExportWindow : createDiagnosticExportWindow(section, ui);
+      dialog.hidden = false;
+    });
+    section.appendChild(bugExportButton);
     section.appendChild(ui.operatingLayer);
     parent.appendChild(section);
   };

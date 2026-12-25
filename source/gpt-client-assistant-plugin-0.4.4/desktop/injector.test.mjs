@@ -306,6 +306,20 @@ test("more tools entry opens a real panel with one responsive row of common acti
   });
 });
 
+test("Bug export opens a diagnostic window and previews a redacted evidence bundle", () => {
+  withFakeDom((document) => {
+    const state={task:{taskId:"task-123",objective:"修复面板异常",status:"running",dynamicReport:{status:"running",generatedAt:"2026-12-25T00:00:00.000Z",nextAction:"继续核验"}},host:{sessionId:{value:"session-private-1234",status:"observed"},appServer:{connection:{value:"connected",status:"observed"},apiKey:"super-secret-value"},observations:[{source:"test-host",detail:"UI state observed"}]},team:{records:[{type:"dispatch",status:"failed",detail:"worker failed"}]},handoff:{status:"idle"},controls:{featuresEnabled:{value:true}}};
+    installToolbar(baseConfig,state);const toolbar=document.getElementById("gpt-client-assistant-toolbar-root");
+    clickButton(toolbar,"更多工具与本地偏好");clickButton(toolbar,"Bug 导出");const ui=toolbar.__gcaUi;
+    assert.ok(ui.diagnosticExportWindow);assert.equal(ui.diagnosticExportWindow.hidden,false);
+    ui.diagnosticExportWindow.querySelectorAll("textarea")[0].value="打开状态面板后出现异常";
+    clickButton(toolbar,"预览脱敏报告");
+    assert.match(ui.diagnosticPreview,/gpt-client-assistant-diagnostic/);assert.match(ui.diagnosticPreview,/打开状态面板后出现异常/);
+    assert.match(ui.diagnosticPreview,/已脱敏/);assert.doesNotMatch(ui.diagnosticPreview,/super-secret-value|session-private-1234/);
+    assert.match(ui.diagnosticPreview,/dynamicReport/);clickButton(toolbar,"关闭诊断窗口");assert.equal(ui.diagnosticExportWindow.hidden,true);
+  });
+});
+
 test("floating panel positions are independently remembered per panel and can be dragged by the title", () => {
   withFakeDom((document) => {
     installToolbar(baseConfig, { task: { status: "idle" }, host: {}, controls: {} });
