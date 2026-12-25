@@ -1,4 +1,3 @@
-01e44c8510b7a842b71cc85d52df44d480534221ae345f0878a72a83b2a69bbe  ./desktop/cdp-error-diagnostics.test.mjs
 03a310f707f9b658ef29694ce38095e29095fd9bc33b20426564f33389bf7601  ./desktop/packaging/install-node.ps1
 058b25c6c4e67792e76c9199942788dcd61d6c8014f377140fbe40b549572090  ./desktop/context-engine.mjs
 05c31ba351098cf675149f2350c6080c657790faa37efc59192663a876851ed2  ./BUILD-METADATA.md
@@ -21,6 +20,8 @@
 359b9e25b2cd43d4216be122d72f9ef485739d418bc1e61198275511b2d993e9  ./desktop/command-feedback.mjs
 39b903f51fed7470ed64aa0129fb4eee3fbef66253cb5c1aa2f3a092ba8811bc  ./CONTEXT-QUALITY-SECURITY-TOOL-EXECUTION-0.4.4.md
 3da5d913775e681a9b144d81a60071e9291535907d20690f35508e7602e81a4a  ./plugin.json
+b63533c3d23a5f18dc7623e7e8eecb1b6f94b9eca5b3e5cbe72e4c674372cce1  ./desktop/cdp-error-diagnostics.mjs
+01e44c8510b7a842b71cc85d52df44d480534221ae345f0878a72a83b2a69bbe  ./desktop/cdp-error-diagnostics.test.mjs
 43f731b97b8caf511fd0763912c595439145b14784228e5ec737d5b59d9737db  ./desktop/cdp-endpoint.mjs
 47d5bd674d3d2d16f1c31df77a6d3653ca5571b2277058d4e58db54d3a60adef  ./skills/gpt-client-assistant/agents/openai.yaml
 47dca2aec5e8376f8fbca5638075415b43a30bc966c26824a3e7364f212ff34c  ./desktop/packaging/README.zh-CN.md
@@ -55,8 +56,8 @@ abe08fdcfd22791e4c9ca24a24389a2c80ff99b97b6be74fc6dc317a78442b71  ./desktop/code
 accbe7c897b256a72f0c42bda0418914bec8499ec9ad4a4eeba7ad54df65ac4a  ./desktop/embedding-provider.mjs
 acf2423514bb8c50e4c3b2248b9a0f26c18277506167f6da8b473ed18a3dcbda  ./tests/runtime-worker.mjs
 b0c20ca1a779fa703f8b5299ce94c29ebed966cdd58828a94d84c83ebc219768  ./desktop/team-dispatch-workflow.test.mjs
+c48b778ca238fedbd2aa97b2ad47a5ae4c98b4bb833b710e298f5c8b4c31b571  ./desktop/toolbar-agent.mjs
 b30f610bb1b1fac95736d664fed7774976f426b3d8cbff65e05c81d83e7f969e  ./desktop/codex-app-server.test.mjs
-b63533c3d23a5f18dc7623e7e8eecb1b6f94b9eca5b3e5cbe72e4c674372cce1  ./desktop/cdp-error-diagnostics.mjs
 b74df4a9fd9d3b5dbaa4eb0769f80514d2524d2312db02236568dd93ab4bc18d  ./desktop/orchestration-profile.mjs
 b8e0b130f523a1a8c8b7c35612dc43b45f99b9a3fd1e432d9a7059aaba4952c6  ./skills/gpt-client-assistant/SKILL.md
 bb770df16b1251f418682a299fa7cb18f021f1082afd42701cc8fd65c1988461  ./tests/fixtures/fake-codex-app-server.mjs
@@ -64,7 +65,6 @@ bc7dccf7cc68e8259d2a168b1db039265021641737b32431055d804ef8444235  ./desktop/pack
 bf2357bcd89ead1ca0425bf2d08dede38427e85e7cdfa26abd54e99a87fdddb6  ./desktop/launch-with-toolbar.ps1
 c24452a96151fd89a18748a2b3572fa80a01fb20e475bd8f3dba9a04ca26245c  ./desktop/embedding-provider.test.mjs
 c3e0c9d1b6975567e23fd1352f84de09e4d2c9c978ca5b747cf9fd3a6c21d5e7  ./desktop/codex-app-server.mjs
-c48b778ca238fedbd2aa97b2ad47a5ae4c98b4bb833b710e298f5c8b4c31b571  ./desktop/toolbar-agent.mjs
 c56217ab344b7082b98d93fe299d4c1f6b56f1eef15aaa796b06e258cbefabc3  ./PRODUCT-VERIFICATION-0.4.4.md
 c7831f282fe0c37809b27b22895b938a50424dc4536283e85c41130b8b08f4f1  ./desktop/packaging/test-packaging.ps1
 c89a23c36072f7b8168556a8bfdf9cbe257a2962208c6ce80afdfa83f49c654a  ./desktop/team-dispatch-prompts.mjs
