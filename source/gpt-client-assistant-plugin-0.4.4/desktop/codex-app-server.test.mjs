@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
-import { createCodexAppServerClient, resolveCodexCommand } from "./codex-app-server.mjs";
+import { createCodexAppServerClient, resolveCodexCommand, shouldAttemptAppServerConnection } from "./codex-app-server.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FIXTURE = path.join(HERE, "..", "tests", "fixtures", "fake-codex-app-server.mjs");

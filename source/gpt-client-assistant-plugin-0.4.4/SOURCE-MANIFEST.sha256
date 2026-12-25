@@ -23,7 +23,7 @@ d4e51c40b7fd09728bebb502e2cb8ea3149e5a35cd2a21159dc54565953e587e  ./desktop/acti
 f69697a0cc5703b6a7bcb886436e8aefb3ffe8a4010066762a9353405cfba8c0  ./desktop/cdp-team-dispatch-adapter.mjs
 8deed48a6ac0b48f63b7341427bc4e05a0c68846c9553f8da2db53b5964422bf  ./desktop/cdp-team-dispatch-adapter.test.mjs
 a7ff01b7d645a3af4af78cf9ddca0be0bbb07852679a399f0d25d97df24666a6  ./desktop/codex-app-server.mjs
-716f98f6f728f24f11bf9355d6fa7feb63d8a406ca83ac208af023174885a4c0  ./desktop/codex-app-server.test.mjs
+068a0856376d760bb685a54ebf5ebe413e6d5faa2e20ad3d8eba4a3effbbfe70  ./desktop/codex-app-server.test.mjs
 149dd53408c966adafdc1217a70128ea302a3b1bb37e194499fa1a8ffb76dd52  ./desktop/codex-local-telemetry.mjs
 63fb87def257beb0c4d01c0ba09e3b8e04839d6764930168e102b7e62a2d03ef  ./desktop/codex-local-telemetry.test.mjs
 ed0f02293c11d3134d962fb2a24fc8e96f45ef20581970fca220b522e8130490  ./desktop/codex-provider-config.mjs
