@@ -2812,6 +2812,13 @@ Token 用量回执：${usage}`;
   };
 
   const renderState = (ui) => {
+    const pendingStart = ui.pendingTaskStart;
+    if (pendingStart && state.task?.objective === pendingStart.objective
+        && state.task?.taskId && state.task.taskId !== pendingStart.previousTaskId
+        && state.task?.selectedSessionId === pendingStart.selectedSessionId) {
+      ui.newTaskDraft = "";
+      ui.pendingTaskStart = null;
+    }
     const running = state.task?.status === "running" || state.task?.status === "active";
     const startable = ["idle", "completed", "expired"].includes(state.task?.status);
     setText(ui.monitorButton, running ? "暂停巡检" : "巡检");
