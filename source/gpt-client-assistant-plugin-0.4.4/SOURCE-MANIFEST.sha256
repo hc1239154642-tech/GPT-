@@ -8,6 +8,7 @@
 15400ae5c59b7c9df3dc5425a9eaa4812321dfae3162aee4036529e398d574c4  ./desktop/cdp-handoff-adapter.mjs
 158f31bb3e3ba03b9dad077a83271b836ad0ee01180c160428d0c08da1ee7529  ./RELEASE-NOTES-0.4.3.md
 1910f1e2cf333853cf3a2c5e0296124d6f6dd873bbd010089521308dc0534bb6  ./desktop/runtime.mjs
+1b6bc15cfd2c06cf448ee30f2ebcffec5bdef05e44531aba74170dca0eaca955  ./desktop/injector.test.mjs
 1e65ae0290ee7268dc44da11598f2c0e5970f8e7eda2a18aca60e0066beaaa0f  ./desktop/packaging/diagnose.ps1
 1f484096e4ee3ae478d61feb43e032c6fc6020648569f82d4fd8847c7f528960  ./desktop/team-dispatch-prompts.test.mjs
 21c45d3ada80558e191ba962e1dd96a609a00262e1ecf8dc17dc3a29be6af278  ./CHANGELOG-0.4.2.md
@@ -26,10 +27,10 @@
 4d0e8dd0aa84c59d608ee52275394620c38f521fe4ee71c5ff33c87f96e32d34  ./desktop/handoff-executor.mjs
 4e566c22897e717d93d0a23d194eee0a8716bca9320dd30d0563ae8763d4266f  ./desktop/pua-engine.test.mjs
 4e99466b04ef948cdf559879e9edc13c887621a7fbc5da8b395a752904740dbd  ./desktop/codex-team-orchestrator.test.mjs
+5b30fb696af902ef27681282075ba42751399659198d91a2f53c4ac533ed3bb2  ./desktop/injector.mjs
 5b38481056205986564a2d8d32b4591f108b5bdab5c202321b74404986cba3df  ./desktop/packaging/build-launcher.ps1
 5ccbfce2fd88364ff154200a1afe7c98bfc9ab9f972170e7b0144f0d74efe8dd  ./desktop/packaging/uninstall.ps1
 5fe261d9eb8574fbd7a2f6edbb3a2920a17da36ce745d2282803cdf1c7f59601  ./CODEX-PROVIDER-COMPATIBILITY.md
-60980e778681aeb59b2340c6b4b59b24909210c681da6187fcbdaf0e61ce1ecc  ./desktop/injector.test.mjs
 60ce36ec27c43b29d4d481730008255acb58187685ccbc1ab3915c87d5c447a9  ./desktop/codex-local-telemetry.mjs
 6d3d98d37a9850146dae907eafc669d2a8ba8cf95c341f94957ca0d63a288b58  ./skills/gpt-client-assistant/references/host-capabilities.md
 70dbf3a10be60c96f128ae2b2b45dd1a396e2548405744e607353cdb4e8ca75e  ./RELEASE-NOTES-0.4.4.md
@@ -69,7 +70,6 @@ c3e0c9d1b6975567e23fd1352f84de09e4d2c9c978ca5b747cf9fd3a6c21d5e7  ./desktop/code
 c56217ab344b7082b98d93fe299d4c1f6b56f1eef15aaa796b06e258cbefabc3  ./PRODUCT-VERIFICATION-0.4.4.md
 c6de092ac61029fa5ab9faf1c0e9ff69043eea9206b4e03f791da27b065124a5  ./desktop/packaging/build-distribution.ps1
 c7831f282fe0c37809b27b22895b938a50424dc4536283e85c41130b8b08f4f1  ./desktop/packaging/test-packaging.ps1
-c8390e7561ca74bd8888d6d683a1c02f3638e5d32d7584281d650a6e3fe7c5e3  ./desktop/injector.mjs
 c89a23c36072f7b8168556a8bfdf9cbe257a2962208c6ce80afdfa83f49c654a  ./desktop/team-dispatch-prompts.mjs
 cd19884c728f827f95dd899a7b0bf08c1e8f202cec5c57118502d0397cfcfd8e  ./desktop/runtime-tools.mjs
 cfaf1cd3781b014f16028a1d775cc0be2c24dfc09ae738f0cce6dbf07d00408e  ./desktop/README.md

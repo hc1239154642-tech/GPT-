@@ -515,6 +515,18 @@ export function installToolbar(actionsConfig, runtimeState = null, buildPuaPromp
   };
 
   const hostData = (key) => state.host?.[key] ?? null;
+  const dataReadFailureText = (code) => ({
+    CLI_NOT_FOUND: "未检测到 Codex CLI。CDP 页面工具栏可独立运行，但 App Server 线程、账号用量和团队线程接口尚未连接；安装或配置 Codex CLI 后重启助手。",
+    APP_SERVER_REQUEST_TIMEOUT: "Codex App Server 请求超时；连接仍在，但本次字段没有取得回执。",
+    APP_SERVER_DISCONNECTED: "Codex App Server 进程已退出或连接中断；本次字段没有取得回执。",
+    CONNECTION_ERROR: "Codex App Server 连接失败；请查看本机诊断日志。",
+    LOCAL_STATE_DATABASE_UNAVAILABLE: "本机 Codex 状态数据库暂不可读取；助手将在 30 秒后重试。",
+    THREADS_TABLE_SCHEMA_UNSUPPORTED: "本机状态数据库缺少可识别的线程表结构；当前 Codex 版本可能改变了数据库 Schema。",
+    NO_LOCAL_THREADS: "本机状态数据库中未发现线程记录。",
+    NO_MATCHING_DESKTOP_ROOT_ROLLOUT: "最近线程没有匹配到可核验的 Codex Desktop Rollout 文件。",
+    ROLLOUT_PATH_UNAVAILABLE: "线程记录没有提供 Rollout 文件路径；不会伪造轮次、步骤或 Token 指标。",
+    ROLLOUT_FILE_UNREADABLE_OR_IDENTITY_MISMATCH: "Rollout 文件不可读，或文件内 Thread ID 与数据库线程身份不一致；已拒绝合并该文件的指标。"
+  }[code] || null);
   const metricData = (key) => {
     const formatTokenCount = (value) => {
       if (typeof value === "number" && Number.isInteger(value)) {
@@ -544,6 +556,7 @@ export function installToolbar(actionsConfig, runtimeState = null, buildPuaPromp
         || state.host?.appServer?.errors?.observedAt
         || null;
       const apiKeyOnly = appServerAuthMode === "apikey";
+      const connectionError = state.host?.appServer?.errors?.value?.connection;
       return {
         value: null,
         status: "unavailable",
@@ -552,7 +565,9 @@ export function installToolbar(actionsConfig, runtimeState = null, buildPuaPromp
         observedAt: hostMetric?.observedAt || appServerObservedAt,
         detail: apiKeyOnly
           ? "当前使用 API Key 认证；Codex App Server 的账号累计用量接口不支持 API-key-only 登录，因此不可读取。"
-          : "账号累计用量接口未返回可用数据；不以本地线程累计 Token 替代账号累计用量。"
+          : dataReadFailureText(connectionError) || (state.host?.appServer?.connection?.value === true
+            ? "账号累计用量接口未返回可用数据；不以本地线程累计 Token 替代账号累计用量。"
+            : "Codex App Server 尚未连接；账号累计用量没有可用数据源，不以本地线程累计 Token 替代。")
       };
     }
     if (hostMetric?.status === "observed" && hostMetric.value !== null && typeof hostMetric.value !== "undefined") {
@@ -570,10 +585,19 @@ export function installToolbar(actionsConfig, runtimeState = null, buildPuaPromp
         observedAt: localMetric.observedAt || state.host?.localTelemetry?.threadId?.observedAt || null
       });
     }
+    const localDetailCode = state.host?.localTelemetry?.detail?.value;
     return formatMetric(hostMetric || (localMetric ? {
       ...localMetric,
       scope: localMetric.scope || localScope,
-      observedAt: localMetric.observedAt || state.host?.localTelemetry?.threadId?.observedAt || null
+      observedAt: localMetric.observedAt || state.host?.localTelemetry?.threadId?.observedAt || null,
+      detail: localMetric.detail || dataReadFailureText(localDetailCode)
+    } : localDetailCode ? {
+      value: null,
+      status: "unavailable",
+      source: "Codex 本机状态数据库 / Rollout",
+      scope: localScope,
+      observedAt: state.host?.localTelemetry?.detail?.observedAt || null,
+      detail: dataReadFailureText(localDetailCode) || localDetailCode
     } : null));
   };
 
@@ -632,6 +656,13 @@ export function installToolbar(actionsConfig, runtimeState = null, buildPuaPromp
     const telemetry = state.host?.localTelemetry;
     appendDatumRow(section, "本机指标来源", telemetry?.source ?? null);
     appendDatumRow(section, "本机会话匹配", telemetry?.confidence ?? null);
+    const telemetryDetailCode = telemetry?.detail?.value;
+    if (telemetryDetailCode) appendDatumRow(section, "本机遥测诊断", {
+      value: dataReadFailureText(telemetryDetailCode) || telemetryDetailCode,
+      status: "observed",
+      source: telemetry.detail.source || "本机只读遥测诊断",
+      observedAt: telemetry.detail.observedAt
+    });
     appendDatumRow(section, "已完成巡检", typeof state.task?.inspectionCount === "number" ? localTracked(state.task.inspectionCount) : null);
     appendDatumRow(section, "连续无效重试", typeof state.task?.consecutiveInvalidRetries === "number" ? localTracked(state.task.consecutiveInvalidRetries) : null);
     const retryExecution = state.task?.retryExecution;
@@ -1025,6 +1056,13 @@ export function installToolbar(actionsConfig, runtimeState = null, buildPuaPromp
     appendDatumRow(section, "参数状态", state.controls?.parameters ?? null);
     const appServer = state.host?.appServer || {};
     appendDatumRow(section, "Codex App Server 连接", appServer.connection ?? null);
+    const appServerConnectionError = appServer.errors?.value?.connection;
+    if (appServerConnectionError) appendDatumRow(section, "App Server 连接诊断", {
+      value: dataReadFailureText(appServerConnectionError) || appServerConnectionError,
+      status: "observed",
+      source: appServer.errors.source || "Codex App Server 连接回执",
+      observedAt: appServer.errors.observedAt
+    });
     appendDatumRow(section, "Codex App Server 版本", appServer.version ?? null);
     appendDatumRow(section, "账号认证模式", appServer.authMode ?? null);
     const providerConfig = appServer.providerConfig?.value;

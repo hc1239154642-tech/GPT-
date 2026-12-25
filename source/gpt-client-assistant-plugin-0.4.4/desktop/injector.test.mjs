@@ -1515,6 +1515,34 @@ test("team panel removes obsolete per-role foreground-session binding controls",
   });
 });
 
+test("data panels explain why App Server and local telemetry fields are unavailable", () => {
+  withFakeDom((document) => {
+    installToolbar(baseConfig, {
+      task: { status: "idle" },
+      host: {
+        appServer: {
+          connection: { value: null, status: "unavailable", source: "codex-app-server" },
+          errors: local({ connection: "CLI_NOT_FOUND" })
+        },
+        localTelemetry: {
+          source: local("state-db-recent"),
+          confidence: local("recent-thread-unconfirmed"),
+          detail: local("LOCAL_STATE_DATABASE_UNAVAILABLE"),
+          metrics: { tokenUsage: { value: null, status: "unavailable", source: "state-db-recent" } }
+        }
+      },
+      controls: {}, team: { roles: [] }
+    });
+    const toolbar = document.getElementById("gpt-client-assistant-toolbar-root");
+    clickButton(toolbar, "状态");
+    assert.match(toolbar.shadowRoot.textContent, /本机遥测诊断/);
+    assert.match(toolbar.shadowRoot.textContent, /本机 Codex 状态数据库暂不可读取/);
+    clickButton(toolbar, "模型/权限");
+    assert.match(toolbar.shadowRoot.textContent, /App Server 连接诊断/);
+    assert.match(toolbar.shadowRoot.textContent, /未检测到 Codex CLI/);
+  });
+});
+
 test("model panel shows App Server thread-level model, state and token usage evidence", () => {
   withFakeDom((document) => {
     installToolbar(baseConfig, {
