@@ -2550,7 +2550,7 @@ export class AssistantRuntime {
           await rm(this.lockPath, { recursive: true, force: true }).catch(() => {});
           throw error;
         }
-        if (error.code !== "EEXIST") throw error;
+        if (error.code !== "EEXIST" && error.code !== "EPERM") throw error;
         if (await this.#recoverStaleLock()) continue;
         await new Promise((resolve) => setTimeout(resolve, 25 + Math.floor(Math.random() * 35)));
       }
@@ -2591,7 +2591,7 @@ export class AssistantRuntime {
           }
           return false;
         } catch (statError) {
-          if (statError.code === "ENOENT") return false;
+          if (statError.code === "ENOENT" || statError.code === "EPERM") return false;
           throw statError;
         }
       }
@@ -2604,6 +2604,7 @@ export class AssistantRuntime {
         lockStat = await stat(this.lockPath);
       } catch (error) {
         if (error.code === "ENOENT") return true;
+        if (error.code === "EPERM") return false;
         throw error;
       }
 
@@ -2620,6 +2621,7 @@ export class AssistantRuntime {
             return false;
           } catch (statError) {
             if (statError.code === "ENOENT") return true;
+            if (statError.code === "EPERM") return false;
             throw statError;
           }
         }
