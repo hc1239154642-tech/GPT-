@@ -72,7 +72,7 @@
 
 ### 自动化证据
 
-源码功能基线：`0bd17d2130b9d7803a4628bb5ecfbe8196a0cfed`（文档和清单随后以独立提交更新）。
+最终 CI HEAD：`12b27e7eb1208521dcbb8d2b0788ce49e24b1cad`（产品源码基线为 `0bd17d2130b9d7803a4628bb5ecfbe8196a0cfed`，后续更新仅涉及文档、清单与 CI 的 Git Blob 字节还原）。
 
 | 检查 | 结果 |
 |---|---|
@@ -84,8 +84,8 @@
 | 更新包构建与归档校验 | PASS |
 
 - 包含 95 个归档条目。
-- ZIP SHA-256：`E2FD86BC95ED83C4544E2C07C5A69604ADA383846622653B49637BA7852E3AF0`。
-- Actions artifact digest：`sha256:f95546c96cac6d352aa4d4d19c6e64d451651ec3bcddb5ccfb9e1bb714fa0345`。
+- ZIP SHA-256：`4D9CDA2A31AA106C50464C888B05F01E6A58DE72D78761BB44715A1810B63E05`。
+- Actions artifact digest：`sha256:08aab968ef9000df1ae7a44a292bde5028d5d31f16028a05ebc8aa942c2ba68e`。
 
 ### 不能由 CI 代替的真实验收
 
