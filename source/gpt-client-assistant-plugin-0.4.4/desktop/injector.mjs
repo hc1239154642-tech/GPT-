@@ -1619,6 +1619,46 @@ Token 用量回执：${usage}`;
     tools: "更多工具与本地偏好"
   };
 
+  const capturePanelDetails = (root) => {
+    const entries = [];
+    const occurrences = new Map();
+    const visit = (node) => {
+      for (const child of node?.children || []) {
+        if (child.tagName === "DETAILS") {
+          const summary = (child.children || []).find((item) => item.tagName === "SUMMARY");
+          const summaryText = String(summary?.textContent || "").trim().replace(/\s+\d+$/, "");
+          const base = `${child.className || ""}::${summaryText}`;
+          const occurrence = occurrences.get(base) || 0;
+          occurrences.set(base, occurrence + 1);
+          entries.push({ key: `${base}#${occurrence}`, open: child.open === true });
+        }
+        visit(child);
+      }
+    };
+    visit(root);
+    return entries;
+  };
+
+  const restorePanelDetails = (root, entries) => {
+    const saved = new Map((Array.isArray(entries) ? entries : []).map((entry) => [entry.key, entry.open === true]));
+    const occurrences = new Map();
+    const visit = (node) => {
+      for (const child of node?.children || []) {
+        if (child.tagName === "DETAILS") {
+          const summary = (child.children || []).find((item) => item.tagName === "SUMMARY");
+          const summaryText = String(summary?.textContent || "").trim().replace(/\s+\d+$/, "");
+          const base = `${child.className || ""}::${summaryText}`;
+          const occurrence = occurrences.get(base) || 0;
+          occurrences.set(base, occurrence + 1);
+          const key = `${base}#${occurrence}`;
+          if (saved.has(key)) child.open = saved.get(key);
+        }
+        visit(child);
+      }
+    };
+    visit(root);
+  };
+
   const panelSignature = (name) => {
     const task = state.task || {};
     const team = state.team || {};
@@ -1654,6 +1694,9 @@ Token 用量回执：${usage}`;
         stopReason: task.stopReason,
         objective: task.objective,
         validReport: task.validReport,
+        dynamicReport: task.dynamicReport,
+        dynamicReportHistory: task.dynamicReportHistory,
+        remainingMs: task.remainingMs,
         connection: host.connection,
         sessionId: host.sessionId,
         generation: host.generation,
@@ -1673,7 +1716,6 @@ Token 用量回执：${usage}`;
           deliveryStatus: handoff.delivery?.status,
           definitelyNotDelivered: handoff.delivery?.definitelyNotDelivered
         },
-        clock: Math.floor(Date.now() / 1000)
       } : undefined,
       team: name === "team" ? {
         enabled: team.enabled,
@@ -2036,6 +2078,12 @@ Token 用量回执：${usage}`;
     const isEditingText = activeElement && panel.contains(activeElement)
       && (activeElement.tagName === "TEXTAREA" || (activeElement.tagName === "INPUT" && activeElement.type !== "checkbox"));
     if (ui.renderedPanel === name && isEditingText) return;
+    if (ui.renderedPanel) {
+      ui.panelDetails ||= Object.create(null);
+      ui.panelScrollPositions ||= Object.create(null);
+      ui.panelDetails[ui.renderedPanel] = capturePanelDetails(ui.panelBody);
+      ui.panelScrollPositions[ui.renderedPanel] = Number(ui.panelBody.scrollTop) || 0;
+    }
     setText(ui.panelTitle, panelTitle[name] || "运行信息");
     ui.panelBody.replaceChildren();
     ui.noticeElement = createElement("p", "notice panel-notice", ui.notice || "状态按来源区分，当前不可读取的字段不会填入示例值。");
@@ -2047,6 +2095,12 @@ Token 用量回执：${usage}`;
     if (name === "handoff") renderHandoffPanel(ui.panelBody, ui);
     if (name === "appearance") renderAppearancePanel(ui.panelBody, ui);
     if (name === "tools") renderToolsPanel(ui.panelBody, ui);
+    restorePanelDetails(ui.panelBody, ui.panelDetails?.[name]);
+    ui.panelBody.scrollTop = Number(ui.panelScrollPositions?.[name]) || 0;
+    ui.panelDetails ||= Object.create(null);
+    ui.panelDetails[name] = capturePanelDetails(ui.panelBody);
+    ui.panelScrollPositions ||= Object.create(null);
+    ui.panelScrollPositions[name] = Number(ui.panelBody.scrollTop) || 0;
     ui.renderedPanel = name;
     ui.lastPanelSignature = signature;
     positionLauncher(ui);

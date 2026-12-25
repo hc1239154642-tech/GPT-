@@ -290,6 +290,72 @@ test("launcher keeps the composer row compact and floats a collapsible feature p
   });
 });
 
+test("status panel ignores heartbeat-only refreshes and preserves expanded sections across data refreshes", () => {
+  withFakeDom((document) => {
+    const originalNow = Date.now;
+    let now = originalNow();
+    Date.now = () => now;
+    try {
+      const initialState = {
+        task: {
+          status: "idle",
+          dynamicReport: { status: "running", revision: 1, generatedAt: "2026-12-25T00:00:00.000Z", completedItems: [], pendingItems: [], nextAction: "继续" },
+          dynamicReportHistory: [{ revision: 1, status: "running", generatedAt: "2026-12-25T00:00:00.000Z", source: "local-runtime" }]
+        },
+        host: {},
+        handoff: {}
+      };
+      installToolbar(baseConfig, initialState);
+      const toolbar = document.getElementById("gpt-client-assistant-toolbar-root");
+      clickButton(toolbar, "状态");
+      const ui = toolbar.__gcaUi;
+      const findDetails = () => {
+        const found = [];
+        const visit = (node) => {
+          for (const child of node.children || []) {
+            if (child.tagName === "DETAILS") found.push(child);
+            visit(child);
+          }
+        };
+        visit(ui.panelBody);
+        return found.find((item) => item.className === "dynamic-report-history");
+      };
+      const firstDetails = findDetails();
+      assert.ok(firstDetails, "dynamic report history details should be rendered");
+      firstDetails.open = true;
+      ui.panelBody.scrollTop = 120;
+      const firstSection = ui.panelBody.children[2];
+
+      now += 2500;
+      installToolbar(baseConfig, initialState);
+      assert.equal(ui.panelBody.children[2], firstSection, "heartbeat-only refresh must not replace panel content");
+      assert.equal(findDetails(), firstDetails, "heartbeat-only refresh must keep the same details node");
+      assert.equal(firstDetails.open, true);
+      assert.equal(ui.panelBody.scrollTop, 120);
+
+      const updatedState = {
+        ...initialState,
+        task: {
+          ...initialState.task,
+          dynamicReport: { ...initialState.task.dynamicReport, revision: 2, nextAction: "完成回归" },
+          dynamicReportHistory: [
+            ...initialState.task.dynamicReportHistory,
+            { revision: 2, status: "running", generatedAt: "2026-12-25T00:01:00.000Z", source: "local-runtime" }
+          ]
+        }
+      };
+      installToolbar(baseConfig, updatedState);
+      const updatedDetails = findDetails();
+      assert.ok(updatedDetails);
+      assert.notEqual(updatedDetails, firstDetails, "real data change may rebuild the panel");
+      assert.equal(updatedDetails.open, true, "expanded details state must survive a real data refresh");
+      assert.equal(ui.panelBody.scrollTop, 120, "panel scroll position must survive a real data refresh");
+    } finally {
+      Date.now = originalNow;
+    }
+  });
+});
+
 test("more tools entry opens a real panel with one responsive row of common actions", () => {
   withFakeDom((document) => {
     installToolbar(baseConfig, { task: { status: "idle" }, host: {}, controls: {} });
