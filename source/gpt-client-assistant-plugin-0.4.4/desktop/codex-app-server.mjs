@@ -29,6 +29,31 @@ function validAbsolutePath(value) {
     && (value.startsWith("/") || /^[a-z]:[\\/]/i.test(value) || value.startsWith("\\\\"));
 }
 
+export function safeServerRequestResponse(message) {
+  if (!message || !Object.hasOwn(message, "id") || typeof message.method !== "string") {
+    throw new TypeError("A server-initiated JSON-RPC request is required");
+  }
+  const id = message.id;
+  switch (message.method) {
+    case "item/commandExecution/requestApproval":
+    case "item/fileChange/requestApproval":
+      return { id, result: { decision: "decline" }, disposition: "declined" };
+    case "item/permissions/requestApproval":
+      return { id, result: { permissions: [] }, disposition: "declined" };
+    case "mcpServer/elicitation/request":
+      return { id, result: { action: "decline", content: null }, disposition: "declined" };
+    default:
+      return {
+        id,
+        error: {
+          code: -32000,
+          message: `Client does not support interactive server request: ${message.method}`
+        },
+        disposition: "unsupported"
+      };
+  }
+}
+
 function normalizeCommand(value) {
   if (typeof value !== "string") return null;
   const command = value.trim().replace(/^"(.*)"$/, "$1");
@@ -225,10 +250,15 @@ export class CodexAppServerClient extends EventEmitter {
     }
 
     if (Object.hasOwn(message, "id") && typeof message.method === "string") {
-      // Server-initiated approvals are not auto-approved. Declining is safer
-      // than silently granting file, command, network, or permission access.
-      this.#send({ id: message.id, result: { decision: "decline" } });
-      this.emit("serverRequestDeclined", { method: message.method, observedAt: new Date(this.now()).toISOString() });
+      // Never grant host permissions implicitly. Use the method-specific
+      // response shape; unsupported interactive requests fail closed.
+      const response = safeServerRequestResponse(message);
+      const { disposition, ...wireResponse } = response;
+      this.#send(wireResponse);
+      this.emit(disposition === "declined" ? "serverRequestDeclined" : "serverRequestUnsupported", {
+        method: message.method,
+        observedAt: new Date(this.now()).toISOString()
+      });
       return;
     }
 

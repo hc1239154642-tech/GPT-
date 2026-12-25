@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
-import { createCodexAppServerClient, resolveCodexCommand, shouldAttemptAppServerConnection } from "./codex-app-server.mjs";
+import { createCodexAppServerClient, resolveCodexCommand, safeServerRequestResponse, shouldAttemptAppServerConnection } from "./codex-app-server.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FIXTURE = path.join(HERE, "..", "tests", "fixtures", "fake-codex-app-server.mjs");
@@ -23,6 +23,26 @@ async function withClient(run) {
     await client.close();
   }
 }
+
+test("App Server server requests use method-specific safe refusal payloads", () => {
+  assert.deepEqual(safeServerRequestResponse({ id: 11, method: "item/commandExecution/requestApproval" }), {
+    id: 11, result: { decision: "decline" }, disposition: "declined"
+  });
+  assert.deepEqual(safeServerRequestResponse({ id: 12, method: "item/fileChange/requestApproval" }), {
+    id: 12, result: { decision: "decline" }, disposition: "declined"
+  });
+  assert.deepEqual(safeServerRequestResponse({ id: 13, method: "item/permissions/requestApproval" }), {
+    id: 13, result: { permissions: [] }, disposition: "declined"
+  });
+  assert.deepEqual(safeServerRequestResponse({ id: 14, method: "mcpServer/elicitation/request" }), {
+    id: 14, result: { action: "decline", content: null }, disposition: "declined"
+  });
+  const unsupported = safeServerRequestResponse({ id: 15, method: "tool/requestUserInput" });
+  assert.equal(unsupported.id, 15);
+  assert.equal(unsupported.disposition, "unsupported");
+  assert.equal(unsupported.error.code, -32000);
+  assert.throws(() => safeServerRequestResponse({ method: "item/fileChange/requestApproval" }), /server-initiated JSON-RPC request/);
+});
 
 test("forced App Server refresh bypasses the reconnect cooldown", () => {
   assert.equal(shouldAttemptAppServerConnection({ lastAttemptAt: 10_000, now: 20_000 }), false);
