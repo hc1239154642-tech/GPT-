@@ -260,7 +260,7 @@ test("launcher keeps the composer row compact and floats a collapsible feature p
     assert.equal(ui.panel.hidden, true);
     assert.equal(ui.panelOpen, false);
     assert.equal(ui.launchButton.getAttribute("aria-expanded"), "false");
-    assert.equal(ui.controlsDetails.open, undefined);
+    assert.equal(ui.operatingLayer.parentElement, ui.launcher);
     assert.equal(ui.metricsDetails.open, undefined);
     const styleText = toolbar.shadowRoot.children.find((child) => child.tagName === "STYLE")?.textContent || "";
     assert.match(styleText, /background:var\(--gca-surface\)/);
@@ -1172,7 +1172,7 @@ test("a stale toolbar version is replaced so a new popup layout takes effect", (
     installToolbar(baseConfig, { task: { status: "idle" }, host: {}, controls: {}, team: {} });
     const toolbar = document.getElementById("gpt-client-assistant-toolbar-root");
     assert.notEqual(toolbar, stale);
-    assert.equal(toolbar.__gcaToolbarVersion, "0.4.4-context-ui-2");
+    assert.equal(toolbar.__gcaToolbarVersion, "0.4.4-feature-center-1");
     assert.equal(stale.parentElement, null);
     assert.equal(previousObserver.disconnected, true);
     assert.notEqual(globalThis.window.__gcaToolbarObserver, previousObserver);
