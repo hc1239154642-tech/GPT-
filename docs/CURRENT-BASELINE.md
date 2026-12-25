@@ -10,7 +10,7 @@
 | 默认分支 | `main`（未修改） |
 | Batch 2 来源提交 | `5df2177cbdbcea3cb195ac33c8af64c585de6aa9` |
 | 产品源码原始基线 | `b32cf0666eb8c53a4bacf12f0e0dffd633916eec` |
-| 最后一次产品代码/测试提交 | `f45488eb22cb10557f73675fc6cf202625b3c040` |
+| 最后一次产品代码/测试提交 | `eb280d18004bf273f13941a3079ee11a4523c576` |
 | 开发分支 | `work/gca-0.4.4-source-extract` |
 | PR | [#1](https://github.com/hc1239154642-tech/GPT-/pull/1) |
 | PR base | `baseline/gca-0.4.4-batch2` |
@@ -21,8 +21,8 @@
 ## 最新完整自动化证据
 
 - Workflow：GPT Client Assistant 0.4.4 regression
-- Run：[#121 / 51739748752](https://github.com/hc1239154642-tech/GPT-/actions/runs/51739748752)
-- checkout HEAD：`f45488eb22cb10557f73675fc6cf202625b3c040`
+- Run：[#123 / 51740150036](https://github.com/hc1239154642-tech/GPT-/actions/runs/51740150036)
+- checkout HEAD：`eb280d18004bf273f13941a3079ee11a4523c576`
 - Linux 与 Windows 两个 Job 均 SUCCESS。
 
 | 检查 | 结果 |
@@ -39,13 +39,13 @@ Windows 专项覆盖 10 个 PowerShell 脚本、5 个 BAT 入口、Node runtime 
 ## 当前 TEST-ONLY 制品
 
 - Artifact：`gpt-client-assistant-plugin-0.4.4-fixed`
-- [下载最新 0.4.4 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51739748752/artifacts/17831015223)
-- Artifact ID：`17831015223`
+- [下载最新 0.4.4 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51740150036/artifacts/17831275147)
+- Artifact ID：`17831275147`
 - 产品 ZIP 条目：95
-- 产品 ZIP SHA-256：`3CEB4EF07EF3CA96B03320DB18DC01E9FED28A131ABDF244BC4219F687AF9A88`
-- GitHub Artifact 上传包大小：326,467 bytes
-- GitHub Artifact digest：`sha256:367d9c720d5a51aa7638885009e96565db103bf1df82abef7a84505e0dee421b`
-- 创建时间：2026-12-25 06:29 UTC；预计过期：2027-01-08 06:29 UTC。
+- 产品 ZIP SHA-256：`4AA956ECBB48590DBB9A56385E78D7E8AE7CC636FB8520607983A8C6125FB64D`
+- GitHub Artifact 上传包大小：326,657 bytes
+- GitHub Artifact digest：`sha256:5baeb5aafde2480c94211bd8029a31d25749de5ae7bc24c56ac3c4281ce9b49b`
+- 创建时间：2026-12-25 06:32 UTC；预计过期：2027-01-08 06:32 UTC。
 
 产品 ZIP SHA-256 与 GitHub 上传 Artifact digest 是不同层级的摘要，不可互换。
 
@@ -63,7 +63,7 @@ Windows 专项覆盖 10 个 PowerShell 脚本、5 个 BAT 入口、Node runtime 
 ## 统一功能注册表增量
 
 - `desktop/feature-gates.mjs` 成为当前可执行功能的唯一注册表；稳定 ID、类别、定位、实际效果、入口和命令契约由同一处定义。
-- 工具栏单项勾选项由注册表动态生成；功能 ID 校验、运行时门禁和命令映射复用注册表，不再分别维护功能名单。
+- 工具栏单项勾选项由注册表动态生成，界面显示功能类别、名称和具体效果；功能 ID 校验、运行时门禁和命令映射复用注册表，不再分别维护功能名单。
 - 当前可独立启停的五项真实能力：巡检与任务管理、团队协作、交接与恢复、记忆与上下文、PUA 执行策略。每项显示实际效果说明。
 - PUA 命令门禁与本地 PUA 提示词注入开关保持独立；关闭功能不删除历史数据，重新开启不自动重派不确定任务。
 - 未形成执行闭环的向量数据库、语义重排序、自动调度和后台 Agent 规划项不伪装成可用开关。
@@ -87,4 +87,4 @@ GitHub CI 使用自动化测试和模拟 App Server，不能代替目标机器�
 6. 代理中断/重启后读取既有 thread/turn，由用户决定后续操作；不得自动重复派发不确定任务。
 7. 目标机安装、升级、回滚、恢复官方客户端和真实 UI 验收。
 
-**结论：Run #121 对应源码 Manifest、Linux/Windows 自动化回归、Windows 安装回滚和 95 项打包均通过；真实宿主验收仍未关闭。版本保持 TEST-ONLY / Draft，不标记 Stable。**
+**结论：Run #123 对应源码 Manifest、Linux/Windows 自动化回归、Windows 安装回滚和 95 项打包均通过；真实宿主验收仍未关闭。版本保持 TEST-ONLY / Draft，不标记 Stable。**

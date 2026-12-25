@@ -4,7 +4,7 @@
 
 ## 本轮面板稳定性整改
 
-- 将 UI 版本升级为 `0.4.4-feature-center-2`，新版启动时替换旧 UI 实例。
+- 将 UI 版本升级为 `0.4.4-feature-center-3`，新版启动时替换旧 UI 实例。
 - 删除 `focusout` 无条件延迟重绘，避免焦点移动造成整块面板重新创建。
 - 后台状态更新不再替换当前打开的面板 DOM，保留展开行、滚动位置和用户输入状态。
 - 剩余时间、轮次和步骤在现有节点内更新；其他快照数据变化以“刷新 •”提示，由用户显式刷新，避免后台心跳闪烁。
@@ -26,7 +26,7 @@
 ## 统一功能注册表增量
 
 - 以唯一注册表定义功能 ID、分类、定位、实际效果、菜单入口和命令契约。
-- 五项已接入能力由注册表自动生成独立勾选项，并在界面显示具体效果说明。
+- 五项已接入能力由注册表自动生成独立勾选项，并在界面显示类别、名称和具体效果说明。
 - 功能开关、运行时 ID 校验和命令门禁复用同一注册表；关闭不删除历史，重新开启不自动重派。
 - 未实现闭环的规划能力不展示为空开关。
 
@@ -42,11 +42,11 @@
 
 ## 最新制品
 
-- GitHub Actions Run：[#121](https://github.com/hc1239154642-tech/GPT-/actions/runs/51739748752)
+- GitHub Actions Run：[#123](https://github.com/hc1239154642-tech/GPT-/actions/runs/51740150036)
 - Artifact：`gpt-client-assistant-plugin-0.4.4-fixed`
-- [下载最新 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51739748752/artifacts/17831015223)
-- 产品 ZIP SHA-256：`3CEB4EF07EF3CA96B03320DB18DC01E9FED28A131ABDF244BC4219F687AF9A88`
-- GitHub Artifact digest：`sha256:367d9c720d5a51aa7638885009e96565db103bf1df82abef7a84505e0dee421b`
+- [下载最新 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51740150036/artifacts/17831275147)
+- 产品 ZIP SHA-256：`4AA956ECBB48590DBB9A56385E78D7E8AE7CC636FB8520607983A8C6125FB64D`
+- GitHub Artifact digest：`sha256:5baeb5aafde2480c94211bd8029a31d25749de5ae7bc24c56ac3c4281ce9b49b`
 
 ## 未完成的发布门禁
 
