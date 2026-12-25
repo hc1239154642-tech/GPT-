@@ -1824,7 +1824,7 @@ test("prior valid report panel shows source and only queues a substantive report
 
 test("effective feature switches synchronize every menu action and keep per-feature preferences editable", () => {
   withFakeDom((document) => {
-    const snapshot = (globalEnabled, overrides = {}) => ({
+    const snapshot = (globalEnabled, overrides = {}, teamEnabled = true) => ({
       task: { status: "idle" },
       host: {},
       controls: {
@@ -1835,7 +1835,7 @@ test("effective feature switches synchronize every menu action and keep per-feat
         },
         puaEnabled: local(true)
       },
-      team: {}
+      team: { enabled: local(teamEnabled) }
     });
     installToolbar(baseConfig, snapshot(true));
     const toolbar = document.getElementById("gpt-client-assistant-toolbar-root");
@@ -1884,5 +1884,41 @@ test("effective feature switches synchronize every menu action and keep per-feat
       assert.equal(button.getAttribute("aria-disabled"), "false");
       assert.doesNotMatch(button.title, /功能已关闭/);
     }
+
+    installToolbar(baseConfig, snapshot(true, {}, false));
+    assert.equal(ui.primaryTeamButton.disabled, false, "team settings stay reachable to re-enable the local preference");
+    assert.equal(ui.primaryTeamButton.getAttribute("data-local-preference-enabled"), "false");
+    assert.match(ui.primaryTeamButton.title, /团队协作本地偏好已关闭/);
+    assert.match(ui.primaryTeamButton.getAttribute("aria-label"), /点击进入设置/);
+  });
+});
+
+
+test("team local collaboration preference gates execution but leaves its settings menu reachable", () => {
+  withFakeDom((document) => {
+    const state = (enabled) => ({
+      task: { status: "idle" },
+      host: { appServer: { connection: { value: true, status: "observed", source: "test-host" } } },
+      controls: {
+        featuresEnabled: local(true),
+        features: { monitor: local(true), team: local(true), handoff: local(true), memory: local(true), pua: local(true) }
+      },
+      team: { enabled: local(enabled), roles: [] }
+    });
+    installToolbar(baseConfig, state(false));
+    const toolbar = document.getElementById("gpt-client-assistant-toolbar-root");
+    const ui = toolbar.__gcaUi;
+    assert.equal(ui.primaryTeamButton.disabled, false);
+    assert.equal(ui.primaryTeamButton.getAttribute("data-local-preference-enabled"), "false");
+    ui.primaryTeamButton.dispatch("click");
+    let dispatch = ui.panelBody.querySelectorAll("button").find(button => button.textContent === "启动独立线程团队任务");
+    assert.ok(dispatch);
+    assert.equal(dispatch.disabled, true, "local team preference off blocks execution");
+
+    installToolbar(baseConfig, state(true));
+    ui.refreshButton.dispatch("click");
+    dispatch = ui.panelBody.querySelectorAll("button").find(button => button.textContent === "启动独立线程团队任务");
+    assert.equal(dispatch.disabled, false, "re-enabling the local team preference restores execution when App Server is observed");
+    assert.equal(ui.primaryTeamButton.getAttribute("data-local-preference-enabled"), "true");
   });
 });
