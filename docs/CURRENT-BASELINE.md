@@ -10,7 +10,7 @@
 | 默认分支 | `main`（未修改） |
 | Batch 2 来源提交 | `5df2177cbdbcea3cb195ac33c8af64c585de6aa9` |
 | 产品源码原始基线 | `b32cf0666eb8c53a4bacf12f0e0dffd633916eec` |
-| 最后一次产品代码/测试提交 | `749d12af67071583bbcebd06616e6296f1ac4a3a` |
+| 最后一次产品代码/测试提交 | `6179a144b3bdcbebe75d0897cadfb814d69085f6` |
 | 开发分支 | `work/gca-0.4.4-source-extract` |
 | PR | [#1](https://github.com/hc1239154642-tech/GPT-/pull/1) |
 | PR base | `baseline/gca-0.4.4-batch2` |
