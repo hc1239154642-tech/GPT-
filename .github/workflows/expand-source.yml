@@ -119,6 +119,7 @@ jobs:
         with:
           node-version: 24
       - name: Verify source manifest
+        shell: bash
         run: |
           python - <<'PY'
           import hashlib, pathlib, sys
