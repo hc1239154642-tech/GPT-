@@ -42,10 +42,11 @@
 - 新增 App Server 既有 thread/turn 只读核验和分页历史读取；“核验最近批次（不重派）”核对持久化身份及轮次状态，不自动重复派发。
 - 对 App Server 主动提出的审批/权限请求采取拒绝或明确标记不支持，不自动授予权限。
 - MCP 的长期记忆检索与上下文组装也执行 memory 功能门禁；总开关或记忆单项关闭时直接拒绝请求，不会绕过 UI 开关继续调用 Embeddings。
+- App Server 团队线程与轮次测试夹具现在强制验证 `approvalPolicy=never`、`workspace-write`、明确 writableRoots 且 `networkAccess=false`，防止网络权限或写入范围回归。
 
 ### 当前 CI 证据
 
-- 最终 CI HEAD：`12b27e7eb1208521dcbb8d2b0788ce49e24b1cad`（产品源码基线为 `0bd17d2130b9d7803a4628bb5ecfbe8196a0cfed`，后续仅更新文档、清单与 Windows Git Blob 校验流程）。
+- 最终 CI HEAD：`645cf4e3e67fa65d4cf67063c38f077bed0e83a7`。
 - Linux：296 项，295 PASS、0 FAIL、1 Windows-only SKIP。
 - Windows：296 项，296 PASS、0 FAIL、0 SKIP。
 - Windows 打包、安装回滚及完整性清单校验：PASS。
