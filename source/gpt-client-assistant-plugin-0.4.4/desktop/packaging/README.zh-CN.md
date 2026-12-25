@@ -15,3 +15,7 @@ MCP stdio 入口通过 `mcp-server.bat` 解析 Node.js 路径，MCP 服务自身
 BAT 文件通过 PowerShell 脚本完成操作，无需用户手动输入 PowerShell 命令。EXE 由 `Launcher.cs` 和 `build-launcher.ps1` 构建。Windows Apps 启动复用 `desktop\launch-with-toolbar.ps1` 中使用的 MSIX/AUMID 激活方式。
 
 桌面工具条与实际 ChatGPT 版本的兼容性仍以本机 CDP 响应和 GUI 验收为准。启动脚本在没有 CDP 响应时不会执行注入。
+
+## 单层分发包结构
+
+新版 TEST-ONLY 分发包下载后解压一次即可使用：ZIP 根目录直接提供“一键安装.bat”“启动助手.bat”“配置与诊断.bat”“恢复官方客户端.bat”“卸载.bat”和安装说明；完整程序源码与资源位于同一根目录下的 desktop、assets、skills 等目录。根目录启动器会调用 desktop/packaging 中的正式脚本。分发包禁止再包含任何 ZIP 文件，CI 会检查根目录入口、嵌套 ZIP 数量、归档 CRC 和 SHA-256。GitHub Actions artifact 本身就是最终单层 ZIP，不再上传“ZIP 文件套 ZIP 文件”。

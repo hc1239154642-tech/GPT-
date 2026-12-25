@@ -111,3 +111,10 @@
 - Windows 安装回滚和打包检查 PASS；产品 ZIP 95 entries，SHA-256 `14FE63D3F299A056F33EF8BA9D2FD15F188AA475CC41AD0C574B714F6AE8D3DF`。
 - Artifact digest：`sha256:a035e2c3191fc5b5cded36c33118954e7d682c7074a6004bebbfc29967f7e92b`。
 - 真实 Windows Codex Desktop、真实第三方 API 中转认证继承、App Server 多角色执行和目标机回滚仍未验收；本版本保持 TEST-ONLY / Draft。
+
+## 2026-12-25 单层分发包修复
+
+- 修正 GitHub Actions 的交付方式：不再把产品 ZIP 作为 artifact 文件上传（这会造成下载后需要再解一层）。
+- 新增 `desktop/packaging/build-distribution.ps1`：从当前提交源码构建分发目录，在 ZIP 根目录生成五个可直接使用的 BAT 启动入口和安装说明，程序资源与源码同处该目录树。
+- 构建门禁检查根目录入口、关键资源、禁止嵌套 ZIP，并读取 ZIP 全部文件流以触发 CRC 校验，记录文件数、归档条目数和 SHA-256。
+- Actions artifact 直接上传分发目录内容；下载的 artifact ZIP 即最终单层包，不再包含第二个产品 ZIP。

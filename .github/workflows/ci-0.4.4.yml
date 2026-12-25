@@ -122,36 +122,13 @@ jobs:
       - name: Run Windows packaging and installer rollback tests
         shell: pwsh
         run: ./desktop/packaging/test-packaging.ps1
-      - name: Build and verify updated 0.4.4 source package
+      - name: Build and verify single-layer 0.4.4 distribution
         shell: pwsh
         run: |
-          Add-Type -AssemblyName System.IO.Compression.FileSystem
-          $sourceRoot = (Resolve-Path ".").Path
-          $archivePath = Join-Path $env:RUNNER_TEMP "gpt-client-assistant-plugin-0.4.4-fixed.zip"
-          if (Test-Path -LiteralPath $archivePath) { Remove-Item -LiteralPath $archivePath -Force }
-          [IO.Compression.ZipFile]::CreateFromDirectory($sourceRoot, $archivePath, [IO.Compression.CompressionLevel]::Optimal, $false)
-          $archive = [IO.Compression.ZipFile]::OpenRead($archivePath)
-          try {
-            $entryCount = $archive.Entries.Count
-            if ($entryCount -lt 90) { throw "Unexpectedly small source package: $entryCount entries" }
-            foreach ($entry in $archive.Entries) {
-              $stream = $entry.Open()
-              try {
-                $buffer = New-Object byte[] 8192
-                while ($stream.Read($buffer, 0, $buffer.Length) -gt 0) { }
-              } finally {
-                $stream.Dispose()
-              }
-            }
-          } finally {
-            $archive.Dispose()
-          }
-          $hash = (Get-FileHash -LiteralPath $archivePath -Algorithm SHA256).Hash
-          Write-Host "PACKAGE_ENTRIES=$entryCount"
-          Write-Host "PACKAGE_SHA256=$hash"
+          ./desktop/packaging/build-distribution.ps1 -OutputDirectory (Join-Path $env:RUNNER_TEMP "gca-0.4.4-distribution") -ArchivePath (Join-Path $env:RUNNER_TEMP "gca-0.4.4-distribution-verified.zip")
       - uses: actions/upload-artifact@v4
         with:
-          name: gpt-client-assistant-plugin-0.4.4-fixed
-          path: ${{ runner.temp }}/gpt-client-assistant-plugin-0.4.4-fixed.zip
+          name: gpt-client-assistant-plugin-0.4.4-fixed-single-layer
+          path: ${{ runner.temp }}/gca-0.4.4-distribution/**
           if-no-files-found: error
           retention-days: 14

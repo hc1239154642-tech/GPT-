@@ -93,3 +93,4 @@ f709aaeb1551b2eecedc2b8f92c7ff26a5d18a1c3b9feec1c7db4dc302872387  ./desktop/code
 fbc8f079875816c1f934634f8d3f19e0719186bc16b088c06355e682c8c63e48  ./desktop/pua-engine.mjs
 fc3116e4fdae31cff47751bb9977692d75a10dee7319c4c39e0d8e3138ec724f  ./desktop/context-runtime.test.mjs
 fe94adf959b8565c3b490cd2f9c7b5d686541135e052da8d2f802669fc21ed71  ./tests/plugin.test.mjs
+be01015369dc531a8222d6a1da2cac42c73204bca7b8031fec110bc0a9d00907  ./desktop/packaging/build-distribution.ps1
