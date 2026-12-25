@@ -41,6 +41,12 @@ test("thread selection adapts to schema variants and scans a wider bounded candi
   assert.match(older, /NULL AS tokens_used/);
   assert.doesNotMatch(older, /archived/);
   assert.match(older, /ORDER BY updated_at_ms DESC LIMIT 200$/);
+  const exact = buildThreadSelectionQuery(
+    ["id", "rollout_path", "tokens_used", "archived", "attached_thread_parent_id", "recency_at_ms"],
+    { selectedThreadId: "thread-exact" }
+  );
+  assert.match(exact, /id = \\?/);
+  assert.match(exact, /LIMIT 1$/);
   assert.equal(buildThreadSelectionQuery(["rollout_path", "tokens_used"]), null);
 });
 
@@ -161,7 +167,12 @@ test("SQLite fallback skips a newer child rollout and selects an older root conv
     telemetry.close();
     await rm(temporaryDirectory, { recursive: true, force: true });
   });
-  const snapshot = await telemetry.snapshot();
+  const mismatchedSelection = await telemetry.snapshot({ selectedThreadId: childId });
+  assert.equal(mismatchedSelection.threadId, childId);
+  assert.equal(mismatchedSelection.confidence, "unavailable");
+  assert.equal(mismatchedSelection.detail, "SELECTED_THREAD_NOT_FOUND");
+
+  const snapshot = await telemetry.snapshot({ selectedThreadId: rootId });
   assert.equal(snapshot.threadId, rootId);
   assert.equal(snapshot.metrics.tokenUsage, 260);
   assert.equal(snapshot.confidence, "recent-thread-unconfirmed");
