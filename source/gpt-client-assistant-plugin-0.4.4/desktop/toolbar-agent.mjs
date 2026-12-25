@@ -701,7 +701,10 @@ async function tick() {
     featuresWereEnabled = true;
     currentTickPhase = "local-telemetry";
     try {
-      const telemetrySnapshot = await localTelemetry.snapshot();
+      const selectedTelemetryThreadId = featureState.host?.sessionId?.value
+        || featureState.task?.selectedSessionId
+        || null;
+      const telemetrySnapshot = await localTelemetry.snapshot({ selectedThreadId: selectedTelemetryThreadId });
       const telemetrySignature = JSON.stringify({
         threadId: telemetrySnapshot.threadId,
         confidence: telemetrySnapshot.confidence,
