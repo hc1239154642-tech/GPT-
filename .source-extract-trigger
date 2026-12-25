@@ -1,1 +1,1 @@
-Trigger Windows package tests with Bash manifest verification and PowerShell installer checks.
+Trigger Windows byte-accurate manifest and packaging tests after checkout line-ending fix.
