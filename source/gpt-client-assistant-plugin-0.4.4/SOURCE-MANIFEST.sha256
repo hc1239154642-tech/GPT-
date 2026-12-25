@@ -22,14 +22,14 @@ d4e51c40b7fd09728bebb502e2cb8ea3149e5a35cd2a21159dc54565953e587e  ./desktop/acti
 7ad5ec7856c6f4cc8d9ff1f1000f0a9c9f65b544c8af2643e59e26cb3dd6bfa6  ./desktop/cdp-retry-adapter.test.mjs
 f69697a0cc5703b6a7bcb886436e8aefb3ffe8a4010066762a9353405cfba8c0  ./desktop/cdp-team-dispatch-adapter.mjs
 8deed48a6ac0b48f63b7341427bc4e05a0c68846c9553f8da2db53b5964422bf  ./desktop/cdp-team-dispatch-adapter.test.mjs
-9bc5dc2aad4501d6102cc5fd8a1a229fa1a54bce7709886ce1c59f1d4d419261  ./desktop/codex-app-server.mjs
+e9ee1ba07e9f1ee53355d5317876598d047996f050c1ad8b37ea2747324a1db2  ./desktop/codex-app-server.mjs
 00af8e538b1578871d4676ff7803846abc0b128826b3b9ac0bfc272235cfbb3f  ./desktop/codex-app-server.test.mjs
 149dd53408c966adafdc1217a70128ea302a3b1bb37e194499fa1a8ffb76dd52  ./desktop/codex-local-telemetry.mjs
 63fb87def257beb0c4d01c0ba09e3b8e04839d6764930168e102b7e62a2d03ef  ./desktop/codex-local-telemetry.test.mjs
 ed0f02293c11d3134d962fb2a24fc8e96f45ef20581970fca220b522e8130490  ./desktop/codex-provider-config.mjs
 abe08fdcfd22791e4c9ca24a24389a2c80ff99b97b6be74fc6dc317a78442b71  ./desktop/codex-provider-config.test.mjs
 518b36cb83a9ad9f1fcff706ef0cacf81c1575b9acb9bcc970851e2276c569aa  ./desktop/codex-team-orchestrator.mjs
-b8bf9148b75b3f980ae45e1535d16fc4524878c92c6f292454c9174f41d6e371  ./desktop/codex-team-orchestrator.test.mjs
+8fbafbb27ee04c923817158ac137892fb0b50d5cf9b4c1987669b8ed68e30a92  ./desktop/codex-team-orchestrator.test.mjs
 359b9e25b2cd43d4216be122d72f9ef485739d418bc1e61198275511b2d993e9  ./desktop/command-feedback.mjs
 058b25c6c4e67792e76c9199942788dcd61d6c8014f377140fbe40b549572090  ./desktop/context-engine.mjs
 d94c08ac34e3d0fed23e860c46bc0248512ed6d342e1141e37ddc27826267af4  ./desktop/context-engine.test.mjs
@@ -72,7 +72,7 @@ fbc8f079875816c1f934634f8d3f19e0719186bc16b088c06355e682c8c63e48  ./desktop/pua-
 4e566c22897e717d93d0a23d194eee0a8716bca9320dd30d0563ae8763d4266f  ./desktop/pua-engine.test.mjs
 9d76d2f6f9aedd10de9e985828cc343db1a8a21c9b7fbf1c1dffdb13190e3530  ./desktop/restore-normal.ps1
 d8d0fb5cda832a48b6fa9cc93287e2be5e997ddaeb33f506231139cfdf5a0142  ./desktop/runtime-tools.mjs
-b083a3e4303c46ef32c46166ab837da306dc9d32bfd2c9fb0456ee895d6d6ec3  ./desktop/runtime.mjs
+f4f093e953a599008a6d38a89f661345c47849c85145c186c183a78203fab4bb  ./desktop/runtime.mjs
 e9aca9ee82f3f50257688c75ab19f8507f0c04b1d158a0647441e355ce34eaac  ./desktop/runtime.test.mjs
 c89a23c36072f7b8168556a8bfdf9cbe257a2962208c6ce80afdfa83f49c654a  ./desktop/team-dispatch-prompts.mjs
 1f484096e4ee3ae478d61feb43e032c6fc6020648569f82d4fd8847c7f528960  ./desktop/team-dispatch-prompts.test.mjs
