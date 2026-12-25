@@ -41,13 +41,13 @@ Linux 唯一跳过项是 Windows 专项测试；Windows 运行完整 296 项，�
 ## 制品身份
 
 - Artifact 名称：`gpt-client-assistant-plugin-0.4.4-fixed`
-- [GitHub Actions 制品](https://github.com/hc1239154642-tech/GPT-/actions/runs/51722847948/artifacts/17825131917)
-- Artifact ID：`17823338425`
+- [GitHub Actions 制品](https://github.com/hc1239154642-tech/GPT-/actions/runs/51725068197/artifacts/17825131917)
+- Artifact ID：`17825131917`
 - ZIP 条目：95
 - ZIP SHA-256：`0E74297B0F7876B669279DD14D5FD2C08A8FD954594DC3D7D32A3972825307E9`
 - Artifact digest：`sha256:71bc2fb6ebdd8df92de391921a3e6d489c2119071757a27c6a84800195d9eeb5`
 - 创建时间：2026-12-25 04:33 UTC
-- 预计过期：2027-01-08 04:15 UTC
+- 预计过期：2027-01-08 04:33 UTC
 
 ZIP SHA-256 是工作流构建文件的哈希；Artifact digest 是 GitHub 上传制品的摘要，两者用途不同，不应互换。
 
