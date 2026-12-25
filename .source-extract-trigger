@@ -1,1 +1,1 @@
-Trigger same-baseline Node regression and source manifest verification.
+Trigger manifest verification and complete Node regression suite after the 0.4.4 UX fixes.
