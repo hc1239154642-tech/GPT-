@@ -1,6 +1,6 @@
 # 当前开发基线与证据
 
-> 本文件记录 2026-12-25 本轮产品代码的最后一次完整验证。新会话仍须重新核对 Git HEAD、PR、Manifest 与 Actions。产品源码以冻结 Batch 2 展开基线为唯一来源，原始 ZIP 保持不变。
+> 本文件记录 2026-12-25 宿主观测修复批次的最新完整验证。新会话仍须重新核对 Git HEAD、PR、Manifest 与 Actions。产品源码以冻结 Batch 2 展开基线为唯一来源，原始 ZIP 保持不变。
 
 ## 仓库与同一源码基线
 
@@ -10,7 +10,7 @@
 | 默认分支 | `main`（未修改） |
 | Batch 2 来源提交 | `5df2177cbdbcea3cb195ac33c8af64c585de6aa9` |
 | 产品源码原始基线 | `b32cf0666eb8c53a4bacf12f0e0dffd633916eec` |
-| 最后一次产品代码/测试提交 | `eb280d18004bf273f13941a3079ee11a4523c576` |
+| 最后一次产品代码/测试提交 | `e5a37b9efcebb9d3ecd26c2cdd01d546a6362f12` |
 | 开发分支 | `work/gca-0.4.4-source-extract` |
 | PR | [#1](https://github.com/hc1239154642-tech/GPT-/pull/1) |
 | PR base | `baseline/gca-0.4.4-batch2` |
@@ -21,31 +21,32 @@
 ## 最新完整自动化证据
 
 - Workflow：GPT Client Assistant 0.4.4 regression
-- Run：[#124 / 51740335121](https://github.com/hc1239154642-tech/GPT-/actions/runs/51740335121)
-- checkout HEAD：`9e073fd4fe614f3162796b0293b033c0b4185e09`
+- Run：[#129 / 51744661005](https://github.com/hc1239154642-tech/GPT-/actions/runs/51744661005)
+- checkout HEAD：`e5a37b9efcebb9d3ecd26c2cdd01d546a6362f12`
 - Linux 与 Windows 两个 Job 均 SUCCESS。
 
 | 检查 | 结果 |
 |---|---|
 | Linux 源码 Manifest | PASS |
-| Linux Node 全量回归 | 304 tests：303 PASS、0 FAIL、1 Windows 专项 SKIP |
+| Linux Node 全量回归（Node 24） | PASS |
 | Windows 源码 Manifest | PASS |
-| Windows Node 全量回归 | 304 tests：304 PASS、0 FAIL、0 SKIP |
+| Windows Node 全量回归（Node 24） | PASS |
+| Windows Node 全量回归（Node 26.15.1） | PASS |
 | Windows PowerShell / BAT / MCP launcher / runtime rollback | PASS |
 | Windows ZIP 构建及 95 个归档条目读取校验 | PASS |
 
-Windows 专项覆盖 10 个 PowerShell 脚本、5 个 BAT 入口、Node runtime 安装前保留与安装后回滚、PATH 隔离下 MCP stdio 启动器、官方 Node.js v26.15.1 下载清单与 SHA-256、EXE 旁置 BAT 的中文/空格路径启动。
+本轮新增 Windows Node.js 26.15.1 完整回归步骤，覆盖用户实际运行时版本；Windows 安装/回滚和 95 项 ZIP 完整读取也在同一 Run 通过。
 
 ## 当前 TEST-ONLY 制品
 
 - Artifact：`gpt-client-assistant-plugin-0.4.4-fixed`
-- [下载最新 0.4.4 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51740335121/artifacts/17829838775)
-- Artifact ID：`17829838775`
+- [下载最新 0.4.4 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51744661005/artifacts/17832431897)
+- Artifact ID：`17832431897`
 - 产品 ZIP 条目：95
-- 产品 ZIP SHA-256：`DDF85BE19955E70AE1F53BDBB8297756E289CA180BED4E64DC18A54E41F58197`
-- GitHub Artifact 上传包大小：326,660 bytes
-- GitHub Artifact digest：`sha256:27ec0899b342a00de5b8c36634ec75c72418941732a5a291b6157dd1eedd8934`
-- 创建时间：2026-12-25 06:34 UTC；预计过期：2027-01-08 06:34 UTC。
+- 产品 ZIP SHA-256：`906EBE0E60418C387995FD2CC857F17221829FDE1AC27A83F359D297E421D684`
+- GitHub Artifact 上传包大小：327,527 bytes
+- GitHub Artifact digest：`sha256:668f6741138c3b041c306ab3022d8f1b50346323e5258ecf793c69bdab95a957`
+- 创建时间：2026-12-25 07:07 UTC；预计过期：2027-01-08 07:07 UTC。
 
 产品 ZIP SHA-256 与 GitHub 上传 Artifact digest 是不同层级的摘要，不可互换。
 
@@ -59,6 +60,14 @@ Windows 专项覆盖 10 个 PowerShell 脚本、5 个 BAT 入口、Node runtime 
 - 更多工具与状态视图共享一个浮动窗口锚点；切换内容、Composer 位置变化和后台心跳不再让窗口跳位。
 - 新任务启动回执确认与面板渲染解耦，避免稳定面板策略阻断草稿清理。
 - 新增回归覆盖：展开状态与节点身份、滚动位置、实时计数更新、显式刷新、同视图重复点击、工具视图后台更新、内容切换位置稳定及旧 UI 版本替换。
+
+## 本轮宿主观测与 CLI 降级修复
+
+- `createHostSnapshot()` 对 null/非对象观测数据、null/畸形控件和非字符串字段进行归一化；不再因 `controls` 中的 null 项读取 `.text` 而中断主循环。
+- 新增空观测、畸形控件、非字符串字段的最小反例测试。
+- Codex CLI 未安装/未配置时返回 `CLI_NOT_FOUND`，不再启动裸 `codex` 产生 `spawn codex ENOENT`；CDP 工具栏和本地功能不依赖 App Server。
+- `health.json` 新增 `lastTickErrorPhase` 与脱敏 `lastTickErrorSummary`；可保留 renderer 注入、命令队列等被隔离故障的阶段信息。
+- 团队独立线程不可用时显示 CLI 缺失/配置提示，不再笼统提示已安装并登录。
 
 ## 统一功能注册表增量
 
@@ -87,4 +96,4 @@ GitHub CI 使用自动化测试和模拟 App Server，不能代替目标机器�
 6. 代理中断/重启后读取既有 thread/turn，由用户决定后续操作；不得自动重复派发不确定任务。
 7. 目标机安装、升级、回滚、恢复官方客户端和真实 UI 验收。
 
-**结论：Run #124 对应源码 Manifest、Linux/Windows 自动化回归、Windows 安装回滚和 95 项打包均通过；真实宿主验收仍未关闭。版本保持 TEST-ONLY / Draft，不标记 Stable。**
+**结论：Run #129 对应当前产品源码的 Linux/Windows Manifest、Node 24 与 Windows Node 26.15.1 全量回归、Windows 安装回滚和 95 项打包均通过；真实 Codex Desktop 宿主验收仍未关闭。版本保持 TEST-ONLY / Draft，不标记 Stable。**

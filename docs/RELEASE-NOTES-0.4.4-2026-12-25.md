@@ -12,6 +12,14 @@
 - 更多工具与状态视图共享浮动窗口锚点，避免切换视图或 Composer 重排时跳动。
 - 新任务启动回执处理与面板渲染分离，保留原有草稿确认行为。
 
+## 本轮宿主观测与 CLI 降级修复
+
+- 修复宿主观测快照遇到 null 控件时读取 `.text` 导致代理主循环失败的问题；空/畸形 observation 和非字符串字段安全降级。
+- 新增 null 控件、错误控件类型、null observation 和畸形 metadata 的回归反例。
+- Codex CLI 缺失时返回 `CLI_NOT_FOUND` 并停止尝试启动裸 `codex`；App Server 属于可选能力，不阻断 CDP 工具栏和本地功能。
+- `health.json` 新增 `lastTickErrorPhase` / `lastTickErrorSummary`，renderer 注入和命令处理的可恢复故障会保留阶段与脱敏摘要。
+- 团队独立线程功能在 CLI 缺失时给出准确提示及本地配置入口。
+
 ## 其他既有整改
 
 - 全局总开关和单项功能开关进入实际运行时门禁。
@@ -34,23 +42,23 @@
 
 权威结果见仓库 [CURRENT-BASELINE.md](../../docs/CURRENT-BASELINE.md)：
 
-- Linux：304 tests，303 PASS、0 FAIL、1 Windows 专项 SKIP。
-- Windows：304 tests，304 PASS、0 FAIL、0 SKIP。
-- Linux/Windows 源码 Manifest 校验：PASS。
+- Linux Node 24 全量回归：PASS；源码 Manifest：PASS。
+- Windows Node 24 全量回归：PASS；源码 Manifest：PASS。
+- Windows Node 26.15.1 全量回归：PASS（与目标用户运行时版本一致）。
 - Windows PowerShell/BAT/MCP launcher/runtime rollback：PASS。
 - ZIP 生成及 95 个条目完整读取：PASS。
 
 ## 最新制品
 
-- GitHub Actions Run：[#124](https://github.com/hc1239154642-tech/GPT-/actions/runs/51740335121)
+- GitHub Actions Run：[#129](https://github.com/hc1239154642-tech/GPT-/actions/runs/51744661005)
 - Artifact：`gpt-client-assistant-plugin-0.4.4-fixed`
-- [下载最新 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51740335121/artifacts/17829838775)
-- 产品 ZIP SHA-256：`DDF85BE19955E70AE1F53BDBB8297756E289CA180BED4E64DC18A54E41F58197`
-- GitHub Artifact digest：`sha256:27ec0899b342a00de5b8c36634ec75c72418941732a5a291b6157dd1eedd8934`
+- [下载最新 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51744661005/artifacts/17832431897)
+- 产品 ZIP SHA-256：`906EBE0E60418C387995FD2CC857F17221829FDE1AC27A83F359D297E421D684`
+- GitHub Artifact digest：`sha256:668f6741138c3b041c306ab3022d8f1b50346323e5258ecf793c69bdab95a957`
 
 ## 未完成的发布门禁
 
-- 真实 Windows Codex Desktop/CDP UI 验收，尤其是面板展开、持续刷新、视图切换和拖动位置。
+- 真实 Windows Codex Desktop/CDP UI 验收，尤其是面板展开、持续刷新、视图切换和拖动位置；本轮新增 health 诊断字段需在用户目标机回读，以进一步确认 `app://-` renderer 注入失败的具体原因。
 - 目标机 Codex CLI 登录、App Server 启动和断线重连。
 - 第三方 API 中转站 Base URL/API Key 的实际认证继承与 Responses/SSE/Tools 兼容。
 - 真实账号级用量、线程回执和五角色模型执行。
