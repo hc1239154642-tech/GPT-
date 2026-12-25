@@ -1,0 +1,57 @@
+name: Expand 0.4.4 source archive
+on:
+  push:
+    branches:
+      - work/gca-0.4.4-source-extract
+permissions:
+  contents: write
+jobs:
+  expand:
+    if: "!contains(github.event.head_commit.message, '[source-expanded]')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+      - name: Safely extract source archive
+        run: |
+          python - <<'PY'
+          import pathlib, stat, zipfile
+          archive = pathlib.Path("gpt-client-assistant-plugin-0.4.4-batch2.zip")
+          destination = pathlib.Path("source").resolve()
+          if destination.exists():
+              print("source/ already exists; no extraction needed")
+              raise SystemExit(0)
+          destination.mkdir(parents=True)
+          with zipfile.ZipFile(archive) as zf:
+              for info in zf.infolist():
+                  name = pathlib.PurePosixPath(info.filename)
+                  if name.is_absolute() or ".." in name.parts:
+                      raise SystemExit(f"Unsafe archive path: {info.filename}")
+                  mode = info.external_attr >> 16
+                  if stat.S_ISLNK(mode):
+                      raise SystemExit(f"Symlink rejected: {info.filename}")
+                  target = (destination / pathlib.Path(*name.parts)).resolve()
+                  if destination not in target.parents and target != destination:
+                      raise SystemExit(f"Path escape rejected: {info.filename}")
+                  if info.is_dir():
+                      target.mkdir(parents=True, exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      with zf.open(info) as src, target.open("wb") as dst:
+                          while chunk := src.read(1024 * 1024):
+                              dst.write(chunk)
+          print(f"Extracted {sum(1 for p in destination.rglob('*') if p.is_file())} files")
+          PY
+      - name: Commit expanded source tree
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add source
+          if git diff --cached --quiet; then
+            echo "No source files to commit"
+          else
+            git commit -m "chore: expand 0.4.4 source archive [source-expanded]"
+            git push origin HEAD
+          fi
