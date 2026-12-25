@@ -2946,6 +2946,7 @@ Token 用量回执：${usage}`;
     // The team title contains live host-count provenance; refresh its base
     // before the shared feature gate appends/removes the disabled-state hint.
     ui.primaryTeamButton.setAttribute("data-feature-base-title", ui.primaryTeamButton.title);
+    syncFeatureMenuButton(ui.primaryTeamButton, "team");
     renderMetrics(ui);
     refreshLiveStatusRows(ui);
     renderPanel(ui);
