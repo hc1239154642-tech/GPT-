@@ -22,11 +22,11 @@ Get-ChildItem -LiteralPath $sourceRoot -Force | ForEach-Object {
 }
 
 $launchers = [ordered]@{
-    '一键安装.bat' = 'desktop\packaging\一键安装.bat'
-    '启动助手.bat' = 'desktop\packaging\启动助手.bat'
-    '配置与诊断.bat' = 'desktop\packaging\配置与诊断.bat'
-    '恢复官方客户端.bat' = 'desktop\packaging\恢复官方客户端.bat'
-    '卸载.bat' = 'desktop\packaging\卸载.bat'
+    '一键安装.bat' = 'desktop\packaging\install.ps1'
+    '启动助手.bat' = 'desktop\packaging\start.ps1'
+    '配置与诊断.bat' = 'desktop\packaging\diagnose.ps1'
+    '恢复官方客户端.bat' = 'desktop\packaging\restore.ps1'
+    '卸载.bat' = 'desktop\packaging\uninstall.ps1'
 }
 foreach ($name in $launchers.Keys) {
     $target = $launchers[$name]
