@@ -131,6 +131,7 @@ test("failed App Server initialization cleans up its child and permits a later r
     assert.equal(client.child, null);
     assert.equal(client.health().connected, false);
     client.args = [FIXTURE];
+    client.requestTimeoutMs = 2000;
     await client.connect();
     assert.equal(client.health().connected, true);
     assert.equal(client.health().version, "test-1");
