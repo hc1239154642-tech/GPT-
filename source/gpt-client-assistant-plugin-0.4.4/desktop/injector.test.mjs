@@ -335,9 +335,11 @@ test("floating panel positions are independently remembered per panel and can be
     const toolbar = document.getElementById("gpt-client-assistant-toolbar-root");
     const ui = toolbar.__gcaUi;
     clickButton(toolbar, "更多工具与本地偏好");
-    const title = ui.panelTitle;
-    for (const listener of title.listeners.get("pointerdown") || []) {
-      listener({ button: 0, pointerId: 7, clientX: 10, clientY: 20, preventDefault() {} });
+    const heading = ui.panel.children[0];
+    for (const listener of heading.listeners.get("pointerdown") || []) {
+      listener({ target: heading, button: 0, pointerId: 7, clientX: 10, clientY: 20, preventDefault() {} });
+      listener({ target: heading.children[1], button: 0, pointerId: 8, clientX: 10, clientY: 20, preventDefault() {} });
+      assert.equal(ui.panelDrag?.pointerId, 7, "close-button presses must not start or replace a drag");
     }
     globalThis.window.dispatch("pointermove", { pointerId: 7, clientX: 50, clientY: 45 });
     globalThis.window.dispatch("pointerup", { pointerId: 7 });
@@ -1117,6 +1119,27 @@ test("live metrics expose their source, session scope, and observation time", ()
     assert.match(statusPanelText, /范围：thread-12345678/);
     assert.match(statusPanelText, /时间：/);
     assert.match(statusPanelText, /账号级累计用量/);
+  });
+});
+
+test("compact status-bar metrics expose provenance on hover and keyboard focus", () => {
+  withFakeDom((document) => {
+    installToolbar(baseConfig, {
+      task: { status: "idle" },
+      host: { metrics: {
+        tokensPerSecond: { value: 83.75, status: "observed", source: "rollout-jsonl", scope: "thread-12345678", observedAt: "2026-12-25T02:30:00.000Z" }
+      } },
+      controls: {},
+      team: { roles: [] }
+    });
+    const toolbar = document.getElementById("gpt-client-assistant-toolbar-root");
+    const metric = toolbar.__gcaUi.metricRefs.tokensPerSecond.box;
+    assert.match(metric.title, /来源：本机当前会话 Rollout 记录/);
+    assert.match(metric.title, /范围：thread-12345678/);
+    assert.match(metric.title, /时间：/);
+    assert.match(metric.getAttribute("aria-label"), /83\.75/);
+    assert.equal(metric.getAttribute("tabindex"), "0");
+    assert.equal(metric.getAttribute("role"), "note");
   });
 });
 

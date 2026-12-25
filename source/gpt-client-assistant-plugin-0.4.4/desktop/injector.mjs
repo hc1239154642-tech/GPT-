@@ -2117,7 +2117,7 @@ Token 用量回执：${usage}`;
       .metrics-status-bar::-webkit-scrollbar { display:none; }
       .metrics-status-bar .layer-title { display:none; }
       .metrics-status-bar .metrics { display:flex; width:auto; align-items:center; gap:0; }
-      .metrics-status-bar .metric { display:inline-flex; align-items:center; gap:3px; min-width:auto; height:20px; padding:0 6px; border:0; border-right:1px solid var(--gca-border); border-radius:0; background:transparent; }
+      .metrics-status-bar .metric { display:inline-flex; align-items:center; gap:3px; min-width:auto; height:20px; padding:0 6px; border:0; border-right:1px solid var(--gca-border); border-radius:0; background:transparent; pointer-events:auto; cursor:help; }
       .metrics-status-bar .metric:last-child { border-right:0; }
       .metrics-status-bar .metric-label { display:inline; margin:0; color:var(--gca-muted); font-size:9px; font-weight:500; line-height:1.1; }
       .metrics-status-bar .metric-label::before { color:#9ca3af; margin-right:2px; font-size:10px; }
@@ -2526,7 +2526,11 @@ Token 用量回执：${usage}`;
     bindPanelSection(ui, preferences, "tools.preferences", false);
     host.__gcaUi = ui;
     applyAppearance(ui, ui.appearance);
-    title.addEventListener("pointerdown", (event) => {
+    panelHeading.addEventListener("pointerdown", (event) => {
+      const target = event.target;
+      const interactiveTarget = target === close
+        || target?.closest?.("button, input, select, textarea, a, [role='button'], [contenteditable='true']");
+      if (interactiveTarget) return;
       if ((event.button !== undefined && event.button !== 0) || (window.innerWidth || 1024) <= 520) return;
       event.preventDefault?.();
       const rect = panel.getBoundingClientRect?.() || {};
@@ -2640,6 +2644,10 @@ Token 用量回执：${usage}`;
       const metadataText = details.join("；");
       setText(reference.sourceElement, metadataText);
       reference.sourceElement.title = metadataText;
+      reference.box.title = metadataText;
+      reference.box.setAttribute?.("aria-label", `${key}：${item.value}。${metadataText}`);
+      reference.box.setAttribute?.("tabindex", "0");
+      reference.box.setAttribute?.("role", "note");
       if (reference.valueElement.title !== metadataText) reference.valueElement.title = metadataText;
     }
   };
