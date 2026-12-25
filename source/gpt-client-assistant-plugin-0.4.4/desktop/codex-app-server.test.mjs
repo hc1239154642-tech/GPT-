@@ -102,6 +102,40 @@ test("Codex CLI resolution discovers the Windows standalone install and CODEX_HO
   assert.equal(homeResolved.source, "CODEX_HOME-standalone");
 });
 
+test("Codex CLI resolution discovers the versioned Windows Desktop runtime cache", () => {
+  const localAppData = "C:\\Users\\tester\\AppData\\Local";
+  const runtimeBin = path.win32.join(localAppData, "OpenAI", "Codex", "bin");
+  const cached = path.win32.join(runtimeBin, "7537f22ba194f7c1", "codex.exe");
+  const resolved = resolveCodexCommand({
+    env: { LOCALAPPDATA: localAppData, PATH: "" },
+    platform: "win32",
+    exists: (candidate) => candidate === cached,
+    readDir: (directory) => {
+      assert.equal(directory, runtimeBin);
+      return [
+        { name: "7537f22ba194f7c1", isDirectory: () => true },
+        { name: "not-a-directory", isDirectory: () => false }
+      ];
+    },
+    realpath: (candidate) => candidate
+  });
+  assert.deepEqual(resolved, {
+    command: cached,
+    source: "desktop-runtime-cache",
+    shell: false
+  });
+});
+
+test("Codex CLI resolution tolerates an unreadable Desktop runtime cache and continues discovery", () => {
+  const fallback = resolveCodexCommand({
+    env: { LOCALAPPDATA: "C:\\Users\\tester\\AppData\\Local", PATH: "" },
+    platform: "win32",
+    exists: () => false,
+    readDir: () => { throw new Error("access denied"); }
+  });
+  assert.deepEqual(fallback, { command: null, source: "CLI_NOT_FOUND", shell: false });
+});
+
 test("Codex CLI resolution supports PATH command shims and a truthful fallback", () => {
   const shim = path.win32.join("C:\\Tools", "codex.cmd");
   const resolved = resolveCodexCommand({
