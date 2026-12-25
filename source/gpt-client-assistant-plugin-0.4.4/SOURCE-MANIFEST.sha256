@@ -1,7 +1,7 @@
 03a310f707f9b658ef29694ce38095e29095fd9bc33b20426564f33389bf7601  ./desktop/packaging/install-node.ps1
 058b25c6c4e67792e76c9199942788dcd61d6c8014f377140fbe40b549572090  ./desktop/context-engine.mjs
 05c31ba351098cf675149f2350c6080c657790faa37efc59192663a876851ed2  ./BUILD-METADATA.md
-689919f24f103775dafbb6498a61c5ee644298e34e87e17241caab7e413d5efc  ./desktop/injector.test.mjs
+5b2f9ddfe34c2290283cd5ed4dc3647b0cb3220a5c399f50f129aaad8aa3d979  ./desktop/injector.test.mjs
 0d02d9d7f530aa5080a0dc82f5d44235e63ceb533526e4d085c80a3f605e07f8  ./desktop/cdp-endpoint.test.mjs
 1304506fc0ab11bd120f4e1bce5ba5de3a9f279b8fece1db6b30e4b8dd9bb97a  ./tests/fixtures/context-retrieval-golden.json
 1404b09f8f5a49b7af6d646746611d2076db18f88661042a4b654fd71a893d22  ./assets/composer-icon.svg
