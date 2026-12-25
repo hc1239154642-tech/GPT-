@@ -44,8 +44,8 @@ de77720430505ec3e1adf5d175e15284569fdea393b1f61ac6f57bfc73bd6f26  ./desktop/hand
 e54f5cb632dc034bdf2eaf4f23731545531f0559243e38fca851965894678e3e  ./desktop/handoff-executor.test.mjs
 0ec458c1298ab4ca4a3cf2689e484d5c4392520291eae5ea614036e248af4114  ./desktop/host-adapter.mjs
 6ca2f379521c74415733b5f774748cbe6d11ae128b854b284739aa1203a4ff75  ./desktop/host-adapter.test.mjs
-214dee50d0efa286722a810f2ae739158bd94466220183e6b27f1cea8a042849  ./desktop/injector.mjs
-917d908db187161b9b6865e130d20ca41fb23fc5df033858e47a61e7ed2cb88b  ./desktop/injector.test.mjs
+035eae7bcba564e2d7caa220ae8eaa290351e4e7f625dca8b984421604b501fa  ./desktop/injector.mjs
+16df383117db2415a939d039b24ca3bfe249e8f4b86345992cb7be14d6a74eb8  ./desktop/injector.test.mjs
 bf2357bcd89ead1ca0425bf2d08dede38427e85e7cdfa26abd54e99a87fdddb6  ./desktop/launch-with-toolbar.ps1
 b74df4a9fd9d3b5dbaa4eb0769f80514d2524d2312db02236568dd93ab4bc18d  ./desktop/orchestration-profile.mjs
 8b55adf08e58836dcc38a00e5f138a351a3bb607057bd99919e3b49a52dec866  ./desktop/packaging/GPT客户端助手.exe
