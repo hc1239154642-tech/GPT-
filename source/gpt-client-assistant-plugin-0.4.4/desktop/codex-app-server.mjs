@@ -8,6 +8,11 @@ const DEFAULT_REQUEST_TIMEOUT_MS = 12_000;
 const DEFAULT_TURN_TIMEOUT_MS = 30 * 60 * 1000;
 const SERVICE_NAME = "gpt-client-assistant";
 
+export function shouldAttemptAppServerConnection({ force = false, lastAttemptAt = 0, now = Date.now(), cooldownMs = 30_000 } = {}) {
+  if (force) return true;
+  return now - lastAttemptAt >= cooldownMs;
+}
+
 function cleanError(error) {
   const message = error instanceof Error ? error.message : String(error || "Unknown error");
   return message.replace(/(?:https?|wss?):\/\/[^\s"'`]+/gi, "[endpoint]")

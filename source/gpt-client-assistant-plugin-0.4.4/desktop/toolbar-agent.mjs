@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import os from "node:os";
 import { AssistantRuntime } from "./runtime.mjs";
-import { createCodexAppServerClient } from "./codex-app-server.mjs";
+import { createCodexAppServerClient, shouldAttemptAppServerConnection } from "./codex-app-server.mjs";
 import { isFeatureEnabled } from "./feature-gates.mjs";
 import { readCodexProviderConfig } from "./codex-provider-config.mjs";
 import { createCodexTeamOrchestrator } from "./codex-team-orchestrator.mjs";
@@ -332,7 +332,7 @@ async function publishCommandResult(target, command, succeeded, errorCode = null
 async function refreshAppServerSnapshot({ force = false } = {}) {
   const now = Date.now();
   if (!appServerClient.health().connected) {
-    if (now - lastAppServerConnectAttemptAt < 30000) return null;
+    if (!shouldAttemptAppServerConnection({ force, lastAttemptAt: lastAppServerConnectAttemptAt, now })) return null;
     lastAppServerConnectAttemptAt = now;
     try {
       await appServerClient.connect();

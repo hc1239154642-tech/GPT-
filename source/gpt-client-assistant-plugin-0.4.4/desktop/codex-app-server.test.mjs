@@ -24,6 +24,13 @@ async function withClient(run) {
   }
 }
 
+test("forced App Server refresh bypasses the reconnect cooldown", () => {
+  assert.equal(shouldAttemptAppServerConnection({ lastAttemptAt: 10_000, now: 20_000 }), false);
+  assert.equal(shouldAttemptAppServerConnection({ lastAttemptAt: 10_000, now: 40_000 }), true);
+  assert.equal(shouldAttemptAppServerConnection({ force: true, lastAttemptAt: 19_999, now: 20_000 }), true);
+  assert.equal(shouldAttemptAppServerConnection({ lastAttemptAt: 0, now: 30_000, cooldownMs: 30_000 }), true);
+});
+
 test("Codex CLI resolution honours GCA and Desktop overrides before discovery", () => {
   const explicit = resolveCodexCommand({
     env: {
