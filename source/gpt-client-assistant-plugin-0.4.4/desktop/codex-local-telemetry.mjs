@@ -359,15 +359,19 @@ function safeRolloutPath(rolloutPath, sessionsRoot) {
   return fullPath.toLowerCase().startsWith(`${root.toLowerCase()}${path.sep}`) ? fullPath : null;
 }
 
-export function buildThreadSelectionQuery(columns) {
+export function buildThreadSelectionQuery(columns, { selectedThreadId = null } = {}) {
   const available = new Set(Array.isArray(columns) ? columns : []);
   if (!available.has("id")) return null;
+  const exactThreadId = typeof selectedThreadId === "string" && selectedThreadId.trim()
+    ? selectedThreadId.trim()
+    : null;
   const select = [
     "id",
     available.has("rollout_path") ? "rollout_path" : "NULL AS rollout_path",
     available.has("tokens_used") ? "tokens_used" : "NULL AS tokens_used"
   ];
   const filters = [];
+  if (exactThreadId) filters.push("id = ?");
   if (available.has("archived")) filters.push("(archived = 0 OR archived IS NULL)");
   if (available.has("attached_thread_parent_id")) {
     filters.push("(attached_thread_parent_id IS NULL OR attached_thread_parent_id = '')");
@@ -375,7 +379,7 @@ export function buildThreadSelectionQuery(columns) {
   const recencyColumn = ["recency_at_ms", "updated_at_ms", "updated_at"].find((name) => available.has(name));
   const order = recencyColumn ? ` ORDER BY ${recencyColumn} DESC` : " ORDER BY rowid DESC";
   const where = filters.length ? ` WHERE ${filters.join(" AND ")}` : "";
-  return `SELECT ${select.join(", ")} FROM threads${where}${order} LIMIT 200`;
+  return `SELECT ${select.join(", ")} FROM threads${where}${order} LIMIT ${exactThreadId ? 1 : 200}`;
 }
 
 export function parseCodexUsageLines(lines, { threadId = null } = {}) {
@@ -421,6 +425,7 @@ export function createCodexLocalTelemetry({
   let database;
   let databaseRetryAt = 0;
   let stateCheckedAt = Number.NEGATIVE_INFINITY;
+  let lastSelectionRequestId = null;
   let lastDetail = "LOCAL_TELEMETRY_NOT_INITIALIZED";
   let selectedThread = null;
   let rolloutPath = null;
@@ -430,9 +435,13 @@ export function createCodexLocalTelemetry({
   let pendingRolloutText = "";
   let threadState = newThreadState();
 
-  const refreshDatabaseSelection = async (force = false) => {
-    if (!force && now() - stateCheckedAt < STATE_REFRESH_MS) return;
+  const refreshDatabaseSelection = async (selectedThreadId = null, force = false) => {
+    const requestedThreadId = typeof selectedThreadId === "string" && selectedThreadId.trim()
+      ? selectedThreadId.trim()
+      : null;
+    if (!force && requestedThreadId === lastSelectionRequestId && now() - stateCheckedAt < STATE_REFRESH_MS) return;
     stateCheckedAt = now();
+    lastSelectionRequestId = requestedThreadId;
     try {
       if (!database) {
         if (now() < databaseRetryAt) return;
@@ -441,14 +450,16 @@ export function createCodexLocalTelemetry({
       }
       if (!database) return;
       const columns = database.prepare("PRAGMA table_info(threads)").all().map((column) => column.name);
-      const query = buildThreadSelectionQuery(columns);
+      const query = buildThreadSelectionQuery(columns, { selectedThreadId: requestedThreadId });
       if (!query) {
         selectedThread = null;
         rolloutPath = null;
         lastDetail = "THREADS_TABLE_SCHEMA_UNSUPPORTED";
         return;
       }
-      const records = database.prepare(query).all();
+      const records = requestedThreadId
+        ? database.prepare(query).all(requestedThreadId)
+        : database.prepare(query).all();
       let record = null;
       for (const candidate of records) {
         const candidatePath = safeRolloutPath(candidate.rollout_path, sessionsRoot);
@@ -467,7 +478,9 @@ export function createCodexLocalTelemetry({
         rolloutPath = null;
         headSessionId = null;
         threadState = newThreadState();
-        lastDetail = records.length ? "NO_MATCHING_DESKTOP_ROOT_ROLLOUT" : "NO_LOCAL_THREADS";
+        lastDetail = requestedThreadId
+          ? "SELECTED_THREAD_NOT_FOUND"
+          : records.length ? "NO_MATCHING_DESKTOP_ROOT_ROLLOUT" : "NO_LOCAL_THREADS";
         return;
       }
       const nextPath = safeRolloutPath(record.rollout_path, sessionsRoot);
@@ -541,10 +554,10 @@ export function createCodexLocalTelemetry({
   };
 
   return {
-    async snapshot() {
-      await refreshDatabaseSelection();
+    async snapshot({ selectedThreadId = null } = {}) {
+      await refreshDatabaseSelection(selectedThreadId);
       if (!selectedThread) return {
-        threadId: null,
+        threadId: typeof selectedThreadId === "string" && selectedThreadId.trim() ? selectedThreadId.trim() : null,
         confidence: "unavailable",
         source: "unavailable",
         observedAt: now(),
