@@ -6,6 +6,7 @@ import path from "node:path";
 import { createCommandFeedbackExpression } from "./command-feedback.mjs";
 import { AssistantRuntime } from "./runtime.mjs";
 import { installToolbar } from "./injector.mjs";
+import { FEATURE_REGISTRY } from "./feature-gates.mjs";
 import { buildPuaPrompt } from "./pua-engine.mjs";
 
 class FakeElement {
@@ -218,6 +219,21 @@ function clickButton(root, text) {
   assert.ok(button, `missing button ${text}`);
   button.click();
 }
+
+test("serialized CDP injection carries the feature registry into the renderer scope", () => {
+  withFakeDom((document) => {
+    const expression = `(${installToolbar.toString()})(${JSON.stringify(baseConfig)},null,${buildPuaPrompt.toString()},${JSON.stringify(FEATURE_REGISTRY)})`;
+    assert.match(expression, /"id":"team"/);
+    assert.doesNotMatch(expression, /isFeatureIdEnabled\(state/);
+    const result = new Function(`return ${expression}`)();
+    assert.equal(result.installed, true);
+    const toolbar = document.getElementById("gpt-client-assistant-toolbar-root");
+    assert.ok(toolbar);
+    clickButton(toolbar, "更多工具");
+    clickButton(toolbar, "功能 ▾");
+    assert.match(toolbar.shadowRoot.textContent, /团队协作/);
+  });
+});
 
 test("composer discovery traverses open Shadow DOM roots", () => {
   withFakeDom((document) => {

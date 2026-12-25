@@ -15,6 +15,7 @@ import { createCommandFeedbackExpression } from "./command-feedback.mjs";
 import { filterLoopbackRendererTargets, isAllowedRendererWebSocket } from "./cdp-endpoint.mjs";
 import { createHostSnapshot, extractSessionId, findVisibleObservedSession, isSupportedClientTarget, readOnlyPageExpression, resolveAppServerThreadId, visibleObservedSessionIds } from "./host-adapter.mjs";
 import { installToolbar } from "./injector.mjs";
+import { FEATURE_REGISTRY } from "./feature-gates.mjs";
 import { buildPuaPrompt } from "./pua-engine.mjs";
 import { createCodexLocalTelemetry } from "./codex-local-telemetry.mjs";
 import { createCdpTeamDispatchAdapter, dispatchToCurrentSession } from "./cdp-team-dispatch-adapter.mjs";
@@ -34,7 +35,7 @@ const HEALTH_PATH = path.join(
 );
 const ACTIONS = JSON.parse(await readFile(path.join(HERE, "actions.json"), "utf8"));
 
-const stateExpression = (state) => `(${installToolbar.toString()})(${JSON.stringify(ACTIONS)},${JSON.stringify(state)},${buildPuaPrompt.toString()})`;
+const stateExpression = (state) => `(${installToolbar.toString()})(${JSON.stringify(ACTIONS)},${JSON.stringify(state)},${buildPuaPrompt.toString()},${JSON.stringify(FEATURE_REGISTRY)})`;
 const readOnlyExpression = readOnlyPageExpression();
 const queueExpression = `(() => {
   if (!Array.isArray(window.__gcaCommandQueue)) return [];

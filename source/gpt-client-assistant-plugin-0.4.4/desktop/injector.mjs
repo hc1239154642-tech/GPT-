@@ -1,10 +1,10 @@
-import { FEATURE_REGISTRY, isFeatureIdEnabled } from "./feature-gates.mjs";
+import { FEATURE_REGISTRY } from "./feature-gates.mjs";
 /**
  * Installs a compact composer launcher and floating feature panel through CDP.
  * Local controls are sent to the Node host through window.__gcaCommandQueue.
  * Composer prompts stay in a separate, explicitly user-reviewed section.
  */
-export function installToolbar(actionsConfig, runtimeState = null, buildPuaPrompt = null) {
+export function installToolbar(actionsConfig, runtimeState = null, buildPuaPrompt = null, featureRegistry = FEATURE_REGISTRY) {
   const ROOT_ID = "gpt-client-assistant-toolbar-root";
   const MARKER = "data-gpt-client-assistant-toolbar";
   const TOOLBAR_VERSION = "0.4.4-feature-center-4";
@@ -2551,7 +2551,7 @@ Token 用量回执：${usage}`;
     });
     featuresEnabledLabel.append(featuresEnabledCheckbox, createElement("span", "form-label", "功能总开关"));
     const featureToggles = {};
-    for (const definition of FEATURE_REGISTRY) {
+    for (const definition of featureRegistry) {
       const { id: feature, label } = definition;
       const row = createElement("label", "feature-toggle-row");
       row.setAttribute("data-feature-id", feature);
@@ -2883,7 +2883,14 @@ Token 用量回执：${usage}`;
       ? "暂停本地巡检调度"
       : startable ? "启动巡检前请先选择已打开会话并填写任务目标" : "启动本地 5 分钟巡检调度";
     const globalFeaturesEnabled = unwrap(state.controls?.featuresEnabled, true) !== false;
-    const featureEnabled = (feature) => isFeatureIdEnabled(state, feature);
+    const featureEnabled = (feature) => {
+      if (!featureRegistry.some((definition) => definition.id === feature)) return true;
+      const controls = state?.controls || {};
+      const globalEnabled = controls.featuresEnabled?.value ?? controls.featuresEnabled;
+      const setting = controls.features?.[feature];
+      const enabled = setting?.value ?? setting;
+      return globalEnabled !== false && enabled !== false;
+    };
     ui.featuresEnabledCheckbox.checked = globalFeaturesEnabled;
     for (const [feature, checkbox] of Object.entries(ui.featureToggles)) {
       checkbox.checked = unwrap(state.controls?.features?.[feature], true) !== false;
