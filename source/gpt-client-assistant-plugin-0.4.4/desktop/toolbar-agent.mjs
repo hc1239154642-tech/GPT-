@@ -311,8 +311,26 @@ function buildInjectionExpression(state) {
 }
 
 async function injectAndRead(target, state) {
-  const injected = await evaluateTarget(target, buildInjectionExpression(state));
-  let pageObservation = await evaluateTarget(target, readOnlyExpression);
+  let injected;
+  try {
+    injected = await evaluateTarget(target, buildInjectionExpression(state));
+  } catch (error) {
+    const failure = new Error(error instanceof Error ? error.message : String(error || "Renderer injection failed"));
+    failure.name = error?.name || "Error";
+    failure.code = error?.code;
+    failure.gcaPhase = "renderer-toolbar-inject";
+    throw failure;
+  }
+  let pageObservation;
+  try {
+    pageObservation = await evaluateTarget(target, readOnlyExpression);
+  } catch (error) {
+    const failure = new Error(error instanceof Error ? error.message : String(error || "Renderer observation failed"));
+    failure.name = error?.name || "Error";
+    failure.code = error?.code;
+    failure.gcaPhase = "renderer-read-only-observation";
+    throw failure;
+  }
   return { target, injected, pageObservation };
 }
 
@@ -785,11 +803,12 @@ async function tick() {
       if (item.injected?.installed) lastInjectionStatus = "installed";
       else lastInjectionStatus = item.injected?.reason || "unavailable";
     } catch (error) {
+      const failurePhase = typeof error?.gcaPhase === "string" ? error.gcaPhase : targetPhase;
       lastErrorCode = sanitizedErrorCode(error);
-      lastTickErrorPhase = targetPhase;
+      lastTickErrorPhase = failurePhase;
       lastTickErrorSummary = safeErrorSummary(error);
       tickHasRecoverableError = true;
-      log("页面观测失败。", `phase=${targetPhase}`, `target=${safeTargetLabel(target)}`, lastErrorCode, lastTickErrorSummary);
+      log("页面观测失败。", `phase=${failurePhase}`, `target=${safeTargetLabel(target)}`, lastErrorCode, lastTickErrorSummary);
       injectionFailed = true;
     }
   }

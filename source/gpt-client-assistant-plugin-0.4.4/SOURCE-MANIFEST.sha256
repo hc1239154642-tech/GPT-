@@ -79,7 +79,7 @@ c89a23c36072f7b8168556a8bfdf9cbe257a2962208c6ce80afdfa83f49c654a  ./desktop/team
 1f484096e4ee3ae478d61feb43e032c6fc6020648569f82d4fd8847c7f528960  ./desktop/team-dispatch-prompts.test.mjs
 935c7681d08eec707f49fabab9e01944c17e783c826ade321b2d54dc9f3507b7  ./desktop/team-dispatch-workflow.mjs
 b0c20ca1a779fa703f8b5299ce94c29ebed966cdd58828a94d84c83ebc219768  ./desktop/team-dispatch-workflow.test.mjs
-8de6d602680ef75328ee3c679efe30b411cde0e6af3ad6847af4910af6e87686  ./desktop/toolbar-agent.mjs
+b2b6e9bb455f148271d9a798754d65a846525e6b35786a7ec93c888b48148b5f  ./desktop/toolbar-agent.mjs
 f5588bb2ffdd2c95708ee334ee11ee52da758e3b32e596dca340fb83246a4715  ./desktop/toolbar-layout-reference.html
 8088b2cf1b6691aa967ef7edef9a2e242c90499527f74f099778b7995fda22cc  ./mcp.json
 3da5d913775e681a9b144d81a60071e9291535907d20690f35508e7602e81a4a  ./plugin.json
