@@ -1631,13 +1631,36 @@ Token 用量回执：${usage}`;
       : Math.max(12, Math.min(launcherLeft, viewportWidth - metricsWidth - 12));
     const metricsTop = placeBesideLauncher
       ? launcherTop
-      : Math.max(8, launcherTop - 30);
+      : Math.max(8, launcherTop - 32);
+    const launcherHeight = Number.isFinite(launcherRect?.height) && launcherRect.height > 0 ? launcherRect.height : 30;
+    const launcherRight = launcherLeft + measuredLauncherWidth;
+    const launcherBottom = launcherTop + launcherHeight;
+    const metricsHeight = 26;
+    let finalLeft = Math.max(12, Math.min(metricsLeft + appearance.metricsOffsetX, viewportWidth - metricsWidth - 12));
+    let finalTop = Math.max(8, Math.min(metricsTop + appearance.metricsOffsetY, viewportHeight - metricsHeight - 8));
+    const overlapsLauncher = () => finalLeft < launcherRight && finalLeft + metricsWidth > launcherLeft
+      && finalTop < launcherBottom && finalTop + metricsHeight > launcherTop;
+    if (overlapsLauncher()) {
+      const aboveTop = launcherTop - metricsHeight - 6;
+      const belowTop = launcherBottom + 6;
+      if (aboveTop >= 8) {
+        finalTop = aboveTop;
+      } else if (belowTop + metricsHeight <= viewportHeight - 8) {
+        finalTop = belowTop;
+      } else {
+        const leftCandidate = launcherLeft - metricsWidth - 6;
+        const rightCandidate = launcherRight + 6;
+        if (leftCandidate >= 12) finalLeft = leftCandidate;
+        else if (rightCandidate + metricsWidth <= viewportWidth - 12) finalLeft = rightCandidate;
+        else finalTop = Math.max(8, Math.min(launcherTop - metricsHeight - 6, viewportHeight - metricsHeight - 8));
+      }
+    }
     ui.metricsBar.style.position = "fixed";
-    ui.metricsBar.style.left = `${Math.max(12, Math.min(metricsLeft + appearance.metricsOffsetX, viewportWidth - metricsWidth - 12))}px`;
+    ui.metricsBar.style.left = `${finalLeft}px`;
     ui.metricsBar.style.width = `${metricsWidth}px`;
-    ui.metricsBar.style.top = `${Math.max(8, metricsTop + appearance.metricsOffsetY)}px`;
+    ui.metricsBar.style.top = `${finalTop}px`;
     ui.metricsBar.style.opacity = String(appearance.metricsOpacity);
-    ui.metricsBar.classList?.toggle("metrics-above-launcher", !placeBesideLauncher);
+    ui.metricsBar.classList?.toggle("metrics-above-launcher", finalTop < launcherTop);
   };
 
   const renderAppearancePanel = (parent, ui) => {

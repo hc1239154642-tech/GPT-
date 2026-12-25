@@ -361,6 +361,13 @@ test("first-level menu stays beside the composer, telemetry is a persistent stat
     globalThis.window.dispatch("resize");
     const compactMetricsTop = Number.parseFloat(ui.metricsBar.style.top);
     assert.ok(compactMetricsTop + 26 <= composerRect.top, "narrow layout moves the metrics above the Composer");
+    clickButton(toolbar, "设置");
+    const metricsOffsetY = toolbar.shadowRoot.querySelectorAll("input")
+      .find((input) => input.getAttribute("data-appearance-key") === "metricsOffsetY");
+    metricsOffsetY.value = "12";
+    metricsOffsetY.dispatch("input");
+    const collisionSafeTop = Number.parseFloat(ui.metricsBar.style.top);
+    assert.ok(collisionSafeTop + 26 <= 600 || collisionSafeTop >= 638, "metrics bar must not overlap the launcher after a vertical offset");
 
     const menuLabels = ui.topLayer.querySelectorAll("button").map((button) => button.textContent);
     assert.deepEqual(menuLabels, ["概览", "团队", "任务", "设置"]);
