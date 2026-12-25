@@ -9,7 +9,7 @@ test("provider history persists local metadata and switches Codex config", async
  try {
   await writeFile(config, 'model = "gpt-old"\nmodel_provider = "relayA"\n[model_providers.relayA]\nname = "Relay A"\nbase_url = "https://a.example/v1"\nenv_key = "RELAY_A_KEY"\nwire_api = "responses"\n');
   await saveProviderProfile({ providerId: "relayB", name: "Relay B", baseUrl: "https://b.example/v1", envKeyName: "RELAY_B_KEY", wireApi: "responses", model: "gpt-new" }, { env });
-  const state = await readProviderManagerState({ env }); assert.equal(state.activeProviderId, "relayA"); assert.deepEqual(state.profiles.map(x => x.providerId).sort(), ["relayA", "relayB"]);
+  const state = await readProviderManagerState({ env }); assert.equal(state.activeProviderId, "relayA"); assert.deepEqual(state.profiles.map(x => x.providerId).sort(), ["openai", "relayA", "relayB"]);
   await activateProviderProfile("relayB", { env }); const updated = await readFile(config, "utf8"); assert.match(updated, /model_provider = "relayB"/); assert.match(updated, /model = "gpt-new"/);
   assert.doesNotMatch(await readFile(path.join(homeDir, "gca-provider-profiles.json"), "utf8"), /secret-never-store/);
  } finally { await rm(homeDir, { recursive: true, force: true }); }
