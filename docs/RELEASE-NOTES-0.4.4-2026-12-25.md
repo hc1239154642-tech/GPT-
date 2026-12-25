@@ -35,11 +35,11 @@
 
 ## 最新制品
 
-- GitHub Actions Run：[#111](https://github.com/hc1239154642-tech/GPT-/actions/runs/51733904042)
+- GitHub Actions Run：[#111](https://github.com/hc1239154642-tech/GPT-/actions/runs/51734156658)
 - Artifact：`gpt-client-assistant-plugin-0.4.4-fixed`
-- [下载最新 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51733904042/artifacts/17827119524)
-- 产品 ZIP SHA-256：`48588AFE801727862868CBF7414BCA1DB0C3A60472411B023BBD1AF9849AE465`
-- GitHub Artifact digest：`sha256:d028ef24e8f41c7e75e7415c04363862eefbc9e69f9ef503c828447a46be4b75`
+- [下载最新 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51734156658/artifacts/17828034279)
+- 产品 ZIP SHA-256：`07C0AACF1956D58CD0EE10D88B05D9D6AAABA5C91A10CBA94511D49F5A70DD37`
+- GitHub Artifact digest：`sha256:0dd37a69bd37acaf5b340a7facbf5052620df4fe0782a555f38dd05f0ef890d0`
 
 ## 未完成的发布门禁
 
