@@ -350,7 +350,7 @@ test("cumulative records start collapsed and remember independent section expans
     clickButton(toolbar, "团队");
     let ui = toolbar.__gcaUi;
     assert.equal(ui.teamRecordsDetails.open, false, "cumulative records are collapsed by default");
-    assert.equal(ui.teamRecordsDetails.querySelectorAll("summary")[0].textContent, "累计记录 8");
+    assert.equal(ui.teamRecordsDetails.children[0].textContent, "累计记录 8");
     ui.teamRecordsDetails.open = true;
     ui.teamRecordsDetails.dispatch("toggle");
     assert.equal(JSON.parse(globalThis.window.localStorage.getItem("gca-toolbar-panel-sections-v1"))["team.records"], true);
