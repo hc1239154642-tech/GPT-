@@ -1,7 +1,7 @@
 03a310f707f9b658ef29694ce38095e29095fd9bc33b20426564f33389bf7601  ./desktop/packaging/install-node.ps1
 058b25c6c4e67792e76c9199942788dcd61d6c8014f377140fbe40b549572090  ./desktop/context-engine.mjs
 05c31ba351098cf675149f2350c6080c657790faa37efc59192663a876851ed2  ./BUILD-METADATA.md
-622c21dcfa5ff59e6f48f5b827bb0d2b05f67b5f8c6226f9239ef458f2b59170  ./desktop/injector.test.mjs
+46e9a9fd85250f91200c9732ca113a44c51ec5bb41cbbe573df98b154de3306d  ./desktop/injector.test.mjs
 0d02d9d7f530aa5080a0dc82f5d44235e63ceb533526e4d085c80a3f605e07f8  ./desktop/cdp-endpoint.test.mjs
 1304506fc0ab11bd120f4e1bce5ba5de3a9f279b8fece1db6b30e4b8dd9bb97a  ./tests/fixtures/context-retrieval-golden.json
 1404b09f8f5a49b7af6d646746611d2076db18f88661042a4b654fd71a893d22  ./assets/composer-icon.svg
@@ -81,7 +81,7 @@ df9284b8de85136eaa3e68a187c9c67e0f44f8719be3196efdb8ff76f65d6b84  ./desktop/hand
 e071c32172cb150ff741373101079c32bdfd61fb12e3ba9d0ecd5df947b8ff4a  ./desktop/packaging/卸载.bat
 e393172e52aa0ad875db660e5c23635346ae6b582b3e6b27f9e6546ca8bc017f  ./desktop/runtime-tools.test.mjs
 e54f5cb632dc034bdf2eaf4f23731545531f0559243e38fca851965894678e3e  ./desktop/handoff-executor.test.mjs
-eb9f13bad29fda4c8d28d08c6aee1043b0bfc2cbe0ea8e32efb39d2c9aec4af3  ./desktop/injector.mjs
+9d247b8656f5cdd338ee83ca534f06841a59efce61c8352c4ec585f7a63eb0e6  ./desktop/injector.mjs
 eaf7e9becc801a92d08631fc86dc9b5e6524fdc15f9050a44f2cb4b3914297ad  ./desktop/feature-gates.test.mjs
 eb41803ed8b24918a4f7ca865df9f5208f90016829c99538357aa3f0949e2511  ./CONTEXT-ENGINEERING-0.4.4.md
 ed0f02293c11d3134d962fb2a24fc8e96f45ef20581970fca220b522e8130490  ./desktop/codex-provider-config.mjs
