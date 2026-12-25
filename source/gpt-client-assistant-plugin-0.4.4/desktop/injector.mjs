@@ -2260,6 +2260,7 @@ Token 用量回执：${usage}`;
       .launcher .panel-nav { flex-wrap:wrap; }
       .launcher .more-tools-button { flex:0 1 auto; max-width:220px; white-space:normal; }
       .team-count-button::after { content:attr(data-team-count); margin-left:3px; color:#64748b; font-size:9px; font-weight:500; }
+      .team-count-button[data-local-preference-enabled="false"]::before { content:"关"; margin-right:3px; color:#b45309; font-size:9px; font-weight:700; }
       .layer { display:flex; align-items:center; flex-wrap:wrap; gap:6px; padding:7px 9px; }
       .layer-title { width:100%; color:var(--gca-muted,#a4a4a4); font-size:10px; font-weight:650; letter-spacing:.02em; }
       .brand { color:var(--gca-text); font-size:11px; font-weight:700; margin-right:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:140px; flex:0 1 auto; }
@@ -2950,6 +2951,9 @@ Token 用量回执：${usage}`;
       : `${teamButtonText}（未读取子代理数）`;
     const teamPreferenceEnabled = unwrap(state.team?.enabled, false) === true;
     ui.primaryTeamButton.setAttribute("data-local-preference-enabled", String(teamPreferenceEnabled));
+    ui.primaryTeamButton.setAttribute("aria-label", teamPreferenceEnabled
+      ? "团队协作（本地已开启）"
+      : "团队协作（本地已关闭；点击进入设置可重新启用）");
     // Keep the team view reachable so users can re-enable its local preference;
     // expose the preference state on the menu key and gate execution separately.
     const teamPreferenceHint = teamPreferenceEnabled ? "团队协作本地偏好已开启" : "团队协作本地偏好已关闭";
