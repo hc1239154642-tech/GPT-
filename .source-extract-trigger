@@ -1,1 +1,1 @@
-Trigger latest branch workflow including manifest and Node regression gates.
+Trigger Linux and Windows 0.4.4 regression gates including packaging rollback.
