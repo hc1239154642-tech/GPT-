@@ -136,6 +136,7 @@ test("checkpoint verification rejects a mismatched thread identity even when the
   }), "utf8");
   const appServer = {
     connected: true,
+    async startRoleTurn() { throw new Error("checkpoint verification must not dispatch a role"); },
     async readThread() {
       return { id: "thread_other_123456", status: { type: "idle" } };
     },

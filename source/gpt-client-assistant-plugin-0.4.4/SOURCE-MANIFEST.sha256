@@ -29,7 +29,7 @@ ff0a145cfd1c0d18cd03f30332432fd4c775aac62b246ba51ec6614e412a4374  ./desktop/code
 ed0f02293c11d3134d962fb2a24fc8e96f45ef20581970fca220b522e8130490  ./desktop/codex-provider-config.mjs
 abe08fdcfd22791e4c9ca24a24389a2c80ff99b97b6be74fc6dc317a78442b71  ./desktop/codex-provider-config.test.mjs
 f709aaeb1551b2eecedc2b8f92c7ff26a5d18a1c3b9feec1c7db4dc302872387  ./desktop/codex-team-orchestrator.mjs
-1155073b717c198b74dcd2774090de0fa0b4ee33a3edff969008da5482412411  ./desktop/codex-team-orchestrator.test.mjs
+4e99466b04ef948cdf559879e9edc13c887621a7fbc5da8b395a752904740dbd  ./desktop/codex-team-orchestrator.test.mjs
 359b9e25b2cd43d4216be122d72f9ef485739d418bc1e61198275511b2d993e9  ./desktop/command-feedback.mjs
 058b25c6c4e67792e76c9199942788dcd61d6c8014f377140fbe40b549572090  ./desktop/context-engine.mjs
 d94c08ac34e3d0fed23e860c46bc0248512ed6d342e1141e37ddc27826267af4  ./desktop/context-engine.test.mjs
