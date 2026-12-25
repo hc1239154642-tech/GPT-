@@ -81,7 +81,7 @@ df9284b8de85136eaa3e68a187c9c67e0f44f8719be3196efdb8ff76f65d6b84  ./desktop/hand
 e071c32172cb150ff741373101079c32bdfd61fb12e3ba9d0ecd5df947b8ff4a  ./desktop/packaging/卸载.bat
 e393172e52aa0ad875db660e5c23635346ae6b582b3e6b27f9e6546ca8bc017f  ./desktop/runtime-tools.test.mjs
 e54f5cb632dc034bdf2eaf4f23731545531f0559243e38fca851965894678e3e  ./desktop/handoff-executor.test.mjs
-8dd3eb3130ee01e9a060ee288dab3f7d8ac4032c92ef340bfa18142844cddda6  ./desktop/injector.mjs
+f0c9b62dc0fda5c3e695a2ed3531235f16f1ea8c2a2ebd1511c85dd99b2ed9bf  ./desktop/injector.mjs
 eaf7e9becc801a92d08631fc86dc9b5e6524fdc15f9050a44f2cb4b3914297ad  ./desktop/feature-gates.test.mjs
 eb41803ed8b24918a4f7ca865df9f5208f90016829c99538357aa3f0949e2511  ./CONTEXT-ENGINEERING-0.4.4.md
 ed0f02293c11d3134d962fb2a24fc8e96f45ef20581970fca220b522e8130490  ./desktop/codex-provider-config.mjs
