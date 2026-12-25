@@ -7,7 +7,7 @@ import { FEATURE_REGISTRY } from "./feature-gates.mjs";
 export function installToolbar(actionsConfig, runtimeState = null, buildPuaPrompt = null, featureRegistry = FEATURE_REGISTRY) {
   const ROOT_ID = "gpt-client-assistant-toolbar-root";
   const MARKER = "data-gpt-client-assistant-toolbar";
-  const TOOLBAR_VERSION = "0.4.4-feature-center-4";
+  const TOOLBAR_VERSION = "0.4.4-feature-center-5";
   const LAUNCHER_OFFSET = 42;
   // Keep the launcher short by default so it does not cover the host composer.
   // Third-party themes can override these CSS variables on the toolbar host.
@@ -375,7 +375,9 @@ export function installToolbar(actionsConfig, runtimeState = null, buildPuaPromp
     metricsOpacity: 0.78,
     metricsOffsetX: 0,
     metricsOffsetY: 0,
-    visibleMetrics: Object.fromEntries(METRIC_KEYS.map((key) => [key, true]))
+    visibleMetrics: Object.fromEntries(METRIC_KEYS.map((key) => [key, true])),
+    // Menu visibility is a presentation preference, separate from execution gates.
+    visibleFeatures: Object.fromEntries(featureRegistry.map((feature) => [feature.id, true]))
   };
   const readAppearance = () => {
     try {
@@ -400,7 +402,8 @@ export function installToolbar(actionsConfig, runtimeState = null, buildPuaPromp
     metricsOpacity: numberInRange(value?.metricsOpacity, defaultAppearance.metricsOpacity, 0.25, 1),
     metricsOffsetX: Math.round(numberInRange(value?.metricsOffsetX, defaultAppearance.metricsOffsetX, -600, 600)),
     metricsOffsetY: Math.round(numberInRange(value?.metricsOffsetY, defaultAppearance.metricsOffsetY, -300, 300)),
-    visibleMetrics: Object.fromEntries(METRIC_KEYS.map((key) => [key, value?.visibleMetrics?.[key] !== false]))
+    visibleMetrics: Object.fromEntries(METRIC_KEYS.map((key) => [key, value?.visibleMetrics?.[key] !== false])),
+    visibleFeatures: Object.fromEntries(featureRegistry.map((feature) => [feature.id, value?.visibleFeatures?.[feature.id] !== false]))
   });
   const saveAppearance = (appearance) => {
     try { window.localStorage?.setItem(APPEARANCE_KEY, JSON.stringify(appearance)); } catch (_) {}
@@ -1633,7 +1636,7 @@ Token 用量回执：${usage}`;
   };
 
   const panelTitle = {
-    status: "概览",
+    status: "工作台",
     team: "团队",
     model: "模型/权限",
     memory: "记忆",
@@ -2251,6 +2254,16 @@ Token 用量回执：${usage}`;
       .feature-toggle-description { color:var(--muted); font-size:10px; line-height:1.35; white-space:normal; }
       .feature-toggle-row { display:inline-flex; align-items:center; gap:5px; min-height:22px; padding:2px 4px; border:1px solid var(--gca-border); border-radius:6px; background:var(--gca-surface); }
       .feature-toggle-checkbox { width:14px; height:14px; accent-color:#2563eb; }
+      .menu-editor { position:relative; flex:0 0 auto; }
+      .menu-editor > summary { list-style:none; display:inline-flex; align-items:center; min-height:26px; padding:4px 8px; border:1px solid var(--gca-border); border-radius:8px; background:var(--gca-surface-soft); color:var(--gca-muted); font-size:10px; cursor:pointer; white-space:nowrap; }
+      .menu-editor > summary::-webkit-details-marker { display:none; }
+      .menu-editor[open] > summary { color:var(--gca-primary-text); border-color:var(--gca-primary-border); }
+      .menu-editor-body { position:absolute; top:calc(100% + 6px); right:0; z-index:5; display:grid; gap:6px; width:min(260px,calc(100vw - 24px)); padding:10px; border:1px solid var(--gca-border); border-radius:10px; background:var(--gca-surface); box-shadow:0 8px 24px rgba(15,23,42,.2); }
+      .menu-editor-title { font-size:10px; font-weight:700; color:var(--gca-text); }
+      .menu-editor-row { display:flex; align-items:center; gap:8px; min-height:26px; padding:3px 5px; border-radius:6px; background:var(--gca-surface-soft); cursor:pointer; }
+      .menu-feature-checkbox { width:14px; height:14px; accent-color:#2563eb; }
+      .menu-editor-label { color:var(--gca-text); font-size:10px; }
+      .menu-editor-note { margin:2px 0 0; color:var(--gca-muted); font-size:9px; line-height:1.4; }
       .team-records-details { margin-top:6px; border:1px solid var(--gca-border); border-radius:8px; padding:6px 8px; }
       .team-records-details > summary { cursor:pointer; user-select:none; }
       .team-record-list { display:grid; gap:6px; padding-top:8px; }
@@ -2477,11 +2490,10 @@ Token 用量回执：${usage}`;
     bindPromptContext(handoffButton, "handoff", "交接");
     const primaryTeamButton = panelButton("团队", "查看五个角色绑定和配置记录", "team");
     primaryTeamButton.className += " team-count-button";
-    const overviewButton = panelButton("概览", "查看任务状态、阶段、失败原因和重试", "status");
-    const tasksButton = panelButton("任务", "查看任务进度、交接报告和历史", "handoff");
+    const overviewButton = panelButton("工作台", "查看当前运行状态、任务阶段与异常", "status");
+    const tasksButton = panelButton("交接", "查看交接报告、新会话和交付回执", "handoff");
     const settingsButton = panelButton("设置", "统一外观、模型、记忆与本地执行偏好", "appearance");
     settingsButton.className += " appearance-button";
-    topLayer.append(overviewButton, primaryTeamButton, tasksButton, settingsButton);
 
     const statusDetailsButton = panelButton("状态", "查看任务状态、阶段、失败原因和重试", "status");
     const modelButton = panelButton("模型/权限", "查看宿主实际可读取的模型和权限", "model");
@@ -2494,6 +2506,34 @@ Token 用量回执：${usage}`;
       setPanelNotice(ui, "PUA 开关和模块仅影响本地提示词注入，不改变宿主权限。");
       renderPanel(ui, { force: true });
     });
+    // Optional feature-navigation keys; visibility never changes execution gates or saved data.
+    const featureMenuButtons = { monitor: overviewButton, team: primaryTeamButton, handoff: tasksButton, memory: memoryButton, pua: puaButton };
+    const initialVisibleFeatures = normalizeAppearance(readAppearance()).visibleFeatures;
+    const menuVisibilityToggles = {};
+    const menuEditor = createElement("details", "menu-editor");
+    menuEditor.appendChild(createElement("summary", "", "编辑菜单"));
+    const menuEditorBody = createElement("div", "menu-editor-body");
+    menuEditorBody.appendChild(createElement("span", "menu-editor-title", "菜单栏显示"));
+    for (const definition of featureRegistry) {
+      const row = createElement("label", "menu-editor-row");
+      const checkbox = createElement("input", "menu-feature-checkbox");
+      checkbox.type = "checkbox";
+      checkbox.checked = initialVisibleFeatures[definition.id] !== false;
+      checkbox.setAttribute("data-menu-feature", definition.id);
+      checkbox.setAttribute("aria-label", "在菜单栏显示" + definition.label);
+      row.append(checkbox, createElement("span", "menu-editor-label", definition.label));
+      menuEditorBody.appendChild(row);
+      menuVisibilityToggles[definition.id] = checkbox;
+      checkbox.addEventListener("change", () => {
+        const next = normalizeAppearance({ ...ui.appearance, visibleFeatures: { ...ui.appearance.visibleFeatures, [definition.id]: checkbox.checked } });
+        ui.appearance = next;
+        saveAppearance(next);
+        renderFeatureMenu();
+        setPanelNotice(ui, checkbox.checked ? "已在菜单栏显示“" + definition.label + "”。" : "已从菜单栏隐藏“" + definition.label + "”；功能配置和历史记录保留。");
+      });
+    }
+    menuEditorBody.appendChild(createElement("p", "menu-editor-note", "这里只控制菜单栏入口显示；功能执行开关仍在功能偏好中独立管理。"));
+    menuEditor.appendChild(menuEditorBody);
     const complexityLabel = createElement("label", "form-row");
     complexityLabel.appendChild(createElement("span", "form-label", "复杂度"));
     const complexity = createElement("select", "control-select");
@@ -2578,12 +2618,14 @@ Token 用量回执：${usage}`;
       featureToggles[feature] = checkbox;
     }
     const toolsActions = createElement("div", "tools-action-row");
-    toolsActions.append(selectSessionButton, monitorButton, handoffButton, statusDetailsButton, modelButton, memoryButton, puaButton);
+    toolsActions.append(selectSessionButton, monitorButton, handoffButton, statusDetailsButton, modelButton);
     const preferences = createElement("details", "tools-preferences");
     preferences.appendChild(createElement("summary", "", "功能开关与本地偏好"));
     const preferencesBody = createElement("div", "tools-preferences-body");
     preferencesBody.append(featuresEnabledLabel, featureToggleRows, puaEnabledLabel, complexityLabel, puaModuleLabel, parametersButton);
+    preferencesBody.appendChild(createElement("p", "menu-editor-note", "记忆与 PUA 面板入口由菜单栏“编辑菜单”管理；执行门禁与菜单显示互不替代。"));
     preferences.appendChild(preferencesBody);
+    operatingLayer.appendChild(createElement("span", "layer-title", "常用工具"));
     operatingLayer.append(toolsActions, preferences);
     launcher.appendChild(operatingLayer);
 
@@ -2650,7 +2692,7 @@ Token 用量回执：${usage}`;
       setPanelNotice(ui, "常用功能入口已集中到此面板。设置会保存在本机，宿主状态仍以实际回执为准。");
       renderPanel(ui, { force: true });
     });
-    launcher.append(brand, launcherDragHandle, topLayer, moreToolsButton, launchButton);
+    launcher.append(brand, launcherDragHandle, topLayer, menuEditor, moreToolsButton, launchButton);
     panel.append(panelHeading, promptActions, panelBody);
     panel.setAttribute("role", "dialog");
     panel.setAttribute("aria-label", "GPT 客户端助手功能面板");
@@ -2681,6 +2723,9 @@ Token 用量回执：${usage}`;
       liveStatusRows: Object.create(null),
       metricsDetails: metricsBar,
       moreToolsButton,
+      menuEditor,
+      menuVisibilityToggles,
+      featureMenuButtons,
       featuresEnabledCheckbox,
       featureToggles,
       featureToggleRows,
@@ -2717,9 +2762,23 @@ Token 用量回执：${usage}`;
       retryEvidenceDraft: "",
       progressDraft: null
     };
-    bindPanelSection(ui, preferences, "tools.preferences", true);
+    const renderFeatureMenu = () => {
+      topLayer.replaceChildren();
+      for (const definition of featureRegistry) {
+        const button = featureMenuButtons[definition.id];
+        const visible = ui.appearance.visibleFeatures[definition.id] !== false;
+        button.setAttribute("data-menu-visible", String(visible));
+        button.setAttribute("data-menu-feature", definition.id);
+        if (visible) topLayer.appendChild(button);
+        menuVisibilityToggles[definition.id].checked = visible;
+      }
+      topLayer.appendChild(settingsButton);
+    };
+    ui.renderFeatureMenu = renderFeatureMenu;
+    bindPanelSection(ui, preferences, "tools.preferences", false);
     host.__gcaUi = ui;
     applyAppearance(ui, ui.appearance);
+    renderFeatureMenu();
     panelHeading.addEventListener("pointerdown", (event) => {
       const target = event.target;
       const interactiveTarget = target === close || target === refreshButton
