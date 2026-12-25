@@ -78,6 +78,7 @@ test("checkpoint verification reads existing role threads and turns without auto
     tester: { status: "running", threadId: "thread_tester_12345678", turnId: "turn_tester_12345678" }
   };
   await writeFile(path.join(batchDirectory, "batch-state.json"), JSON.stringify({
+    schemaVersion: 1,
     batchId: "team-batch-verify-1",
     status: "running",
     roleResults
