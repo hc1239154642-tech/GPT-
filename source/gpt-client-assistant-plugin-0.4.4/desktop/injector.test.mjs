@@ -104,10 +104,12 @@ class FakeElement {
   getBoundingClientRect() { return this.tagName === "FORM" ? { left: 80, top: 560, width: 560, height: 230 } : { left: 100, top: 600, width: 520, height: 38 }; }
   contains(target) { return target === this || this.children.some((child) => child.contains(target)); }
   querySelectorAll(selector) {
-    const matches = (element) => (selector === "button" && element.tagName === "BUTTON")
+    const matches = (element) => selector === "*"
+      || (selector === "button" && element.tagName === "BUTTON")
       || (selector === "select" && element.tagName === "SELECT")
       || (selector === "textarea" && element.tagName === "TEXTAREA")
-      || (selector === "input" && element.tagName === "INPUT");
+      || (selector === "input" && element.tagName === "INPUT")
+      || (selector.includes("contenteditable") && element.getAttribute("contenteditable") !== "false");
     const results = [];
     const visit = (element) => {
       for (const child of element.children) {
