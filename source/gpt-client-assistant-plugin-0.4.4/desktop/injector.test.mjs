@@ -1180,7 +1180,7 @@ test("a stale toolbar version is replaced so a new popup layout takes effect", (
     installToolbar(baseConfig, { task: { status: "idle" }, host: {}, controls: {}, team: {} });
     const toolbar = document.getElementById("gpt-client-assistant-toolbar-root");
     assert.notEqual(toolbar, stale);
-    assert.equal(toolbar.__gcaToolbarVersion, "0.4.4-feature-center-2");
+    assert.equal(toolbar.__gcaToolbarVersion, "0.4.4-feature-center-3");
     assert.equal(stale.parentElement, null);
     assert.equal(previousObserver.disconnected, true);
     assert.notEqual(globalThis.window.__gcaToolbarObserver, previousObserver);
@@ -1563,6 +1563,9 @@ test("feature checkboxes persist local settings and disable their real action bu
     const ui = toolbar.__gcaUi;
     clickButton(toolbar, "更多工具");
     assert.equal(ui.featuresEnabledCheckbox.checked, true);
+    assert.deepEqual(ui.featureToggleRows.children.map((row) => row.getAttribute("data-feature-id")), ["monitor", "team", "handoff", "memory", "pua"]);
+    assert.deepEqual(ui.featureToggleRows.children.map((row) => row.getAttribute("data-feature-category")), ["任务管理", "协作执行", "任务管理", "知识管理", "执行策略"]);
+    assert.ok(ui.featureToggleRows.children.every((row) => row.children[1].children.length === 3), "each feature shows category, label and effect");
     assert.equal(ui.featureToggles.monitor.checked, false);
     assert.equal(ui.featureToggles.team.checked, true);
     assert.equal(ui.monitorButton.disabled, true);

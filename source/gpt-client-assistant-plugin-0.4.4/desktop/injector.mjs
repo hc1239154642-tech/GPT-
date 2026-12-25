@@ -1,4 +1,4 @@
-import { FEATURE_REGISTRY } from "./feature-gates.mjs";
+import { FEATURE_REGISTRY, isFeatureIdEnabled } from "./feature-gates.mjs";
 /**
  * Installs a compact composer launcher and floating feature panel through CDP.
  * Local controls are sent to the Node host through window.__gcaCommandQueue.
@@ -7,7 +7,7 @@ import { FEATURE_REGISTRY } from "./feature-gates.mjs";
 export function installToolbar(actionsConfig, runtimeState = null, buildPuaPrompt = null) {
   const ROOT_ID = "gpt-client-assistant-toolbar-root";
   const MARKER = "data-gpt-client-assistant-toolbar";
-  const TOOLBAR_VERSION = "0.4.4-feature-center-2";
+  const TOOLBAR_VERSION = "0.4.4-feature-center-3";
   const LAUNCHER_OFFSET = 42;
   // Keep the launcher short by default so it does not cover the host composer.
   // Third-party themes can override these CSS variables on the toolbar host.
@@ -2219,6 +2219,7 @@ Token 用量回执：${usage}`;
       .feature-toggle-grid { display:flex; flex-wrap:wrap; align-items:stretch; gap:6px 10px; }
       .feature-toggle-row { min-width:0; flex:1 1 180px; align-items:flex-start; }
       .feature-toggle-copy { display:flex; flex-direction:column; min-width:0; gap:2px; }
+      .feature-toggle-category { color:var(--gca-primary-text); font-size:9px; font-weight:600; line-height:1.2; }
       .feature-toggle-description { color:var(--muted); font-size:10px; line-height:1.35; white-space:normal; }
       .feature-toggle-row { display:inline-flex; align-items:center; gap:5px; min-height:22px; padding:2px 4px; border:1px solid var(--gca-border); border-radius:6px; background:var(--gca-surface); }
       .feature-toggle-checkbox { width:14px; height:14px; accent-color:#2563eb; }
@@ -2540,6 +2541,7 @@ Token 用量回执：${usage}`;
         setPanelNotice(ui, `${label}功能开关已提交；${definition.effect}`);
       });
       const copy = createElement("span", "feature-toggle-copy");
+      copy.append(createElement("span", "feature-toggle-category", definition.category));
       copy.append(createElement("span", "form-label", label));
       copy.append(createElement("span", "feature-toggle-description", definition.effect));
       row.append(checkbox, copy);
@@ -2652,6 +2654,7 @@ Token 用量回执：${usage}`;
       moreToolsButton,
       featuresEnabledCheckbox,
       featureToggles,
+      featureToggleRows,
       puaModuleSelect,
       handoffButton,
       memoryButton,
@@ -2855,7 +2858,7 @@ Token 用量回执：${usage}`;
       ? "暂停本地巡检调度"
       : startable ? "启动巡检前请先选择已打开会话并填写任务目标" : "启动本地 5 分钟巡检调度";
     const globalFeaturesEnabled = unwrap(state.controls?.featuresEnabled, true) !== false;
-    const featureEnabled = (feature) => globalFeaturesEnabled && unwrap(state.controls?.features?.[feature], true) !== false;
+    const featureEnabled = (feature) => isFeatureIdEnabled(state, feature);
     ui.featuresEnabledCheckbox.checked = globalFeaturesEnabled;
     for (const [feature, checkbox] of Object.entries(ui.featureToggles)) {
       checkbox.checked = unwrap(state.controls?.features?.[feature], true) !== false;
