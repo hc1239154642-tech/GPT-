@@ -1,65 +1,75 @@
 # 当前开发基线与证据
 
-> 本文件是 2026-12-25 当前权威快照。每次新会话必须重新核对 Git HEAD、PR、Manifest 和 Actions；SHA 与测试数字只对本次提交有效。产品源码始终从冻结的 Batch 2 展开基线继续修改，原始 ZIP 未修改。
+> 本文件记录 2026-12-25 本轮产品代码的最后一次完整验证。新会话仍须重新核对 Git HEAD、PR、Manifest 与 Actions。产品源码以冻结 Batch 2 展开基线为唯一来源，原始 ZIP 保持不变。
 
-## 仓库与同一基线
+## 仓库与同一源码基线
 
 | 项目 | 当前值 |
 |---|---|
 | 仓库 | `hc1239154642-tech/GPT-` |
 | 默认分支 | `main`（未修改） |
 | Batch 2 来源提交 | `5df2177cbdbcea3cb195ac33c8af64c585de6aa9` |
-| 产品源码基线 Commit | `b32cf0666eb8c53a4bacf12f0e0dffd633916eec` |
-| 当前已验证产品源码/包提交 | `d6de15eb44decd6b0a6e012542566f68b37ac60f` |
+| 产品源码原始基线 | `b32cf0666eb8c53a4bacf12f0e0dffd633916eec` |
+| 最后一次产品代码/测试提交 | `6179a144b3bdcbebe75d0897cadfb814d69085f6` |
 | 开发分支 | `work/gca-0.4.4-source-extract` |
 | PR | [#1](https://github.com/hc1239154642-tech/GPT-/pull/1) |
 | PR base | `baseline/gca-0.4.4-batch2` |
 | PR 状态 | OPEN / Draft，未合并 |
 
-原始 Batch 2 ZIP 保留不变；展开源码位于 `source/gpt-client-assistant-plugin-0.4.4/`。本轮所有产品改动都在同一开发分支、同一产品源码基线上完成，没有重置、替换或混用旧版本源码。
+产品源码位于 `source/gpt-client-assistant-plugin-0.4.4/`。根目录文档后续更新不改变产品源码子树；原始 Batch 2 ZIP、基线 Manifest 和历史失败证据均保留。
 
-## 最新自动化证据
+## 最新完整自动化证据
 
 - Workflow：GPT Client Assistant 0.4.4 regression
-- Run：[#106 / 51729018016](https://github.com/hc1239154642-tech/GPT-/actions/runs/51729018016)
-- checkout HEAD：`2c726cb9a5f01979f76f2d1a034b513198ddf09b`
+- Run：[#111 / 51733610040](https://github.com/hc1239154642-tech/GPT-/actions/runs/51733610040)
+- checkout HEAD：`6179a144b3bdcbebe75d0897cadfb814d69085f6`
 - Linux 与 Windows 两个 Job 均 SUCCESS。
 
 | 检查 | 结果 |
 |---|---|
 | Linux 源码 Manifest | PASS |
-| Linux Node 全量回归 | 300 tests：299 PASS、0 FAIL、1 Windows 专项 SKIP |
+| Linux Node 全量回归 | 301 tests：300 PASS、0 FAIL、1 Windows 专项 SKIP |
 | Windows 源码 Manifest | PASS |
-| Windows Node 全量回归 | 300 tests：300 PASS、0 FAIL、0 SKIP |
+| Windows Node 全量回归 | 301 tests：301 PASS、0 FAIL、0 SKIP |
 | Windows PowerShell / BAT / MCP launcher / runtime rollback | PASS |
 | Windows ZIP 构建及 95 个归档条目读取校验 | PASS |
 
 Windows 专项覆盖 10 个 PowerShell 脚本、5 个 BAT 入口、Node runtime 安装前保留与安装后回滚、PATH 隔离下 MCP stdio 启动器、官方 Node.js v26.15.1 下载清单与 SHA-256、EXE 旁置 BAT 的中文/空格路径启动。
 
-## 当前制品身份
+## 当前 TEST-ONLY 制品
 
 - Artifact：`gpt-client-assistant-plugin-0.4.4-fixed`
-- [下载最新 0.4.4 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51729018016/artifacts/17827000337)
-- Artifact ID：`17827000337`
-- ZIP 条目：95
-- ZIP 大小：320,936 bytes
-- ZIP SHA-256：`679DFF41ED7C8E7272E4BC12BA7D8630380724217AE05CB53AC1C5E88BEF0635`
-- GitHub Artifact digest：`sha256:bb54271474897b6483e5f2b61f967a1ef7b35bc779e76078a12fdd0ee098d5eb`
-- 创建时间：2026-12-25 05:05 UTC；预计过期：2027-01-08 05:05 UTC。
+- [下载最新 0.4.4 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51733610040/artifacts/17827937250)
+- Artifact ID：`17827937250`
+- 产品 ZIP 条目：95
+- 产品 ZIP SHA-256：`AFF1EC40ECC47E7C4BD2D4290CB1B4D92FC2F6AB2260246303AF81AA5BF4E02E`
+- GitHub Artifact 上传包大小：322,887 bytes
+- GitHub Artifact digest：`sha256:9dfa7fa4b53f396dffebf263ebd6a6d7374b9c335125ce3de7e135d9257b9c05`
+- 创建时间：2026-12-25 05:41 UTC；预计过期：2027-01-08 05:41 UTC。
 
-ZIP 文件 SHA-256 与 GitHub 上传 Artifact digest 是不同层级的摘要，不可互换。
+产品 ZIP SHA-256 与 GitHub 上传 Artifact digest 是不同层级的摘要，不可互换。
 
-## 本轮修复
+## 本轮面板稳定性修复
 
-- 001–006：功能总开关与单项开关进入真实运行时门禁；状态栏字段持久化；来源、范围、观察时间展示；浮动面板位置和视口边界；“更多工具与本地偏好”真实打开；主要操作入口集中并响应式换行；累计记录默认折叠。
+- UI 版本升级为 `0.4.4-context-ui-2`，安装新版时替换旧面板实例。
+- 删除 `focusout` 无条件触发的延迟重绘；焦点移动不再触发面板重建。
+- 后台状态变化不再替换当前打开的面板 DOM；展开行、输入状态和滚动位置不会被心跳刷新打断。
+- 剩余时间、轮次和步骤在现有 DOM 节点中更新；其他快照数据变化显示刷新提示，由用户显式刷新或切换视图时更新。
+- 同一面板入口再次点击改为刷新，不再把内容区折叠为空。
+- 更多工具与状态视图共享一个浮动窗口锚点；切换内容、Composer 位置变化和后台心跳不再让窗口跳位。
+- 新任务启动回执确认与面板渲染解耦，避免稳定面板策略阻断草稿清理。
+- 新增回归覆盖：展开状态与节点身份、滚动位置、实时计数更新、显式刷新、同视图重复点击、工具视图后台更新、内容切换位置稳定及旧 UI 版本替换。
+
+## 既有功能范围
+
+- 001–006：功能总开关与单项门禁、状态栏字段持久化及数据来源、更多工具面板、响应式操作入口、累计记录折叠、浮动面板拖动与边界约束。
 - Codex App Server：CLI 启动器发现、既有 thread/turn 只读读取、历史分页、持久化批次核验；核验不自动重派。
 - 账号用量：识别 `account/read` 的 `apiKey` 认证类型；API-key-only 不支持 `account/usage/read` 时明确显示不可读取原因，不以本机线程统计替代。
-- 恢复身份：批次核验同时校验 threadId 和 turnId；thread/read 身份不匹配时拒绝核销为完成，标记 `unverified`。
-- 面板刷新：心跳更新不重建未变化的状态面板 DOM，保留展开状态和滚动位置；拖动期间不触发自动回位；刷新 fallback 使用确定性值，避免心跳造成抖动。
+- 恢复身份：批次核验同时校验 threadId 和 turnId；thread/read 身份不匹配时标记 `unverified`，不核销为完成。
 
 ## 仍未关闭的真实宿主门禁
 
-GitHub CI 使用自动化测试和模拟 App Server，不能代替用户目标机器。以下仍为 NOT_RUN / 待实机验证：
+GitHub CI 使用自动化测试和模拟 App Server，不能代替目标机器验收。以下仍为 NOT_RUN / 待实机验证：
 
 1. 用户实际 Windows Codex Desktop 版本、Profile、CDP 连接和面板交互。
 2. 第三方 API 中转站 Base URL/API Key 的 CLI 认证继承，以及真实 Responses、SSE、Tools、Structured Outputs 兼容性。
@@ -69,4 +79,4 @@ GitHub CI 使用自动化测试和模拟 App Server，不能代替用户目标�
 6. 代理中断/重启后读取既有 thread/turn，由用户决定后续操作；不得自动重复派发不确定任务。
 7. 目标机安装、升级、回滚、恢复官方客户端和真实 UI 验收。
 
-**结论：当前源码 Manifest、Linux/Windows 自动化回归与 Windows 打包均通过；目标机器真实宿主验收仍未关闭。版本继续保持 TEST-ONLY / Draft，不标记 Stable。**
+**结论：Run #111 对应源码 Manifest、Linux/Windows 自动化回归、Windows 安装回滚和打包均通过；真实宿主验收仍未关闭。版本保持 TEST-ONLY / Draft，不标记 Stable。**

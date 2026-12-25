@@ -2,45 +2,51 @@
 
 <sup>状态：Draft / TEST-ONLY；不是正式稳定发行</sup>
 
-## 本轮范围
+## 本轮面板稳定性整改
 
-本轮围绕 001–006 界面与功能控制整改，并继续补强 Codex App Server 团队执行闭环：
+- 将 UI 版本升级为 `0.4.4-context-ui-2`，新版启动时替换旧 UI 实例。
+- 删除 `focusout` 无条件延迟重绘，避免焦点移动造成整块面板重新创建。
+- 后台状态更新不再替换当前打开的面板 DOM，保留展开行、滚动位置和用户输入状态。
+- 剩余时间、轮次和步骤在现有节点内更新；其他快照数据变化以“刷新 •”提示，由用户显式刷新，避免后台心跳闪烁。
+- 重复点击当前视图改为刷新，不再折叠内容区。
+- 更多工具与状态视图共享浮动窗口锚点，避免切换视图或 Composer 重排时跳动。
+- 新任务启动回执处理与面板渲染分离，保留原有草稿确认行为。
 
-- 总开关和单项功能开关进入真实运行时门禁；关闭后停止对应功能，配置入口仍可重新启用。
-- 状态栏字段开关、来源/范围/观察时间展示和持久化回归；账号累计 Token 不使用本机线程数据冒充。
-- 修复“更多工具与本地偏好”面板入口；主要操作入口集中并支持响应式换行。
-- 累计记录默认折叠；浮动面板独立保存位置、标题栏拖动和边界约束。
-- 心跳刷新不重建未变化的状态面板 DOM，保留展开区和滚动位置；拖动期间不会自动回位。
+## 其他既有整改
+
+- 全局总开关和单项功能开关进入实际运行时门禁。
+- 状态栏字段开关持久化；来源、统计范围、观察时间分开呈现；账号累计 Token 不以本机线程数据替代。
+- “更多工具与本地偏好”面板真实打开、关闭、重开；主要功能入口集中并支持响应式换行。
+- 累计记录默认折叠；浮动面板标题栏拖动、位置记忆和视口边界约束。
 - Codex CLI 启动器发现覆盖显式环境变量、Windows 独立安装位置、CODEX_HOME 和 PATH。
-- App Server 增加既有 thread/turn 只读读取、轮次历史分页和持久化批次核验；核验不会自动重新派发角色。
-- 批次核验增加 threadId 与 turnId 双重身份核对，thread/read 身份不匹配时拒绝核销为完成。
-- App Server 账号累计 Token 按认证能力显示；API-key-only 认证不支持 account/usage/read 时明确说明原因。
-- MCP 记忆检索/上下文组装执行 memory 功能门禁；团队角色权限测试验证不自动审批、限定写入目录和关闭网络。
+- App Server 支持既有 thread/read、turn 历史分页和持久化批次只读核验；不自动重新派发不确定角色。
+- threadId/turnId 双重身份核验；不匹配时标记 `unverified`。
+- API-key-only 认证不支持账号用量接口时明确显示不可读取原因。
 
 ## 自动化回归
 
 权威结果见仓库 [CURRENT-BASELINE.md](../../docs/CURRENT-BASELINE.md)：
 
-- Linux：300 tests，299 PASS、0 FAIL、1 Windows 专项 SKIP。
-- Windows：300 tests，300 PASS、0 FAIL、0 SKIP。
+- Linux：301 tests，300 PASS、0 FAIL、1 Windows 专项 SKIP。
+- Windows：301 tests，301 PASS、0 FAIL、0 SKIP。
 - Linux/Windows 源码 Manifest 校验：PASS。
 - Windows PowerShell/BAT/MCP launcher/runtime rollback：PASS。
 - ZIP 生成及 95 个条目完整读取：PASS。
 
 ## 最新制品
 
-- GitHub Actions Run：[#106](https://github.com/hc1239154642-tech/GPT-/actions/runs/51729018016)
+- GitHub Actions Run：[#111](https://github.com/hc1239154642-tech/GPT-/actions/runs/51733610040)
 - Artifact：`gpt-client-assistant-plugin-0.4.4-fixed`
-- [下载最新 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51729018016/artifacts/17827000337)
-- ZIP SHA-256：`679DFF41ED7C8E7272E4BC12BA7D8630380724217AE05CB53AC1C5E88BEF0635`
-- Artifact digest：`sha256:bb54271474897b6483e5f2b61f967a1ef7b35bc779e76078a12fdd0ee098d5eb`
+- [下载最新 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51733610040/artifacts/17827937250)
+- 产品 ZIP SHA-256：`AFF1EC40ECC47E7C4BD2D4290CB1B4D92FC2F6AB2260246303AF81AA5BF4E02E`
+- GitHub Artifact digest：`sha256:9dfa7fa4b53f396dffebf263ebd6a6d7374b9c335125ce3de7e135d9257b9c05`
 
 ## 未完成的发布门禁
 
-- 真实 Windows Codex Desktop/CDP UI 验收。
+- 真实 Windows Codex Desktop/CDP UI 验收，尤其是面板展开、持续刷新、视图切换和拖动位置。
 - 目标机 Codex CLI 登录、App Server 启动和断线重连。
 - 第三方 API 中转站 Base URL/API Key 的实际认证继承与 Responses/SSE/Tools 兼容。
 - 真实账号级用量、线程回执和五角色模型执行。
 - 真实代理重启后的线程核验、人工恢复与完整安装回退流程。
 
-CI 使用模拟 App Server 测试夹具；CI 全绿只证明对应自动化范围。API-key-only 登录不能读取 App Server 的账号累计 Token 汇总，界面会显示不可读取原因，不以线程累计替代。以上实机事项没有回执前，0.4.4 保持 TEST-ONLY / Draft，不标记 Stable。
+CI 的面板测试使用离线 DOM 夹具，CI 全绿不能代替真实 Windows Codex Desktop 的实机交互验收。API-key-only 登录不能读取 App Server 的账号累计 Token 汇总，界面会显示不可读取原因，不以线程累计替代。以上实机事项没有回执前，0.4.4 保持 TEST-ONLY / Draft，不标记 Stable。
