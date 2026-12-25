@@ -69,10 +69,11 @@
 - 团队：App Server 启动器发现、线程/轮次只读读取、历史分页、批次检查点核验、失败/中断状态保留、不自动重复派发。
 - 安全：App Server 主动审批/权限请求不会被自动批准。
 - MCP 长期记忆搜索与上下文组装也受 global/per-feature memory gate 保护；关闭时返回错误状态，不执行检索或 Embeddings 请求。
+- App Server 团队执行测试夹具拒绝未设置 `approvalPolicy=never`、`sandbox=workspace-write`、非空 writableRoots 或 `networkAccess=false` 的角色线程/轮次请求。
 
 ### 自动化证据
 
-最终 CI HEAD：`12b27e7eb1208521dcbb8d2b0788ce49e24b1cad`（产品源码基线为 `0bd17d2130b9d7803a4628bb5ecfbe8196a0cfed`，后续更新仅涉及文档、清单与 CI 的 Git Blob 字节还原）。
+最终 CI HEAD：`645cf4e3e67fa65d4cf67063c38f077bed0e83a7`。
 
 | 检查 | 结果 |
 |---|---|
