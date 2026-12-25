@@ -717,7 +717,7 @@ async function tick() {
     if (featuresWereEnabled) {
       localTelemetry.close();
       lastLocalTelemetrySignature = null;
-      await appServerClient.close().catch(() => {});
+      await appServerClient.stop().catch(() => {});
       await runtime.recordLocalTelemetry({
         threadId: null,
         confidence: null,

@@ -22,8 +22,8 @@ d4e51c40b7fd09728bebb502e2cb8ea3149e5a35cd2a21159dc54565953e587e  ./desktop/acti
 7ad5ec7856c6f4cc8d9ff1f1000f0a9c9f65b544c8af2643e59e26cb3dd6bfa6  ./desktop/cdp-retry-adapter.test.mjs
 f69697a0cc5703b6a7bcb886436e8aefb3ffe8a4010066762a9353405cfba8c0  ./desktop/cdp-team-dispatch-adapter.mjs
 8deed48a6ac0b48f63b7341427bc4e05a0c68846c9553f8da2db53b5964422bf  ./desktop/cdp-team-dispatch-adapter.test.mjs
-e9ee1ba07e9f1ee53355d5317876598d047996f050c1ad8b37ea2747324a1db2  ./desktop/codex-app-server.mjs
-00af8e538b1578871d4676ff7803846abc0b128826b3b9ac0bfc272235cfbb3f  ./desktop/codex-app-server.test.mjs
+4edc263f1202059ed5b7415cfe290b9ff789020f7c578a611efd5e9cc660abd7  ./desktop/codex-app-server.mjs
+c437002c05e41ada67984bc633c1bc88b809030c385a5e6fb7939c759604cc24  ./desktop/codex-app-server.test.mjs
 149dd53408c966adafdc1217a70128ea302a3b1bb37e194499fa1a8ffb76dd52  ./desktop/codex-local-telemetry.mjs
 63fb87def257beb0c4d01c0ba09e3b8e04839d6764930168e102b7e62a2d03ef  ./desktop/codex-local-telemetry.test.mjs
 ed0f02293c11d3134d962fb2a24fc8e96f45ef20581970fca220b522e8130490  ./desktop/codex-provider-config.mjs
@@ -78,7 +78,7 @@ c89a23c36072f7b8168556a8bfdf9cbe257a2962208c6ce80afdfa83f49c654a  ./desktop/team
 1f484096e4ee3ae478d61feb43e032c6fc6020648569f82d4fd8847c7f528960  ./desktop/team-dispatch-prompts.test.mjs
 935c7681d08eec707f49fabab9e01944c17e783c826ade321b2d54dc9f3507b7  ./desktop/team-dispatch-workflow.mjs
 b0c20ca1a779fa703f8b5299ce94c29ebed966cdd58828a94d84c83ebc219768  ./desktop/team-dispatch-workflow.test.mjs
-549c12bcce1f2debb42616577e7c70b5df1944f069ea6c876f51a333439bfe72  ./desktop/toolbar-agent.mjs
+02ab6def0eeaee1031eeef05c6647607d9eca8c5d93db37d2e55560a3d55afe3  ./desktop/toolbar-agent.mjs
 f5588bb2ffdd2c95708ee334ee11ee52da758e3b32e596dca340fb83246a4715  ./desktop/toolbar-layout-reference.html
 8088b2cf1b6691aa967ef7edef9a2e242c90499527f74f099778b7995fda22cc  ./mcp.json
 3da5d913775e681a9b144d81a60071e9291535907d20690f35508e7602e81a4a  ./plugin.json

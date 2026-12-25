@@ -91,6 +91,47 @@ test("Codex CLI resolution supports PATH command shims and a truthful fallback",
   assert.deepEqual(fallback, { command: "codex", source: "PATH-fallback", shell: false });
 });
 
+test("stopping the App Server is restartable while close remains permanent", async () => {
+  const client = createCodexAppServerClient({
+    command: process.execPath, args: [FIXTURE], requestTimeoutMs: 2000, turnTimeoutMs: 2000
+  });
+  try {
+    await client.connect();
+    const firstChild = client.child;
+    await client.stop();
+    assert.equal(client.health().connected, false);
+    assert.equal(client.closed, false);
+    assert.equal(client.child, null);
+    await client.connect();
+    assert.equal(client.health().connected, true);
+    assert.notEqual(client.child, firstChild);
+  } finally {
+    await client.close();
+  }
+  assert.equal(client.closed, true);
+  await assert.rejects(client.connect(), /client is closed/);
+});
+
+test("failed App Server initialization cleans up its child and permits a later retry", async () => {
+  const client = createCodexAppServerClient({
+    command: process.execPath,
+    args: ["-e", "process.stdin.resume()"],
+    requestTimeoutMs: 35,
+    turnTimeoutMs: 2000
+  });
+  try {
+    await assert.rejects(client.connect(), (error) => error.code === "APP_SERVER_REQUEST_TIMEOUT");
+    assert.equal(client.child, null);
+    assert.equal(client.health().connected, false);
+    client.args = [FIXTURE];
+    await client.connect();
+    assert.equal(client.health().connected, true);
+    assert.equal(client.health().version, "test-1");
+  } finally {
+    await client.close();
+  }
+});
+
 test("Codex App Server initializes a JSON-RPC stdio connection", async () => {
   await withClient(async (client) => {
     assert.equal(client.health().connected, true);

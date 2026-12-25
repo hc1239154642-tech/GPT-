@@ -151,10 +151,18 @@ export class CodexAppServerClient extends EventEmitter {
     this.child = child;
     this.stdoutReader = createInterface({ input: child.stdout, crlfDelay: Infinity });
     this.stderrReader = createInterface({ input: child.stderr || process.stderr, crlfDelay: Infinity });
-    this.stdoutReader.on("line", (line) => this.#handleLine(line));
-    this.stderrReader.on("line", (line) => this.emit("stderr", cleanError(line)));
-    child.once("error", (error) => this.#failConnection(error));
+    this.stdoutReader.on("line", (line) => {
+      if (this.child === child) this.#handleLine(line);
+    });
+    this.stderrReader.on("line", (line) => {
+      if (this.child === child) this.emit("stderr", cleanError(line));
+    });
+    child.once("error", (error) => {
+      if (this.child === child) this.#failConnection(error);
+    });
     child.once("exit", (code, signal) => {
+      if (this.child !== child) return;
+      this.child = null;
       this.connected = false;
       this.lastError = code === 0 ? null : `Codex App Server exited (${code ?? signal ?? "unknown"})`;
       const exitError = new Error(this.lastError || "Codex App Server exited");
@@ -163,20 +171,26 @@ export class CodexAppServerClient extends EventEmitter {
       this.emit("disconnected", { code, signal, observedAt: new Date(this.now()).toISOString() });
     });
 
-    const response = await this.request("initialize", {
-      clientInfo: {
-        name: "gpt_client_assistant",
-        title: "GPT Client Assistant",
-        version: "0.4.4"
-      },
-      capabilities: {}
-    }, { allowBeforeReady: true });
-    this.serverInfo = asRecord(response.serverInfo);
-    this.#send({ method: "initialized", params: {} });
-    this.connected = true;
-    this.lastError = null;
-    this.emit("connected", this.health());
-    return this.health();
+    try {
+      const response = await this.request("initialize", {
+        clientInfo: {
+          name: "gpt_client_assistant",
+          title: "GPT Client Assistant",
+          version: "0.4.4"
+        },
+        capabilities: {}
+      }, { allowBeforeReady: true });
+      this.serverInfo = asRecord(response.serverInfo);
+      this.#send({ method: "initialized", params: {} });
+      this.connected = true;
+      this.lastError = null;
+      this.emit("connected", this.health());
+      return this.health();
+    } catch (error) {
+      this.lastError = cleanError(error);
+      await this.stop();
+      throw error;
+    }
   }
 
   #handleLine(line) {
@@ -602,15 +616,17 @@ export class CodexAppServerClient extends EventEmitter {
     }
   }
 
-  async close() {
-    this.closed = true;
-    this.connected = false;
-    this.#rejectPending(new Error("Codex App Server client closed"));
-    this.stdoutReader?.close();
-    this.stderrReader?.close();
-    if (!this.child) return;
+  async stop() {
     const child = this.child;
     this.child = null;
+    this.connected = false;
+    this.serverInfo = null;
+    this.#rejectPending(Object.assign(new Error("Codex App Server client stopped"), { code: "APP_SERVER_STOPPED" }));
+    this.stdoutReader?.close();
+    this.stderrReader?.close();
+    this.stdoutReader = null;
+    this.stderrReader = null;
+    if (!child) return;
     try { child.stdin.end(); } catch {}
     if (child.exitCode === null && !child.killed) {
       const timer = setTimeout(() => {
@@ -618,6 +634,12 @@ export class CodexAppServerClient extends EventEmitter {
       }, 1200);
       timer.unref?.();
     }
+    this.emit("disconnected", { reason: "client-stopped", observedAt: new Date(this.now()).toISOString() });
+  }
+
+  async close() {
+    this.closed = true;
+    await this.stop();
   }
 }
 
