@@ -73,8 +73,10 @@ jobs:
               if not line.strip():
                   continue
               _, rel = line.split(None, 1)
-              rel = rel.lstrip("* ")
-              committed_path = prefix + rel.replace("\\", "/")
+              rel = rel.lstrip("* ").replace("\\", "/")
+              if rel.startswith("./"):
+                  rel = rel[2:]
+              committed_path = prefix + rel
               data = subprocess.run(
                   ["git", "cat-file", "blob", f"HEAD:{committed_path}"],
                   check=True, stdout=subprocess.PIPE
