@@ -2571,6 +2571,7 @@ export class AssistantRuntime {
           try {
             cleanupOwner = Number.parseInt((await readFile(this.cleanupLockPath, "utf8")).split(/\r?\n/, 1)[0], 10);
           } catch (ownerError) {
+            if (ownerError.code === "EPERM") return false;
             if (ownerError.code !== "ENOENT") throw ownerError;
           }
           let ownerAlive = false;
@@ -2613,6 +2614,15 @@ export class AssistantRuntime {
           10
         );
       } catch (error) {
+        if (error.code === "EPERM") {
+          try {
+            await stat(this.lockPath);
+            return false;
+          } catch (statError) {
+            if (statError.code === "ENOENT") return true;
+            throw statError;
+          }
+        }
         if (error.code !== "ENOENT") throw error;
       }
 
