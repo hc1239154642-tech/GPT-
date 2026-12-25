@@ -2931,6 +2931,11 @@ Token 用量回执：${usage}`;
     ui.puaEnabledCheckbox.checked = unwrap(state.controls?.puaEnabled, false) === true;
     ui.puaEnabledCheckbox.disabled = !featureEnabled("pua");
     const puaEnabled = unwrap(state.controls?.puaEnabled, null);
+    const puaLocalEnabled = puaEnabled === true;
+    ui.puaButton.setAttribute("data-local-preference-enabled", String(puaLocalEnabled));
+    ui.puaButton.setAttribute("aria-label", puaLocalEnabled
+      ? "PUA（本地执行已开启）"
+      : "PUA（本地执行已关闭；点击进入设置可重新启用）");
     setText(ui.puaButton, !featureEnabled("pua") ? "PUA：功能关闭" : typeof puaEnabled === "boolean"
       ? "PUA：本地" + (puaEnabled ? "开启" : "关闭")
       : "PUA：未设置");
