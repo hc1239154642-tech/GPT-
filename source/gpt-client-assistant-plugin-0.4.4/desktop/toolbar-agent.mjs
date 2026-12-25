@@ -7,7 +7,7 @@ import os from "node:os";
 import { AssistantRuntime } from "./runtime.mjs";
 import { createCodexAppServerClient, shouldAttemptAppServerConnection } from "./codex-app-server.mjs";
 import { isFeatureEnabled } from "./feature-gates.mjs";
-import { readCodexProviderConfig } from "./codex-provider-config.mjs";
+import { readProviderManagerState, saveProviderProfile, activateProviderProfile, probeProviderModels } from "./codex-provider-manager.mjs";
 import { createCodexTeamOrchestrator } from "./codex-team-orchestrator.mjs";
 import { createCdpHandoffAdapter } from "./cdp-handoff-adapter.mjs";
 import { createCdpRetryAdapter } from "./cdp-retry-adapter.mjs";
@@ -350,7 +350,7 @@ async function refreshAppServerSnapshot({ force = false, target = activeTarget }
       lastAppServerFailure = null;
     } catch (error) {
       lastAppServerFailure = safeErrorSummary(error);
-      const providerConfig = await readCodexProviderConfig().catch(() => null);
+      const providerConfig = await readProviderManagerState().catch(() => null);
       await runtime.recordAppServerSnapshot({
         connection: "disconnected", commandSource: appServerClient.health().commandSource || null, version: null, account: null, rateLimits: null,
         usage: null, threads: [], loadedThreadIds: [], selectedThread: null, providerConfig,
@@ -367,7 +367,7 @@ async function refreshAppServerSnapshot({ force = false, target = activeTarget }
     const currentRuntimeState = await runtime.snapshot();
     const selectedThreadId = resolveAppServerThreadId(target?.url || "", currentRuntimeState.host);
     const snapshot = await appServerClient.readSnapshot({ selectedThreadId });
-    snapshot.providerConfig = await readCodexProviderConfig().catch(() => null);
+    snapshot.providerConfig = await readProviderManagerState().catch(() => null);
     await runtime.recordAppServerSnapshot(snapshot);
     lastAppServerFailure = null;
     return snapshot;
@@ -561,6 +561,31 @@ function wait(milliseconds) {
 async function applyCommand(rawCommand, target) {
   const command = normalizeCommand(rawCommand);
   if (!command) return;
+  if (command.type.startsWith("provider.")) {
+    try {
+      const state = await readProviderManagerState();
+      let result = null;
+      if (command.type === "provider.save-current") {
+        const active = state.profiles.find(item => item.active);
+        if (!active) throw new Error("ACTIVE_PROVIDER_NOT_FOUND");
+        result = await saveProviderProfile(active);
+      } else if (command.type === "provider.activate") {
+        result = await activateProviderProfile(String(command.providerId || ""));
+      } else if (command.type === "provider.models") {
+        const active = state.profiles.find(item => item.active);
+        if (!active) throw new Error("ACTIVE_PROVIDER_NOT_FOUND");
+        result = await probeProviderModels({ profile: active });
+      } else throw new Error("UNKNOWN_PROVIDER_COMMAND");
+      const refreshed = await readProviderManagerState();
+      await runtime.recordProviderConfig({ ...refreshed, modelDiscovery: command.type === "provider.models" ? result : null });
+      await publishCommandResult(target, command, true);
+    } catch (error) {
+      const code = sanitizedErrorCode(error); lastErrorCode = code;
+      log("Provider 配置操作未完成。", code);
+      await publishCommandResult(target, command, false, code);
+    }
+    return;
+  }
   if (command.type === "host.read-status") {
     try {
       await readHostStatus(target, command);
