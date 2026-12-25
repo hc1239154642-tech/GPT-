@@ -1,1 +1,1 @@
-Trigger full Linux and Windows regression after manifest refresh for panel state and lock recovery.
+Run full regression after preferences-details initialization fix and source-manifest reconciliation.
