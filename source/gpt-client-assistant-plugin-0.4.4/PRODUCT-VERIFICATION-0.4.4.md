@@ -97,3 +97,31 @@
 - 代理重启/断线后读取既有 thread/turn 并由用户决定是否重试。
 
 因此本轮状态为 **源码和 CI 打包回归通过，真实宿主验收待目标机器执行**；不将模拟 App Server 测试写成真实桌面签收。
+
+
+---
+
+## 当前集中整改批次权威更新（2026-12-25，覆盖本文件此前的旧 HEAD/测试数字）
+
+### 精确基线
+
+- 来源归档提交：`5df2177cbdbcea3cb195ac33c8af64c585de6aa9`。
+- 原始 Batch 2 ZIP 保留；展开源码位于 `source/gpt-client-assistant-plugin-0.4.4/`。
+- 开发分支：`work/gca-0.4.4-source-extract`。
+- 本次核验 HEAD：`e51f5fc13af50127f30438c55d8f9469d404b46d`。
+- PR #1：OPEN / Draft，base 为 `baseline/gca-0.4.4-batch2`，未合并 main。
+
+### 当前 CI（以该 HEAD 对应工作流为准）
+
+- Run #76：`51722847948`，push 触发，Linux 和 Windows 两个 Job 均 SUCCESS。
+- Linux：源码 Manifest PASS；296 tests，295 PASS、0 FAIL、1 Windows 专项 SKIP。
+- Windows：源码 Manifest PASS；296 tests，296 PASS、0 FAIL、0 SKIP。
+- Windows PowerShell 打包/安装回滚测试 PASS；ZIP 构建和 95 个归档条目读取校验 PASS。
+- ZIP SHA-256：`4E5B8DE6839473616042387DEE6D3D03D41DEEE6C584C82FECE351AFE4A5939B`。
+- Artifact digest：`sha256:ec31558cf146dcd3739a9d1a893c15a065df143d7f9cc78b754cd2e6dc39e60b`。
+
+此前记录中的 259/270/296 等测试数字属于不同提交；不得把它们混为同一轮结果。后续有新提交时，以新 HEAD 对应的 Actions 为准。
+
+### 本轮未关闭事项
+
+CI 的 App Server 测试使用模拟服务，不等于真实 Codex Desktop、真实 CLI 登录或真实 API 中转站验收。目标机 CDP、Provider 认证继承、App Server 真实线程/轮次、真实五角色执行、代理重启后的人工核验恢复仍为 NOT_RUN/待实机验证。当前保持 TEST-ONLY / Draft。
