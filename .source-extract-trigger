@@ -1,1 +1,1 @@
-Trigger Linux and Windows 0.4.4 regression gates including packaging rollback.
+Trigger Windows package tests with Bash manifest verification and PowerShell installer checks.
