@@ -2931,6 +2931,8 @@ Token 用量回执：${usage}`;
       ? "PUA：本地" + (puaEnabled ? "开启" : "关闭")
       : "PUA：未设置");
     ui.puaButton.title = "打开 PUA 本地执行偏好与模块设置；功能开关关闭时不会注入。";
+    ui.puaButton.setAttribute("data-feature-base-title", ui.puaButton.title);
+    syncFeatureMenuButton(ui.puaButton, "pua");
     const complexityValue = String(unwrap(state.controls?.complexity, "T3"));
     ui.complexity.value = ["T1", "T2", "T3"].includes(complexityValue) ? complexityValue : "T3";
     const puaModuleValue = String(unwrap(state.controls?.puaModule, "core"));
