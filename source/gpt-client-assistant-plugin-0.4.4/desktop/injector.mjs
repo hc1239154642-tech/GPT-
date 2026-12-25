@@ -1809,6 +1809,7 @@ Token 用量回执：${usage}`;
   const renderPanel = (ui) => {
     const panel = ui.panel;
     const name = ui.activePanel;
+    if (name !== "tools") ui.controlsDetails.appendChild(ui.operatingLayer);
     panel.hidden = !ui.panelOpen;
     ui.launchButton.setAttribute("aria-expanded", String(ui.panelOpen));
     setText(ui.launchButton, ui.panelOpen ? "收起 ▴" : "功能 ▾");
@@ -2168,6 +2169,7 @@ Token 用量回执：${usage}`;
     preferencesBody.append(complexityLabel, puaModuleLabel, parametersButton);
     preferences.appendChild(preferencesBody);
     operatingLayer.append(toolsActions, preferences);
+    controlsDetails.appendChild(operatingLayer);
 
     metricsLayer.appendChild(createElement("span", "layer-title", "实时运行指标"));
     const metricGrid = createElement("div", "metrics");
@@ -2234,7 +2236,7 @@ Token 用量回执：${usage}`;
     panel.append(panelHeading, promptActions, panelBody);
     panel.setAttribute("role", "dialog");
     panel.setAttribute("aria-label", "GPT 客户端助手功能面板");
-    shell.append(launcher, panel);
+    shell.append(launcher, panel, controlsDetails);
     shell.append(metricsBar);
     shadow.appendChild(shell);
 
