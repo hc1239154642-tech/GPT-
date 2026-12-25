@@ -1293,7 +1293,7 @@ test("a stale toolbar version is replaced so a new popup layout takes effect", (
     installToolbar(baseConfig, { task: { status: "idle" }, host: {}, controls: {}, team: {} });
     const toolbar = document.getElementById("gpt-client-assistant-toolbar-root");
     assert.notEqual(toolbar, stale);
-    assert.equal(toolbar.__gcaToolbarVersion, "0.4.4-feature-center-4");
+    assert.equal(toolbar.__gcaToolbarVersion, "0.4.4-feature-center-5");
     assert.equal(stale.parentElement, null);
     assert.equal(previousObserver.disconnected, true);
     assert.notEqual(globalThis.window.__gcaToolbarObserver, previousObserver);
