@@ -175,3 +175,15 @@ CI 的 App Server 测试使用模拟服务，不等于真实 Codex Desktop、真
 ## 当前证据索引
 
 本文件中的旧 HEAD、CI 次数、测试数字和 Artifact 摘要仅作为历史记录，不再作为当前验收结论。当前产品源码/包提交、Manifest、Linux/Windows 回归结果、ZIP SHA-256、GitHub Artifact digest 与未关闭的实机门禁，统一以仓库根目录 `docs/CURRENT-BASELINE.md` 为准。每次交付前必须按该文件所指向的最新 Actions Run 重新核对，不得沿用本文件中的历史制品链接。
+
+
+## 2026-12-25 最新 CI 与 API Key 用量说明
+
+本节覆盖此前引用的旧 HEAD/旧 Run 收据。当前产品源码与仓库文档位于同一开发分支 `8743249c7855df40e34dc5f1fb55d8cc8c986a52`。
+
+- Run #90 / `51727569445`：Linux 299 tests（298 PASS、0 FAIL、1 Windows 专项 SKIP）；Windows 299 tests（299 PASS、0 FAIL、0 SKIP）。
+- 两平台 SOURCE-MANIFEST 校验 PASS；Windows PowerShell/BAT/Node.js runtime 安装回滚和 ZIP 构建 PASS。
+- 产品 ZIP：95 entries；SHA-256 `4AEEC70C9D2A48A901DA99ECE3C165FF12658CEFF9677323A2C5AFAB62DC55F5`；Artifact digest `sha256:70b219935a9ae142c77742494193e1d85d029aa152903b9ec86f5797190b6d21`。
+- App Server `account.type=apiKey` 被识别为 API Key-only 认证；账号累计 Token 不填充本地线程累计值，明确说明 `account/usage/read` 在 API Key-only 登录下不可用。
+
+真实 Codex Desktop、真实中转站认证继承、真实账号用量、五角色独立线程和目标机安装回滚仍待实机验证。当前保持 TEST-ONLY / Draft。

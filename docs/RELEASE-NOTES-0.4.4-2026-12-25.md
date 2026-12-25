@@ -14,14 +14,14 @@
 
 ## 当前权威 CI
 
-- HEAD：`3b4769c53c44f420af04df06e5e78af9d528772e`
-- Run [#87 / 51727114190](https://github.com/hc1239154642-tech/GPT-/actions/runs/51727114190)
+- HEAD：`8743249c7855df40e34dc5f1fb55d8cc8c986a52`
+- Run [#90 / 51727569445](https://github.com/hc1239154642-tech/GPT-/actions/runs/51727569445)
 - Linux：299 tests，298 PASS、0 FAIL、1 Windows 专项 SKIP；Manifest PASS。
 - Windows：299 tests，299 PASS、0 FAIL、0 SKIP；Manifest PASS。
 - Windows PowerShell 语法检查 10 项 PASS；安装回滚、BAT 路径、MCP 启动器、Node.js 官方运行时校验均 PASS。
-- Windows 构建产品 ZIP：95 entries；SHA-256 `17BFB9F55E6DA24C43EB8FA9CBC841F21CE3EA8137FEB8AE13D1C2E827649282`。
-- Artifact digest：`sha256:51acd2a9ad73efcda5f237f1c355d370d482ca27334968feba282a7e5d108ffa`。
-- [下载 TEST-ONLY 制品](https://github.com/hc1239154642-tech/GPT-/actions/runs/51727114190/artifacts/17825671469)。
+- Windows 构建产品 ZIP：95 entries；SHA-256 `4AEEC70C9D2A48A901DA99ECE3C165FF12658CEFF9677323A2C5AFAB62DC55F5`。
+- Artifact digest：`sha256:70b219935a9ae142c77742494193e1d85d029aa152903b9ec86f5797190b6d21`。
+- [下载 TEST-ONLY 制品](https://github.com/hc1239154642-tech/GPT-/actions/runs/51727569445/artifacts/17825917807)。
 
 ## 尚未完成的真实宿主门禁
 

@@ -10,7 +10,7 @@
 | 冻结来源提交 | `5df2177cbdbcea3cb195ac33c8af64c585de6aa9` |
 | 原始 Batch 2 ZIP | 保留不变 |
 | 产品源码基线 | `b32cf0666eb8c53a4bacf12f0e0dffd633916eec` |
-| 开发分支 HEAD | `3b4769c53c44f420af04df06e5e78af9d528772e` |
+| 开发分支 HEAD | `8743249c7855df40e34dc5f1fb55d8cc8c986a52` |
 | PR | [#1](https://github.com/hc1239154642-tech/GPT-/pull/1)，OPEN / Draft / 未合并 |
 | PR base | `baseline/gca-0.4.4-batch2` |
 | PR head branch | `work/gca-0.4.4-source-extract` |
@@ -20,8 +20,8 @@
 ## 当前 CI 收据
 
 - Workflow：GPT Client Assistant 0.4.4 regression
-- Run [#87 / 51727114190](https://github.com/hc1239154642-tech/GPT-/actions/runs/51727114190)
-- checkout：`3b4769c53c44f420af04df06e5e78af9d528772e`
+- Run [#90 / 51727569445](https://github.com/hc1239154642-tech/GPT-/actions/runs/51727569445)
+- checkout：`8743249c7855df40e34dc5f1fb55d8cc8c986a52`
 - Linux Job：SUCCESS；源码 Manifest PASS；299 tests：298 PASS、0 FAIL、1 Windows 专项 SKIP。
 - Windows Job：SUCCESS；源码 Manifest PASS；299 tests：299 PASS、0 FAIL、0 SKIP。
 - Windows PowerShell 语法检查：10 个脚本 PASS。
@@ -31,11 +31,11 @@
 - Node.js v26.15.1 官方清单、官方 ZIP、SHA-256、解压回读 PASS。
 - EXE 旁置 BAT 启动（中文/空格路径）PASS。
 - Windows ZIP 构建与归档读取校验 PASS；95 entries。
-- ZIP SHA-256：`17BFB9F55E6DA24C43EB8FA9CBC841F21CE3EA8137FEB8AE13D1C2E827649282`。
-- Artifact digest：`sha256:51acd2a9ad73efcda5f237f1c355d370d482ca27334968feba282a7e5d108ffa`。
-- [下载本轮 0.4.4 TEST-ONLY 制品](https://github.com/hc1239154642-tech/GPT-/actions/runs/51727114190/artifacts/17825671469)。
+- 产品 ZIP SHA-256：`4AEEC70C9D2A48A901DA99ECE3C165FF12658CEFF9677323A2C5AFAB62DC55F5`。
+- Artifact digest：`sha256:70b219935a9ae142c77742494193e1d85d029aa152903b9ec86f5797190b6d21`。
+- [下载本轮 0.4.4 TEST-ONLY 制品](https://github.com/hc1239154642-tech/GPT-/actions/runs/51727569445/artifacts/17825917807)。
 
-Artifact 为外层 Actions 下载包；外层包含一个产品 ZIP。外层 SHA-256 为 `51acd2a9...`，内层产品 ZIP SHA-256 为 `17BFB9F55E6DA24C43EB8FA9CBC841F21CE3EA8137FEB8AE13D1C2E827649282`，两者不可混用。下载后已核对外层 1 项、内层 95 项，ZIP CRC 完整性检查通过。
+Artifact 为外层 Actions 下载包；外层包含一个产品 ZIP。Artifact digest 为外层上传制品摘要，产品 ZIP SHA-256 为内层文件哈希，两者不可混用。Run #90 下载回读验证：外层 1 项、内层 95 项，两个 ZIP CRC 完整性检查通过。
 
 ## 本轮新增修复
 

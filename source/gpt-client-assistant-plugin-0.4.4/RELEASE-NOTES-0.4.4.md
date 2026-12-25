@@ -92,3 +92,12 @@
 ## 当前证据索引
 
 本文件中的旧 HEAD、CI 次数、测试数字和 Artifact 摘要仅作为历史记录，不再作为当前验收结论。当前产品源码/包提交、Manifest、Linux/Windows 回归结果、ZIP SHA-256、GitHub Artifact digest 与未关闭的实机门禁，统一以仓库根目录 `docs/CURRENT-BASELINE.md` 为准。每次交付前必须按该文件所指向的最新 Actions Run 重新核对，不得沿用本文件中的历史制品链接。
+
+
+## 2026-12-25 最新修复与构建收据
+
+- API Key-only App Server 认证现在有明确状态识别；账号累计 Token 不可读取时说明 `account/usage/read` 的限制，不以本地线程统计冒充账号用量。
+- Run #90 / `51727569445`：Linux 299 tests（298 PASS、0 FAIL、1 SKIP）；Windows 299 tests（299 PASS、0 FAIL、0 SKIP）。
+- Windows 安装回滚和打包检查 PASS；产品 ZIP 95 entries，SHA-256 `4AEEC70C9D2A48A901DA99ECE3C165FF12658CEFF9677323A2C5AFAB62DC55F5`。
+- Artifact digest：`sha256:70b219935a9ae142c77742494193e1d85d029aa152903b9ec86f5797190b6d21`。
+- 真实 Windows Codex Desktop、真实第三方 API 中转认证继承、App Server 多角色执行和目标机回滚仍未验收；本版本保持 TEST-ONLY / Draft。
