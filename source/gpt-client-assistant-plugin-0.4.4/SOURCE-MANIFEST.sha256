@@ -44,8 +44,8 @@ de77720430505ec3e1adf5d175e15284569fdea393b1f61ac6f57bfc73bd6f26  ./desktop/hand
 e54f5cb632dc034bdf2eaf4f23731545531f0559243e38fca851965894678e3e  ./desktop/handoff-executor.test.mjs
 0ec458c1298ab4ca4a3cf2689e484d5c4392520291eae5ea614036e248af4114  ./desktop/host-adapter.mjs
 6ca2f379521c74415733b5f774748cbe6d11ae128b854b284739aa1203a4ff75  ./desktop/host-adapter.test.mjs
-384958a744b0d9348bc96cfc76fdf4d088248ba95a5c8bdeb4118077f2ea03a1  ./desktop/injector.mjs
-0b3a00d3b616a918f695780df18a5d134220c7e0c84cdac50fa75339115bdd35  ./desktop/injector.test.mjs
+c0806e65f00af24646de64c696cf9e1924f07f2ce40892a5a6458cfde3baa8e8  ./desktop/injector.mjs
+d0881b88a199c8ac9a81c2ebbdebe79de6d921636aa6186b2af1c926898a65b0  ./desktop/injector.test.mjs
 bf2357bcd89ead1ca0425bf2d08dede38427e85e7cdfa26abd54e99a87fdddb6  ./desktop/launch-with-toolbar.ps1
 b74df4a9fd9d3b5dbaa4eb0769f80514d2524d2312db02236568dd93ab4bc18d  ./desktop/orchestration-profile.mjs
 8b55adf08e58836dcc38a00e5f138a351a3bb607057bd99919e3b49a52dec866  ./desktop/packaging/GPT客户端助手.exe
@@ -73,8 +73,8 @@ fbc8f079875816c1f934634f8d3f19e0719186bc16b088c06355e682c8c63e48  ./desktop/pua-
 9d76d2f6f9aedd10de9e985828cc343db1a8a21c9b7fbf1c1dffdb13190e3530  ./desktop/restore-normal.ps1
 cd19884c728f827f95dd899a7b0bf08c1e8f202cec5c57118502d0397cfcfd8e  ./desktop/runtime-tools.mjs
 e393172e52aa0ad875db660e5c23635346ae6b582b3e6b27f9e6546ca8bc017f  ./desktop/runtime-tools.test.mjs
-f4f093e953a599008a6d38a89f661345c47849c85145c186c183a78203fab4bb  ./desktop/runtime.mjs
-e9aca9ee82f3f50257688c75ab19f8507f0c04b1d158a0647441e355ce34eaac  ./desktop/runtime.test.mjs
+e1dc83a37e5d010a82a87683ef1de304fdb725cec08cca88e913d7626197660f  ./desktop/runtime.mjs
+083dd993219cf78ca82f894ce3ddc5f0a3d126ee7921c65c6f7432c73ae4fc44  ./desktop/runtime.test.mjs
 c89a23c36072f7b8168556a8bfdf9cbe257a2962208c6ce80afdfa83f49c654a  ./desktop/team-dispatch-prompts.mjs
 1f484096e4ee3ae478d61feb43e032c6fc6020648569f82d4fd8847c7f528960  ./desktop/team-dispatch-prompts.test.mjs
 935c7681d08eec707f49fabab9e01944c17e783c826ade321b2d54dc9f3507b7  ./desktop/team-dispatch-workflow.mjs

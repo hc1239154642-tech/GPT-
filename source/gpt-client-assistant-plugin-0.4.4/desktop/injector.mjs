@@ -516,13 +516,20 @@ export function installToolbar(actionsConfig, runtimeState = null, buildPuaPromp
           && hostMetric.value !== null && typeof hostMetric.value !== "undefined") {
         return formatMetric({ ...hostMetric, scope: hostMetric.scope || "账号累计用量" });
       }
+      const appServerAuthMode = state.host?.appServer?.authMode?.value;
+      const appServerObservedAt = state.host?.appServer?.authMode?.observedAt
+        || state.host?.appServer?.errors?.observedAt
+        || null;
+      const apiKeyOnly = appServerAuthMode === "apikey";
       return {
         value: null,
         status: "unavailable",
-        source: "Codex App Server 账号累计用量未读取",
+        source: "Codex App Server · account/usage/read",
         scope: "账号级累计用量",
-        observedAt: hostMetric?.observedAt || null,
-        detail: "不以本地线程累计 Token 替代账号累计用量"
+        observedAt: hostMetric?.observedAt || appServerObservedAt,
+        detail: apiKeyOnly
+          ? "当前使用 API Key 认证；Codex App Server 的账号累计用量接口不支持 API-key-only 登录，因此不可读取。"
+          : "账号累计用量接口未返回可用数据；不以本地线程累计 Token 替代。"
       };
     }
     if (hostMetric?.status === "observed" && hostMetric.value !== null && typeof hostMetric.value !== "undefined") {

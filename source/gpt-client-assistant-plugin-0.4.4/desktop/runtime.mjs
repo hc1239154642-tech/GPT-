@@ -1481,7 +1481,10 @@ export class AssistantRuntime {
       setObservable(appServer.connection, connected ? true : null, source, observedAt);
       setObservable(appServer.commandSource, typeof snapshot.commandSource === "string" ? snapshot.commandSource : null, source, observedAt);
       setObservable(appServer.version, connected && typeof snapshot.version === "string" ? snapshot.version : null, source, observedAt);
-      setObservable(appServer.authMode, connected && typeof account.authMode === "string" ? account.authMode : null, source, observedAt);
+      const authMode = typeof account.authMode === "string"
+        ? account.authMode
+        : account.type === "apiKey" ? "apikey" : null;
+      setObservable(appServer.authMode, connected ? authMode : null, source, observedAt);
       if (snapshot.providerConfig && typeof snapshot.providerConfig === "object" && !Array.isArray(snapshot.providerConfig)) {
         setObservable(appServer.providerConfig, snapshot.providerConfig, "codex-config", observedAt);
       }

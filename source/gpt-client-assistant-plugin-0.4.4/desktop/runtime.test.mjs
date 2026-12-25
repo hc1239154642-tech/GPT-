@@ -1932,6 +1932,20 @@ test("team dispatch claims a shared dynamic report and records same-session role
   assert.equal(finished.team.roles.find((role) => role.id === "planner").dispatch.status, "delivered");
 });
 
+test("API-key-only App Server authentication is identified without fabricating account usage", async (t) => {
+  const { runtime } = await createHarness(t);
+  const state = await runtime.recordAppServerSnapshot({
+    connection: "connected",
+    account: { type: "apiKey" },
+    usage: null,
+    errors: { usage: "account usage is unavailable for API-key-only authentication" }
+  });
+  assert.equal(state.host.appServer.authMode.value, "apikey");
+  assert.equal(state.host.appServer.authMode.source, "codex-app-server");
+  assert.equal(state.host.metrics.tokenUsage.value, null);
+  assert.equal(state.host.metrics.tokenUsage.status, "observed");
+});
+
 test("Codex App Server snapshots persist provenance and clear stale account metrics on disconnect", async (t) => {
   const { runtime } = await createHarness(t);
   const connected = await runtime.recordAppServerSnapshot({

@@ -1084,6 +1084,32 @@ test("runtime-shaped local state renders wrapped controls and host token telemet
   });
 });
 
+test("account token usage explains the API-key-only App Server limitation", () => {
+  withFakeDom((document) => {
+    installToolbar(baseConfig, {
+      task: { status: "idle" },
+      host: {
+        metrics: {
+          tokenUsage: { value: null, status: "unavailable", source: "codex-app-server", observedAt: "2026-12-25T03:00:00.000Z" }
+        },
+        appServer: {
+          authMode: { value: "apikey", status: "observed", source: "codex-app-server", observedAt: "2026-12-25T03:00:00.000Z" },
+          errors: { value: { usage: "account usage endpoint unavailable" }, status: "observed", source: "codex-app-server", observedAt: "2026-12-25T03:00:00.000Z" }
+        }
+      },
+      controls: {},
+      team: { roles: [] }
+    });
+    const toolbar = document.getElementById("gpt-client-assistant-toolbar-root");
+    const row = toolbar.__gcaUi.metricRefs.tokenUsage;
+    assert.equal(row.valueElement.textContent, "不可读取");
+    assert.match(row.sourceElement.textContent, /account\/usage\/read/);
+    assert.match(row.sourceElement.textContent, /API Key 认证/);
+    assert.match(row.sourceElement.textContent, /不支持 API-key-only 登录/);
+    assert.match(row.sourceElement.textContent, /2026/);
+  });
+});
+
 test("live metrics expose their source, session scope, and observation time", () => {
   withFakeDom((document) => {
     installToolbar(baseConfig, {
