@@ -3,16 +3,20 @@ on:
   push:
     branches:
       - work/gca-0.4.4-source-extract
+  pull_request:
+    branches:
+      - main
+    types: [opened, synchronize, reopened]
 permissions:
   contents: write
+  pull-requests: read
 jobs:
   expand:
-    if: "!contains(github.event.head_commit.message, '[source-expanded]')"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref }}
+          ref: ${{ github.event.pull_request.head.ref || github.ref }}
           fetch-depth: 0
       - name: Safely extract source archive
         run: |
@@ -44,7 +48,23 @@ jobs:
                               dst.write(chunk)
           print(f"Extracted {sum(1 for p in destination.rglob('*') if p.is_file())} files")
           PY
-      - name: Commit expanded source tree
+      - name: Commit expanded source tree to PR branch
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add source
+          if git diff --cached --quiet; then
+            echo "No source files to commit"
+          else
+            git commit -m "chore: expand 0.4.4 source archive [source-expanded]"
+            git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${HEAD_REF}"
+          fi
+      - name: Commit expanded source tree on push branch
+        if: github.event_name == 'push'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
