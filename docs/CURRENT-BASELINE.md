@@ -10,7 +10,7 @@
 | 默认分支 | `main`（未修改） |
 | Batch 2 来源提交 | `5df2177cbdbcea3cb195ac33c8af64c585de6aa9` |
 | 产品源码原始基线 | `b32cf0666eb8c53a4bacf12f0e0dffd633916eec` |
-| 最新产品源码/测试提交 | `c5bfeda74bfbffc47a05e451e69e92646b10da8d` |
+| 最新产品源码/测试提交 | `51d337c4777ce555e4ddafc9d18d48272f080cfd` |
 | 开发分支 | `work/gca-0.4.4-source-extract` |
 | PR | [#1](https://github.com/hc1239154642-tech/GPT-/pull/1) |
 | PR base | `baseline/gca-0.4.4-batch2` |
@@ -21,29 +21,29 @@
 ## 最新完整自动化证据
 
 - Workflow：GPT Client Assistant 0.4.4 regression
-- Run：[#181 / 51775062671](https://github.com/hc1239154642-tech/GPT-/actions/runs/51775062671)
-- checkout HEAD：`cafd87ed8e4c2c024da500b8c4520328d53cc6cc`
+- Run：[#229 / 51797656037](https://github.com/hc1239154642-tech/GPT-/actions/runs/51797656037)
+- checkout HEAD：`51d337c4777ce555e4ddafc9d18d48272f080cfd`
 - Linux 与 Windows 两个 Job 均 SUCCESS；两个 Job 均实际分配 Runner 并执行全部必需步骤。
 
 | 检查 | 结果 |
 |---|---|
 | Linux 源码 Manifest | PASS |
-| Linux Node 全量回归（Node 24） | 320 项：319 PASS、0 FAIL、1 Windows 专项 SKIP |
+| Linux Node 全量回归（Node 24） | 332 项：331 PASS、0 FAIL、1 Windows 专项 SKIP |
 | Windows 源码 Manifest | PASS |
-| Windows Node 全量回归（Node 24） | PASS |
-| Windows Node 全量回归（Node 26.15.1） | PASS |
+| Windows Node 全量回归（Node 24） | 332 PASS、0 FAIL、0 SKIP |
+| Windows Node 全量回归（Node 26.15.1） | 332 PASS、0 FAIL、0 SKIP |
 | Windows PowerShell / BAT / MCP launcher / runtime rollback | PASS |
 | Windows 单层分发构建与 Artifact 上传 | PASS |
 
 ## 当前 TEST-ONLY 制品
 
 - Artifact：`gpt-client-assistant-plugin-0.4.4-fixed-single-layer`
-- [下载最新 0.4.4 单层 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51775062671/artifacts/17844403304)
-- Artifact ID：`17844403304`
-- Artifact ZIP 大小：347,582 bytes
-- Artifact ZIP SHA-256 / GitHub digest：`a9bfee6ae956bfeb688a8aecf3cfa1de4e9a4b7d759cbdb443e2869fdb4262d6`
-- 下载后实际读取核验：104 个 ZIP entries；根目录 23 项；CRC 全部通过；嵌套 ZIP=0。
-- 产品包内 `SOURCE-MANIFEST.sha256` 有 96 个条目，逐项回读校验无缺失、无哈希差异；菜单 UI 版本为 `0.4.4-feature-center-5`。
+- [下载最新 0.4.4 单层 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51797656037/artifacts/17853546027)
+- Artifact ID：`17853546027`
+- Artifact ZIP 大小：359,855 bytes
+- Artifact ZIP SHA-256 / GitHub digest：`99fcfe22fb97832ff916568beb07c223eb474cb3bab7192dbd579d1d04d50fa8`
+- 下载后实际读取核验：106 个 ZIP entries；根目录 23 项；CRC 全部通过；嵌套 ZIP=0。
+- 产品包内 `SOURCE-MANIFEST.sha256` 有 98 个条目，逐项回读校验无缺失、无哈希差异；菜单 UI 版本为 `0.4.4-feature-center-5`。
 - Artifact 创建时间：2026-12-25 11:06 UTC；预计过期：2027-01-08 11:06 UTC。
 
 该 Artifact ZIP 本身就是可直接使用的单层分发结构：安装入口和资源直接位于 ZIP 根目录，无需再解开内层产品 ZIP。
@@ -224,3 +224,13 @@ GitHub CI 使用自动化测试和模拟 App Server，不能代替目标机器�
 - [下载当前 PR HEAD 单层 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51779253184/artifacts/17846332996)。
 
 本节之后若仅更新根目录动态基线/证据文档，不改变产品源码子树；真实 Windows Codex Desktop/App Server 连接与数据一致性仍必须由目标机安装后确认，不得用 Run #207 代替。
+
+## 2026-12-25 多 Provider 历史配置与模型发现
+
+- 新增 `desktop/codex-provider-manager.mjs`：合并读取 Codex `config.toml` 中多个 Provider 与本机 `gca-provider-profiles.json` 历史记录（最多 50 条）。
+- 模型/权限面板可新增 Provider 配置、保存当前配置到历史、选择历史配置切换；切换通过原子更新 Codex `config.toml` 的 `model_provider`、模型及对应 Provider section，保留其他 Provider 配置。
+- 历史只保存 Provider ID/名称/Base URL/环境变量名称/Responses 协议/默认模型/可选 usage URL；不保存 API Key、静态 Header、URL 查询参数。切换后 Codex Desktop 可能需重启以重新加载配置和环境变量。
+- 新增只读 `GET /models` 探测，区分缺少密钥、鉴权拒绝、端点不支持、限流、超时、网络错误和无模型返回；模型列出不代表已验证可调用。`usage_url` 目前只记录元数据，不声称已实现通用 Usage/Billing 接口。
+- Run #229（`51797656037`）对应当前产品 HEAD：Linux 332 项（331 PASS、0 FAIL、1 Windows-only SKIP）；Windows Node 24 与 Node 26.15.1 各 332 PASS、0 FAIL、0 SKIP；Windows 安装/回滚、单层 ZIP 构建及 Artifact 上传均 PASS。
+- TEST-ONLY Artifact `17853546027`：359,855 bytes，SHA-256 `99fcfe22fb97832ff916568beb07c223eb474cb3bab7192dbd579d1d04d50fa8`；106 ZIP entries、23 个根目录文件、CRC PASS、嵌套 ZIP=0、98 项 Manifest 全匹配。
+- 真实用户 Windows 环境的 Provider 切换、API Key 环境变量继承、实际 `/models` 返回和 Responses/SSE/Tools 兼容性仍 NOT_RUN；不得把 CI Mock 当作真实中转站验收。
