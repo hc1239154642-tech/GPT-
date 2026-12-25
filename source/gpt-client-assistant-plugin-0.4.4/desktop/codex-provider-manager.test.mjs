@@ -25,3 +25,24 @@ test("provider profile validation rejects unsafe IDs and credential URLs", async
  await assert.rejects(saveProviderProfile({ providerId: "bad id", baseUrl: "https://example.com/v1" }), /INVALID_PROVIDER_ID/);
  await assert.rejects(saveProviderProfile({ providerId: "relay", baseUrl: "https://user:pass@example.com/v1" }), /INVALID_PROVIDER_PROFILE/);
 });
+test("provider activation can create the first config file from saved history", async () => {
+ const homeDir = await mkdtemp(path.join(os.tmpdir(), "gca-provider-first-")); const env = { CODEX_HOME: homeDir };
+ try {
+  await saveProviderProfile({ providerId: "relayFirst", name: "First Relay", baseUrl: "https://first.example/v1", envKeyName: "FIRST_KEY", wireApi: "responses", model: "first-model" }, { env });
+  const result = await activateProviderProfile("relayFirst", { env });
+  assert.equal(result.activeProviderId, "relayFirst");
+  const config = await readFile(path.join(homeDir, "config.toml"), "utf8");
+  assert.match(config, /model_provider = "relayFirst"/); assert.match(config, /\[model_providers\.relayFirst\]/);
+ } finally { await rm(homeDir, { recursive: true, force: true }); }
+});
+test("model discovery maps auth, rate-limit and malformed JSON responses without leaking secrets", async () => {
+ const profile = { providerId: "relay", name: "Relay", baseUrl: "https://relay.example/v1", envKeyName: "RELAY_KEY", wireApi: "responses" };
+ let request;
+ const ok = await probeProviderModels({ profile, env: { RELAY_KEY: "do-not-return" }, fetchImpl: async (url, options) => { request = { url, authorization: options.headers.Authorization }; return { ok: true, json: async () => ({ data: [{ id: "model-x" }] }) }; } });
+ assert.equal(request.url, "https://relay.example/v1/models"); assert.equal(request.authorization, "Bearer do-not-return"); assert.equal(ok.status, "listed");
+ for (const [status, expected] of [[401, "auth-denied"], [403, "auth-denied"], [429, "rate-limited"], [500, "http-error"]]) {
+  const result = await probeProviderModels({ profile, env: { RELAY_KEY: "do-not-return" }, fetchImpl: async () => ({ ok: false, status }) }); assert.equal(result.status, expected); assert.doesNotMatch(JSON.stringify(result), /do-not-return/);
+ }
+ const malformed = await probeProviderModels({ profile, env: { RELAY_KEY: "do-not-return" }, fetchImpl: async () => ({ ok: true, json: async () => { throw new SyntaxError("bad json"); } }) });
+ assert.equal(malformed.status, "malformed-response"); assert.doesNotMatch(JSON.stringify(malformed), /do-not-return|bad json/);
+});
