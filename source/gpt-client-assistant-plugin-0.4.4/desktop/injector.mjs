@@ -2893,16 +2893,36 @@ Token 用量回执：${usage}`;
     };
     ui.featuresEnabledCheckbox.checked = globalFeaturesEnabled;
     for (const [feature, checkbox] of Object.entries(ui.featureToggles)) {
-      checkbox.checked = unwrap(state.controls?.features?.[feature], true) !== false;
-      checkbox.disabled = !globalFeaturesEnabled;
+      const configuredEnabled = unwrap(state.controls?.features?.[feature], true) !== false;
+      const effectiveEnabled = globalFeaturesEnabled && configuredEnabled;
+      checkbox.checked = configuredEnabled;
+      // The master switch controls execution, not whether users may configure
+      // individual feature preferences while the master switch is off.
+      checkbox.disabled = false;
+      checkbox.setAttribute("data-feature-enabled", String(effectiveEnabled));
+      checkbox.setAttribute("aria-disabled", "false");
+      const row = checkbox.parentElement;
+      row?.setAttribute?.("data-feature-enabled", String(effectiveEnabled));
     }
-    ui.selectSessionButton.disabled = !featureEnabled("monitor");
-    ui.monitorButton.disabled = !featureEnabled("monitor");
-    ui.primaryTeamButton.disabled = !featureEnabled("team");
-    ui.handoffButton.disabled = !featureEnabled("handoff");
-    ui.memoryButton.disabled = !featureEnabled("memory");
-    ui.puaButton.disabled = !featureEnabled("pua");
-    ui.complexity.disabled = !globalFeaturesEnabled;
+    const syncFeatureMenuButton = (button, feature) => {
+      if (!button) return;
+      const enabled = featureEnabled(feature);
+      button.disabled = !enabled;
+      button.setAttribute("data-feature-id", feature);
+      button.setAttribute("data-feature-enabled", String(enabled));
+      button.setAttribute("aria-disabled", String(!enabled));
+      const baseTitle = button.getAttribute("data-feature-base-title")
+        || String(button.title || button.textContent || "").replace(/（功能已关闭）$/, "");
+      button.setAttribute("data-feature-base-title", baseTitle);
+      button.title = enabled ? baseTitle : `${baseTitle}（功能已关闭）`;
+    };
+    syncFeatureMenuButton(ui.selectSessionButton, "monitor");
+    syncFeatureMenuButton(ui.monitorButton, "monitor");
+    syncFeatureMenuButton(ui.primaryTeamButton, "team");
+    syncFeatureMenuButton(ui.handoffButton, "handoff");
+    syncFeatureMenuButton(ui.memoryButton, "memory");
+    syncFeatureMenuButton(ui.puaButton, "pua");
+    ui.complexity.disabled = !featureEnabled("pua");
     ui.puaModuleSelect.disabled = !featureEnabled("pua");
     ui.puaEnabledCheckbox.checked = unwrap(state.controls?.puaEnabled, false) === true;
     ui.puaEnabledCheckbox.disabled = !featureEnabled("pua");
