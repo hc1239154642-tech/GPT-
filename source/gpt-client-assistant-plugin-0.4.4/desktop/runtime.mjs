@@ -85,6 +85,7 @@ function makeInitialState(now) {
         pendingItems: [],
         evidence: null
       },
+      dynamicReportHistory: [],
       dynamicReport: {
         taskId: null,
         generatedAt: null,
@@ -440,7 +441,23 @@ function progressEvidenceItems(items, progress) {
 function refreshDynamicReport(state, now) {
   const task = state.task;
   const progress = task.progress || {};
+  const previousReport = task.dynamicReport;
+  const history = Array.isArray(task.dynamicReportHistory) ? task.dynamicReportHistory : [];
+  if (previousReport?.generatedAt) {
+    history.push({
+      revision: Number.isInteger(previousReport.revision) ? previousReport.revision : Math.max(0, history.length),
+      generatedAt: previousReport.generatedAt,
+      status: previousReport.status || "unknown",
+      source: previousReport.source || "local-runtime",
+      snapshot: clone(previousReport)
+    });
+  }
+  task.dynamicReportHistory = history.slice(-30);
   task.dynamicReport = {
+    revision: (Number.isInteger(previousReport?.revision) ? previousReport.revision : 0) + 1,
+    previousGeneratedAt: previousReport?.generatedAt || null,
+    source: "local-runtime",
+    historyCount: task.dynamicReportHistory.length,
     taskId: task.taskId || null,
     generatedAt: timestamp(now),
     objective: task.objective || "",
@@ -470,7 +487,6 @@ function refreshDynamicReport(state, now) {
 }
 
 function createReport(state, now) {
-  refreshDynamicReport(state, now);
   if (["creation-pending", "creation-unverified", "failed", "created-undelivered", "delivered"].includes(state.handoff.status)) return;
   const objective = state.task.objective.trim();
   const reasons = state.task.retryReasons.filter((record) => record.reason.trim());
@@ -2454,6 +2470,10 @@ export class AssistantRuntime {
               }
             }
           }
+        }
+        if (state.task && !Array.isArray(state.task.dynamicReportHistory)) {
+          state.task.dynamicReportHistory = [];
+          stateMigrated = true;
         }
         if (state.task && !Object.hasOwn(state.task, "selectedSessionId")) {
           state.task.selectedSessionId = null;

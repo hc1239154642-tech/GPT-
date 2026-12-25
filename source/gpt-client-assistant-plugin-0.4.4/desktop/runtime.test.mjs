@@ -828,6 +828,16 @@ test("dynamic report preserves progress provenance, inspection counts, retry evi
   assert.equal(report.retryReasons.at(-1).source, "host-observation");
   assert.ok(report.generatedAt);
   assert.equal(report.nextAction, "等待当前会话续发结果回执");
+  assert.equal(report.revision, 3);
+  assert.equal(report.source, "local-runtime");
+  assert.equal(report.historyCount, 2);
+  assert.equal(state.task.dynamicReportHistory.length, 2);
+  assert.equal(state.task.dynamicReportHistory.at(-1).revision, 2);
+  assert.equal(state.task.dynamicReportHistory.at(-1).snapshot.status, "running");
+  assert.ok(state.task.dynamicReportHistory.at(-1).generatedAt);
+  const historyCount = state.task.dynamicReportHistory.length;
+  const readOnlySnapshot = await runtime.snapshot();
+  assert.equal(readOnlySnapshot.task.dynamicReportHistory.length, historyCount, "read-only snapshots do not create report versions");
 });
 
 test("three evidence-backed ineffective retries generate a local report without claiming delivery", async (t) => {
