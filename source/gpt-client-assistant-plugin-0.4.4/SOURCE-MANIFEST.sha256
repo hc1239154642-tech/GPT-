@@ -18,7 +18,7 @@
 318d806eb7160904f24c1a8ef219cc1573183179c7a8af767839524b78e33c8e  ./desktop/packaging/恢复官方客户端.bat
 c804c80fe04adb2ab1895e1f98916efd23e9299433c4f4699a246b638ec435d7  ./desktop/host-adapter.test.mjs
 34cbc17d1a0a360bbb9459af8f6ea71d6bf2348bf4fa9389b23f761ab99dd423  ./desktop/packaging/配置与诊断.bat
-7bbb4b6e7ed79056c2eb28b54b6fcb0810a5d39e49648dd7e4a6f3042ce5d561  ./desktop/codex-local-telemetry.test.mjs
+ba0f19253c0761ffe8cc93d2d8b8a285f39e1f522872c919417ac8ea5a8cae2c  ./desktop/codex-local-telemetry.test.mjs
 359b9e25b2cd43d4216be122d72f9ef485739d418bc1e61198275511b2d993e9  ./desktop/command-feedback.mjs
 39b903f51fed7470ed64aa0129fb4eee3fbef66253cb5c1aa2f3a092ba8811bc  ./CONTEXT-QUALITY-SECURITY-TOOL-EXECUTION-0.4.4.md
 3da5d913775e681a9b144d81a60071e9291535907d20690f35508e7602e81a4a  ./plugin.json
@@ -32,7 +32,7 @@ e5a7d8889c993c7b0bae9f6573e954af66237896ef72fb7558d051d8ecdbe706  ./desktop/inje
 5b38481056205986564a2d8d32b4591f108b5bdab5c202321b74404986cba3df  ./desktop/packaging/build-launcher.ps1
 5ccbfce2fd88364ff154200a1afe7c98bfc9ab9f972170e7b0144f0d74efe8dd  ./desktop/packaging/uninstall.ps1
 5fe261d9eb8574fbd7a2f6edbb3a2920a17da36ce745d2282803cdf1c7f59601  ./CODEX-PROVIDER-COMPATIBILITY.md
-8e898885f3eaa0dd21449a4a602a4617507ffe76a2b556d153619a0235094721  ./desktop/codex-local-telemetry.mjs
+374ce0752a372ba4e431d5d6a1b1874728e2c3bf34b0ee3e7bf958a0765613b3  ./desktop/codex-local-telemetry.mjs
 6d3d98d37a9850146dae907eafc669d2a8ba8cf95c341f94957ca0d63a288b58  ./skills/gpt-client-assistant/references/host-capabilities.md
 70dbf3a10be60c96f128ae2b2b45dd1a396e2548405744e607353cdb4e8ca75e  ./RELEASE-NOTES-0.4.4.md
 7126ca088ee698623a049386c52caa3764ed95690c018f56fb729d38bef93b1a  ./desktop/packaging/mcp-server.bat
