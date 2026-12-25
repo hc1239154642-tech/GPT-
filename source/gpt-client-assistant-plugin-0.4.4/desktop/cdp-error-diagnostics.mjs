@@ -10,7 +10,7 @@ export function safeErrorSummary(error) {
   const name = String(error?.name || "Error").replace(/[^a-z\d_-]/gi, "").slice(0, 40) || "Error";
   const message = String(error instanceof Error ? error.message : error || "unknown")
     .split(/[\r\n]/, 1)[0]
-    .replace(/(?:https?|wss?):\/\/[^\s"'\x60]+/gi, "[endpoint]")
+    .replace(/(?:https?|wss?|app):\/\/[^\s"'\x60]+/gi, "[endpoint]")
     .replace(/\b[A-Z]:\\[^\s"'\x60]+/gi, "[path]")
     .replace(/(?:^|\s)\\\\[^\\\s]+\\[^\s"'\x60]+/g, " [path]")
     .replace(/\b[0-9a-f]{8}-[0-9a-f-]{27,}\b/gi, "[id]")
