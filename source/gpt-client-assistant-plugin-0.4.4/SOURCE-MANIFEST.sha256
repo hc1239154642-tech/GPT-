@@ -20,7 +20,7 @@
 359b9e25b2cd43d4216be122d72f9ef485739d418bc1e61198275511b2d993e9  ./desktop/command-feedback.mjs
 39b903f51fed7470ed64aa0129fb4eee3fbef66253cb5c1aa2f3a092ba8811bc  ./CONTEXT-QUALITY-SECURITY-TOOL-EXECUTION-0.4.4.md
 3da5d913775e681a9b144d81a60071e9291535907d20690f35508e7602e81a4a  ./plugin.json
-ea0b5ec9c30df7aa09a1a39e54ba13cb67ea276e0e894c18f8bc4fc525cf5107  ./desktop/cdp-error-diagnostics.mjs
+49a55f9ba8b29000ca89f644efcd55ef2fac4d1caa4a543d65b7171f05b629e5  ./desktop/cdp-error-diagnostics.mjs
 01e44c8510b7a842b71cc85d52df44d480534221ae345f0878a72a83b2a69bbe  ./desktop/cdp-error-diagnostics.test.mjs
 43f731b97b8caf511fd0763912c595439145b14784228e5ec737d5b59d9737db  ./desktop/cdp-endpoint.mjs
 47d5bd674d3d2d16f1c31df77a6d3653ca5571b2277058d4e58db54d3a60adef  ./skills/gpt-client-assistant/agents/openai.yaml
