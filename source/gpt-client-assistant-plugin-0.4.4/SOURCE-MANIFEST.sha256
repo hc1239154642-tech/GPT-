@@ -22,8 +22,8 @@ d4e51c40b7fd09728bebb502e2cb8ea3149e5a35cd2a21159dc54565953e587e  ./desktop/acti
 7ad5ec7856c6f4cc8d9ff1f1000f0a9c9f65b544c8af2643e59e26cb3dd6bfa6  ./desktop/cdp-retry-adapter.test.mjs
 f69697a0cc5703b6a7bcb886436e8aefb3ffe8a4010066762a9353405cfba8c0  ./desktop/cdp-team-dispatch-adapter.mjs
 8deed48a6ac0b48f63b7341427bc4e05a0c68846c9553f8da2db53b5964422bf  ./desktop/cdp-team-dispatch-adapter.test.mjs
-01e0c703228b61e012ddda2de416bb88a0434b757fd316587077bf5f82dbfaca  ./desktop/codex-app-server.mjs
-bc1e2028f643165ee7059492810c12ee5ab80379e5638328fce61015e085c907  ./desktop/codex-app-server.test.mjs
+c3e0c9d1b6975567e23fd1352f84de09e4d2c9c978ca5b747cf9fd3a6c21d5e7  ./desktop/codex-app-server.mjs
+b30f610bb1b1fac95736d664fed7774976f426b3d8cbff65e05c81d83e7f969e  ./desktop/codex-app-server.test.mjs
 149dd53408c966adafdc1217a70128ea302a3b1bb37e194499fa1a8ffb76dd52  ./desktop/codex-local-telemetry.mjs
 63fb87def257beb0c4d01c0ba09e3b8e04839d6764930168e102b7e62a2d03ef  ./desktop/codex-local-telemetry.test.mjs
 ed0f02293c11d3134d962fb2a24fc8e96f45ef20581970fca220b522e8130490  ./desktop/codex-provider-config.mjs
@@ -42,8 +42,8 @@ df9284b8de85136eaa3e68a187c9c67e0f44f8719be3196efdb8ff76f65d6b84  ./desktop/hand
 de77720430505ec3e1adf5d175e15284569fdea393b1f61ac6f57bfc73bd6f26  ./desktop/handoff-dom.test.mjs
 4d0e8dd0aa84c59d608ee52275394620c38f521fe4ee71c5ff33c87f96e32d34  ./desktop/handoff-executor.mjs
 e54f5cb632dc034bdf2eaf4f23731545531f0559243e38fca851965894678e3e  ./desktop/handoff-executor.test.mjs
-45cee88b514c16891be9b73a5564ffdd380bd62fc77d7c6cf9035424e0b3875a  ./desktop/host-adapter.mjs
-4f821c4bad17d374a33878638ffe5fd5e8300be95ceea1c4699b4429ecc3d96b  ./desktop/host-adapter.test.mjs
+88a8a2256aff5af6fd0424d44ee90f8ad8425db957a7a42e97c3d0b177ae5132  ./desktop/host-adapter.mjs
+2aa704bcde7dc5924674e7900829967e3aca45ba3dd8d27f57b4480c499c73d9  ./desktop/host-adapter.test.mjs
 adc56c9952663a722f4c80598a866dc60cf36952703c495fc1e2f899121b204a  ./desktop/injector.mjs
 7e60cb6a4315bcf4a5d7cb19272b9f70284a90e14fe92912aa8d40c5da90e877  ./desktop/injector.test.mjs
 bf2357bcd89ead1ca0425bf2d08dede38427e85e7cdfa26abd54e99a87fdddb6  ./desktop/launch-with-toolbar.ps1
@@ -79,7 +79,7 @@ c89a23c36072f7b8168556a8bfdf9cbe257a2962208c6ce80afdfa83f49c654a  ./desktop/team
 1f484096e4ee3ae478d61feb43e032c6fc6020648569f82d4fd8847c7f528960  ./desktop/team-dispatch-prompts.test.mjs
 935c7681d08eec707f49fabab9e01944c17e783c826ade321b2d54dc9f3507b7  ./desktop/team-dispatch-workflow.mjs
 b0c20ca1a779fa703f8b5299ce94c29ebed966cdd58828a94d84c83ebc219768  ./desktop/team-dispatch-workflow.test.mjs
-65b19abc5814d0f111e9e497d9a29a828c761129620a03a0be442a29c0523ba0  ./desktop/toolbar-agent.mjs
+aebd2dd20a3fac581b6d9549cf693499de84e8da267f90bda2186d458e9012fe  ./desktop/toolbar-agent.mjs
 f5588bb2ffdd2c95708ee334ee11ee52da758e3b32e596dca340fb83246a4715  ./desktop/toolbar-layout-reference.html
 8088b2cf1b6691aa967ef7edef9a2e242c90499527f74f099778b7995fda22cc  ./mcp.json
 3da5d913775e681a9b144d81a60071e9291535907d20690f35508e7602e81a4a  ./plugin.json
