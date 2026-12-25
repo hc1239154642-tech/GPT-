@@ -1,0 +1,29 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "gpt-client-assistant",
+  "version": "0.4.4",
+  "description": "通过 Codex App Server 读取可核验账号与线程状态，并以真实独立线程回执执行团队任务；ChatGPT 页面观察与本地运行状态明确区分。",
+  "author": {
+    "name": "Local GPT Client Assistant"
+  },
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "GPT 客户端助手",
+        "shortDescription": "实时状态、独立线程团队与诊断",
+        "longDescription": "提供真实来源标注的 ChatGPT/Codex 页面只读观察、本机 Codex App Server 账号/额度/Token/线程数据、五角色独立线程团队执行、阶段门控、角色报告、巡检与证据交接。团队任务通过 thread/turn 身份和 turn/completed 回执确认执行，不把本地角色配置或共享简报当成在线 Agent。Codex App Server 需要本机已安装并登录 Codex CLI；该接口不等同于 ChatGPT 网页或桌面前台会话，页面路由无法匹配时明确显示未关联。无真实来源的数据保持不可读取。Windows 工具条只访问受支持的本机 CDP 页面，不读取会话正文。",
+        "developerName": "Local GPT Client Assistant",
+        "category": "Productivity",
+        "capabilities": [
+          "Interactive"
+        ],
+        "composerIcon": "./assets/composer-icon.svg",
+        "defaultPrompt": [
+          "用 $gpt-client-assistant 每 5 分钟巡检一次、最长 1200 分钟。只在收到明确完成标记时停止，并记录漏检。",
+          "用 $gpt-client-assistant 在连续 3 次重试无效后，将最近一份有效报告交接到新对话继续执行。",
+          "用 $gpt-client-assistant 核验会话 ID 和宿主实际提供的实时状态，标出未接入的指标、模型参数与权限。"
+        ]
+      }
+    }
+  }
+}

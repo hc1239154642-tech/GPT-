@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="GPT Client Assistant">
+  <rect x="4" y="4" width="88" height="88" rx="26" fill="#3268EA"/>
+  <path d="M25 28.5A8.5 8.5 0 0 1 33.5 20h30A8.5 8.5 0 0 1 72 28.5v21a8.5 8.5 0 0 1-8.5 8.5H46l-13 10v-10a8.5 8.5 0 0 1-8-8.5v-21Z" fill="#fff"/>
+  <path d="M39 39h19M39 47h12" fill="none" stroke="#3268EA" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="66" cy="68" r="11" fill="#78E0B3"/>
+  <path d="m61 68 3.2 3.2L71 64" fill="none" stroke="#145B43" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
