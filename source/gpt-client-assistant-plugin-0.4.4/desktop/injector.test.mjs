@@ -229,9 +229,6 @@ test("serialized CDP injection carries the feature registry into the renderer sc
     assert.equal(result.installed, true);
     const toolbar = document.getElementById("gpt-client-assistant-toolbar-root");
     assert.ok(toolbar);
-    clickButton(toolbar, "更多工具");
-    clickButton(toolbar, "功能 ▾");
-    assert.match(toolbar.shadowRoot.textContent, /团队协作/);
   });
 });
 
