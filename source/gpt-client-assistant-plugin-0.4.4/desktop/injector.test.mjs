@@ -325,9 +325,15 @@ test("status panel ignores heartbeat-only refreshes and preserves expanded secti
       firstDetails.open = true;
       ui.panelBody.scrollTop = 120;
       const firstSection = ui.panelBody.children[2];
+      ui.panelDrag = { panelName: "status" };
+      ui.panel.style.left = "222px";
+      ui.panel.style.top = "333px";
 
       now += 2500;
       installToolbar(baseConfig, initialState);
+      assert.equal(ui.panel.style.left, "222px", "heartbeat must not snap an actively dragged panel to its saved position");
+      assert.equal(ui.panel.style.top, "333px", "heartbeat must not snap an actively dragged panel vertically");
+      ui.panelDrag = null;
       assert.equal(ui.panelBody.children[2], firstSection, "heartbeat-only refresh must not replace panel content");
       assert.equal(findDetails(), firstDetails, "heartbeat-only refresh must keep the same details node");
       assert.equal(firstDetails.open, true);

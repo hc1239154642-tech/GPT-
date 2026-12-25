@@ -1753,11 +1753,11 @@ Token 用量回执：${usage}`;
       } : undefined,
       appearance: name === "appearance" ? uiAppearanceSignature(state) : undefined
     };
-    try { return JSON.stringify(signatureValue); } catch (_) { return `${name}:${Date.now()}`; }
+    try { return JSON.stringify(signatureValue); } catch (_) { return `${name}:unserializable-state`; }
   };
 
   const positionPanel = (ui) => {
-    if (!ui.panelOpen || ui.panel.hidden) return;
+    if (!ui.panelOpen || ui.panel.hidden || ui.panelDrag) return;
     const editor = findComposer();
     const rect = editor?.getBoundingClientRect?.();
     const viewportWidth = window.innerWidth || document.documentElement?.clientWidth || 1024;
@@ -2053,7 +2053,9 @@ Token 用量回执：${usage}`;
   const renderPanel = (ui) => {
     const panel = ui.panel;
     const name = ui.activePanel;
-    if (name !== "tools") ui.controlsDetails.appendChild(ui.operatingLayer);
+    if (name !== "tools" && ui.operatingLayer.parentElement !== ui.controlsDetails) {
+      ui.controlsDetails.appendChild(ui.operatingLayer);
+    }
     panel.hidden = !ui.panelOpen;
     ui.launchButton.setAttribute("aria-expanded", String(ui.panelOpen));
     setText(ui.launchButton, ui.panelOpen ? "收起 ▴" : "功能 ▾");
