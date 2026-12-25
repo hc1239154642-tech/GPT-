@@ -1204,6 +1204,56 @@ test("PUA and complexity local settings alter inserted prompt text without claim
     assert.match(document.editor.value, /不修改宿主模型/);
     assert.doesNotMatch(document.editor.value, /模型已切换|权限已生效/);
   });
+  withFakeDom((document) => {
+    globalThis.HTMLTextAreaElement = FakeElement;
+    installToolbar({ toolbarTitle: "助手", actions: [{ id: "status", label: "核验", prompt: "检查当前状态" }] }, {
+      task: { status: "idle" },
+      host: {},
+      controls: { featuresEnabled: local(false), features: { pua: local(true) }, puaEnabled: local(true), complexity: local("T2") },
+      team: { roles: [] }
+    }, buildPuaPrompt);
+    clickButton(document.getElementById("gpt-client-assistant-toolbar-root"), "核验");
+    assert.equal(document.editor.value, "检查当前状态", "global feature off prevents local prompt injection");
+  });
+});
+
+
+test("feature checkboxes persist local settings and disable their real action buttons", () => {
+  withFakeDom((document) => {
+    installToolbar(baseConfig, {
+      task: { status: "idle" },
+      host: {},
+      controls: {
+        featuresEnabled: local(true),
+        features: {
+          monitor: local(false), team: local(true), handoff: local(false), memory: local(false), pua: local(false)
+        },
+        puaEnabled: local(true)
+      },
+      team: {}
+    });
+    const toolbar = document.getElementById("gpt-client-assistant-toolbar-root");
+    const ui = toolbar.__gcaUi;
+    clickButton(toolbar, "更多工具与本地偏好");
+    assert.equal(ui.featuresEnabledCheckbox.checked, true);
+    assert.equal(ui.featureToggles.monitor.checked, false);
+    assert.equal(ui.featureToggles.team.checked, true);
+    assert.equal(ui.monitorButton.disabled, true);
+    assert.equal(ui.selectSessionButton.disabled, true);
+    assert.equal(ui.primaryTeamButton.disabled, false);
+    assert.equal(ui.handoffButton.disabled, true);
+    assert.equal(ui.memoryButton.disabled, true);
+    assert.equal(ui.puaButton.disabled, true);
+
+    ui.featuresEnabledCheckbox.checked = false;
+    ui.featuresEnabledCheckbox.dispatch("change");
+    ui.featureToggles.monitor.checked = true;
+    ui.featureToggles.monitor.dispatch("change");
+    assert.deepEqual(globalThis.window.__gcaCommandQueue.map(({ type, enabled, feature }) => ({ type, enabled, feature })), [
+      { type: "controls.set-features-enabled", enabled: false, feature: undefined },
+      { type: "controls.set-feature", enabled: true, feature: "monitor" }
+    ]);
+  });
 });
 
 

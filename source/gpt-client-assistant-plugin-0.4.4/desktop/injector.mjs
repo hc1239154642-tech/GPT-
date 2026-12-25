@@ -111,7 +111,10 @@ export function installToolbar(actionsConfig, runtimeState = null, buildPuaPromp
   };
 
   const applyLocalPromptPreferences = (prompt) => {
-    const puaEnabled = unwrap(state.controls?.puaEnabled, false) === true;
+    const globalEnabled = unwrap(state.controls?.featuresEnabled, true) !== false;
+    if (!globalEnabled) return prompt;
+    const puaFeatureEnabled = unwrap(state.controls?.features?.pua, true) !== false;
+    const puaEnabled = puaFeatureEnabled && unwrap(state.controls?.puaEnabled, false) === true;
     const complexity = unwrap(state.controls?.complexity, "T3");
     const puaModule = unwrap(state.controls?.puaModule, "core");
     if (puaEnabled && typeof buildPuaPrompt === "function") return buildPuaPrompt(prompt, complexity, puaModule);
@@ -697,8 +700,12 @@ export function installToolbar(actionsConfig, runtimeState = null, buildPuaPromp
     const dispatch = createElement("button", "button primary", "启动独立线程团队任务");
     dispatch.type = "button";
     const serverConnected = appServerConnection?.status === "observed" && appServerConnection.value === true;
-    dispatch.disabled = !serverConnected;
-    dispatch.title = serverConnected ? "按规划/研究、实施、复审/测试三个阶段启动真实独立线程" : "等待本机 Codex App Server 连接成功";
+    const teamFeatureEnabled = unwrap(state.controls?.featuresEnabled, true) !== false
+      && unwrap(state.controls?.features?.team, true) !== false;
+    dispatch.disabled = !serverConnected || !teamFeatureEnabled;
+    dispatch.title = !teamFeatureEnabled
+      ? "团队功能已在本地关闭"
+      : serverConnected ? "按规划/研究、实施、复审/测试三个阶段启动真实独立线程" : "等待本机 Codex App Server 连接成功";
     dispatch.addEventListener("click", () => {
       const roleIds = roles.filter((role) => Boolean(ui.teamDraft[role.id]?.enabled ?? unwrap(role.enabled, false))).map((role) => role.id);
       if (!roleIds.length) {
@@ -1882,6 +1889,9 @@ Token 用量回执：${usage}`;
       .tools-preferences > summary { cursor:pointer; color:var(--gca-muted); font-size:10px; }
       .tools-preferences-body { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding-top:8px; }
       .tools-preferences-body .form-row { justify-content:space-between; }
+      .feature-toggle-grid { display:flex; flex-wrap:wrap; gap:6px 10px; }
+      .feature-toggle-row { display:inline-flex; align-items:center; gap:5px; min-height:22px; padding:2px 4px; border:1px solid var(--gca-border); border-radius:6px; background:var(--gca-surface); }
+      .feature-toggle-checkbox { width:14px; height:14px; accent-color:#2563eb; }
       .launcher { flex-wrap:wrap; height:auto; min-height:30px; overflow:visible; }
       .launcher .panel-nav { flex-wrap:wrap; }
       .launcher .more-tools-button { flex:0 1 auto; max-width:220px; white-space:normal; }
@@ -2161,12 +2171,38 @@ Token 用量回执：${usage}`;
     });
     puaModuleLabel.appendChild(puaModuleSelect);
     const parametersButton = panelButton("参数", "查看宿主可读参数", "parameters");
+    const featureToggleRows = createElement("div", "feature-toggle-grid");
+    const featuresEnabledLabel = createElement("label", "feature-toggle-row feature-toggle-global");
+    const featuresEnabledCheckbox = createElement("input", "feature-toggle-checkbox");
+    featuresEnabledCheckbox.type = "checkbox";
+    featuresEnabledCheckbox.checked = unwrap(state.controls?.featuresEnabled, true) !== false;
+    featuresEnabledCheckbox.setAttribute("aria-label", "启用全部功能");
+    featuresEnabledCheckbox.addEventListener("change", () => {
+      enqueue("controls.set-features-enabled", { enabled: featuresEnabledCheckbox.checked });
+      setPanelNotice(ui, featuresEnabledCheckbox.checked ? "正在重新启用本地功能；已暂停的任务不会自动恢复。" : "正在关闭全部本地功能；运行中的巡检会安全暂停。");
+    });
+    featuresEnabledLabel.append(featuresEnabledCheckbox, createElement("span", "form-label", "功能总开关"));
+    const featureToggles = {};
+    for (const [feature, label] of [["monitor", "巡检"], ["team", "团队协作"], ["handoff", "交接"], ["memory", "记忆"], ["pua", "PUA"]]) {
+      const row = createElement("label", "feature-toggle-row");
+      const checkbox = createElement("input", "feature-toggle-checkbox");
+      checkbox.type = "checkbox";
+      checkbox.checked = unwrap(state.controls?.features?.[feature], true) !== false;
+      checkbox.setAttribute("aria-label", "启用" + label);
+      checkbox.addEventListener("change", () => {
+        enqueue("controls.set-feature", { feature, enabled: checkbox.checked });
+        setPanelNotice(ui, label + "功能开关已提交，运行中的任务按安全策略收尾。");
+      });
+      row.append(checkbox, createElement("span", "form-label", label));
+      featureToggleRows.appendChild(row);
+      featureToggles[feature] = checkbox;
+    }
     const toolsActions = createElement("div", "tools-action-row");
     toolsActions.append(selectSessionButton, monitorButton, handoffButton, statusDetailsButton, modelButton, memoryButton, puaButton);
     const preferences = createElement("details", "tools-preferences");
     preferences.appendChild(createElement("summary", "", "功能开关与本地偏好"));
     const preferencesBody = createElement("div", "tools-preferences-body");
-    preferencesBody.append(complexityLabel, puaModuleLabel, parametersButton);
+    preferencesBody.append(featuresEnabledLabel, featureToggleRows, complexityLabel, puaModuleLabel, parametersButton);
     preferences.appendChild(preferencesBody);
     operatingLayer.append(toolsActions, preferences);
     controlsDetails.appendChild(operatingLayer);
@@ -2260,6 +2296,11 @@ Token 用量回执：${usage}`;
       controlsDetails,
       metricsDetails: metricsBar,
       moreToolsButton,
+      featuresEnabledCheckbox,
+      featureToggles,
+      puaModuleSelect,
+      handoffButton,
+      memoryButton,
       selectSessionButton,
       monitorButton,
       primaryTeamButton,
@@ -2406,11 +2447,26 @@ Token 用量回执：${usage}`;
     ui.monitorButton.title = running
       ? "暂停本地巡检调度"
       : startable ? "启动巡检前请先选择已打开会话并填写任务目标" : "启动本地 5 分钟巡检调度";
+    const globalFeaturesEnabled = unwrap(state.controls?.featuresEnabled, true) !== false;
+    const featureEnabled = (feature) => globalFeaturesEnabled && unwrap(state.controls?.features?.[feature], true) !== false;
+    ui.featuresEnabledCheckbox.checked = globalFeaturesEnabled;
+    for (const [feature, checkbox] of Object.entries(ui.featureToggles)) {
+      checkbox.checked = unwrap(state.controls?.features?.[feature], true) !== false;
+      checkbox.disabled = !globalFeaturesEnabled;
+    }
+    ui.selectSessionButton.disabled = !featureEnabled("monitor");
+    ui.monitorButton.disabled = !featureEnabled("monitor");
+    ui.primaryTeamButton.disabled = !featureEnabled("team");
+    ui.handoffButton.disabled = !featureEnabled("handoff");
+    ui.memoryButton.disabled = !featureEnabled("memory");
+    ui.puaButton.disabled = !featureEnabled("pua");
+    ui.complexity.disabled = !globalFeaturesEnabled;
+    ui.puaModuleSelect.disabled = !featureEnabled("pua");
     const puaEnabled = unwrap(state.controls?.puaEnabled, null);
-    setText(ui.puaButton, typeof puaEnabled === "boolean"
-      ? `PUA：本地${puaEnabled ? "开启" : "关闭"}`
+    setText(ui.puaButton, !featureEnabled("pua") ? "PUA：功能关闭" : typeof puaEnabled === "boolean"
+      ? "PUA：本地" + (puaEnabled ? "开启" : "关闭")
       : "PUA：未设置");
-    ui.puaButton.title = "仅记录本地 PUA 控制状态，不表示宿主模型已启用";
+    ui.puaButton.title = "打开 PUA 本地执行偏好与模块设置；功能开关关闭时不会注入。";
     const complexityValue = String(unwrap(state.controls?.complexity, "T3"));
     ui.complexity.value = ["T1", "T2", "T3"].includes(complexityValue) ? complexityValue : "T3";
     const teamButtonText = `团队 ${activeRoleCount()}/5角色`;

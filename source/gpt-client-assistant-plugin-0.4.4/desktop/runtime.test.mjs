@@ -84,6 +84,50 @@ test("initial state labels client data unavailable and local controls as local-o
 });
 
 
+test("feature switches persist, block disabled actions, and safely pause active inspection", async (t) => {
+  const { runtime, createRuntime } = await createHarness(t);
+  const initial = await runtime.snapshot();
+  assert.equal(initial.controls.featuresEnabled.value, true);
+  for (const feature of ["monitor", "team", "handoff", "memory", "pua"]) {
+    assert.equal(initial.controls.features[feature].value, true);
+  }
+
+  await runtime.dispatch({
+    type: "task.start",
+    objective: "验证功能关闭后停止巡检",
+    selectedSessionId: TEST_SELECTED_SESSION_ID
+  });
+  const disabled = await runtime.dispatch({ type: "controls.set-features-enabled", enabled: false });
+  assert.equal(disabled.controls.featuresEnabled.value, false);
+  assert.equal(disabled.task.status, "paused");
+  assert.equal(disabled.task.nextInspectionAt, null);
+  await assert.rejects(runtime.dispatch({ type: "monitor.start" }), /monitor feature is disabled/);
+  await assert.rejects(runtime.dispatch({ type: "handoff.generate" }), /handoff feature is disabled/);
+
+  await runtime.dispatch({ type: "controls.set-features-enabled", enabled: true });
+  assert.equal((await runtime.snapshot()).task.status, "paused", "reenabling does not silently resume a stopped task");
+  await runtime.dispatch({ type: "monitor.start" });
+  assert.equal((await runtime.snapshot()).task.status, "running");
+
+  await runtime.dispatch({ type: "controls.set-feature", feature: "monitor", enabled: false });
+  assert.equal((await runtime.snapshot()).task.status, "paused");
+  await assert.rejects(runtime.dispatch({ type: "monitor.start" }), /monitor feature is disabled/);
+  await runtime.dispatch({ type: "controls.set-feature", feature: "monitor", enabled: true });
+  await runtime.dispatch({ type: "monitor.start" });
+  assert.equal((await runtime.snapshot()).task.status, "running");
+
+  await runtime.dispatch({ type: "controls.set-feature", feature: "memory", enabled: false });
+  await assert.rejects(runtime.dispatch({ type: "context.memory.save", memory: {} }), /memory feature is disabled/);
+  await assert.rejects(runtime.dispatch({ type: "controls.set-feature", feature: "unknown", enabled: false }), /unsupported feature name/);
+
+  const restored = createRuntime();
+  await restored.initialize();
+  const persisted = await restored.snapshot();
+  assert.equal(persisted.controls.featuresEnabled.value, true);
+  assert.equal(persisted.controls.features.monitor.value, true);
+  assert.equal(persisted.controls.features.memory.value, false);
+});
+
 test("PUA module selection is persisted locally and rejects unknown modules", async (t) => {
   const { runtime } = await createHarness(t, FIXED_START, { skipSessionListObservation: true });
   const changed = await runtime.dispatch({ type: "controls.set-pua-module", module: "debugging" });

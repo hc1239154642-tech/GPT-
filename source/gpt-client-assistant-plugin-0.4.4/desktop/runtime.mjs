@@ -29,6 +29,25 @@ const COMPLEXITY_LEVELS = new Map([
   ["T1", "T1"], ["T2", "T2"], ["T3", "T3"],
   ["simple", "T1"], ["moderate", "T2"], ["complex", "T3"]
 ]);
+const FEATURE_NAMES = new Set(["monitor", "team", "handoff", "memory", "pua"]);
+const FEATURE_ACTIONS = {
+  "task.start": "monitor",
+  "monitor.start": "monitor",
+  "monitor.resume": "monitor",
+  "retry.submit": "monitor",
+  "handoff.generate": "handoff",
+  "handoff.retry": "handoff",
+  "context.memory.save": "memory",
+  "context.memory.archive": "memory",
+  "context.memory.supersede": "memory"
+};
+function isFeatureEnabled(state, feature) {
+  const controls = state?.controls || {};
+  const globalEnabled = controls.featuresEnabled?.value ?? controls.featuresEnabled;
+  const featureSetting = controls.features?.[feature];
+  const enabled = featureSetting?.value ?? featureSetting;
+  return globalEnabled !== false && enabled !== false;
+}
 
 function unavailable(source = null, observedAt = null) {
   return { value: null, status: "unavailable", source, observedAt };
@@ -178,7 +197,9 @@ function makeInitialState(now) {
       puaEnabled: localValue(false, timestamp(now)),
       puaModule: localValue("core", timestamp(now)),
       complexity: localValue("T3", timestamp(now)),
-      parameters: unavailable()
+      parameters: unavailable(),
+      featuresEnabled: localValue(true, timestamp(now)),
+      features: Object.fromEntries([...FEATURE_NAMES].map((feature) => [feature, localValue(true, timestamp(now))]))
     },
     memory: {
       taskMemory: unavailable(),
@@ -630,6 +651,10 @@ export class AssistantRuntime {
 
   async dispatch(action) {
     if (!action || typeof action.type !== "string") throw new TypeError("action.type is required");
+    const requiredFeature = FEATURE_ACTIONS[action.type];
+    if (requiredFeature && !isFeatureEnabled(await this.snapshot(), requiredFeature)) {
+      throw new Error(`The ${requiredFeature} feature is disabled in local settings`);
+    }
     if (action.type === "handoff.record-attempt") {
       throw new Error("Handoff success can only be recorded by attemptHandoff using an installed host adapter");
     }
@@ -848,6 +873,28 @@ export class AssistantRuntime {
         case "controls.set-pua": {
           if (typeof action.enabled !== "boolean") throw new TypeError("enabled must be a boolean");
           state.controls.puaEnabled = localValue(action.enabled, timestamp(now));
+          break;
+        }
+        case "controls.set-features-enabled": {
+          if (typeof action.enabled !== "boolean") throw new TypeError("enabled must be a boolean");
+          state.controls.featuresEnabled = localValue(action.enabled, timestamp(now));
+          if (!action.enabled && state.task.status === "running") {
+            state.task.status = "paused";
+            state.task.nextInspectionAt = null;
+            state.task.stopReason = "features-disabled";
+          }
+          break;
+        }
+        case "controls.set-feature": {
+          if (!FEATURE_NAMES.has(action.feature)) throw new TypeError("unsupported feature name");
+          if (typeof action.enabled !== "boolean") throw new TypeError("enabled must be a boolean");
+          if (!state.controls.features || typeof state.controls.features !== "object") state.controls.features = {};
+          state.controls.features[action.feature] = localValue(action.enabled, timestamp(now));
+          if (action.feature === "monitor" && !action.enabled && state.task.status === "running") {
+            state.task.status = "paused";
+            state.task.nextInspectionAt = null;
+            state.task.stopReason = "monitor-feature-disabled";
+          }
           break;
         }
         case "controls.set-pua-module": {
@@ -1556,6 +1603,10 @@ export class AssistantRuntime {
   async attemptRetry({ explicitRetry = false } = {}) {
     if (typeof explicitRetry !== "boolean") throw new TypeError("explicitRetry must be a boolean");
     let state = await this.snapshot();
+    if (!isFeatureEnabled(state, "monitor")) {
+      if (explicitRetry) throw new Error("The monitor feature is disabled in local settings");
+      return this.#setRetryExecutionUnavailable("本地巡检功能已关闭，未发送继续消息。", "stopped");
+    }
     if (!["running", "paused"].includes(state.task.status) || state.task.remainingMs <= 0) {
       return this.#setRetryExecutionUnavailable("任务已完成、暂停失效或超时，未发送继续消息。", "stopped");
     }
@@ -1841,6 +1892,7 @@ export class AssistantRuntime {
 
   async attemptHandoff() {
     let state = await this.snapshot();
+    if (!isFeatureEnabled(state, "handoff")) return state;
     if (!["report-ready", "attempt-unavailable", "creation-pending", "creation-unverified", "failed", "created-undelivered", "delivery-pending", "delivery-unverified", "delivery-failed", "delivery-manual-review"].includes(state.handoff.status)) {
       throw new Error("A ready handoff report is required before attempting a host handoff");
     }

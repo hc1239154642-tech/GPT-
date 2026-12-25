@@ -33,6 +33,13 @@ const HEALTH_PATH = path.join(
 const ACTIONS = JSON.parse(await readFile(path.join(HERE, "actions.json"), "utf8"));
 
 const stateExpression = (state) => `(${installToolbar.toString()})(${JSON.stringify(ACTIONS)},${JSON.stringify(state)},${buildPuaPrompt.toString()})`;
+function isFeatureEnabled(state, feature) {
+  const controls = state?.controls || {};
+  const globalEnabled = controls.featuresEnabled?.value ?? controls.featuresEnabled;
+  const setting = controls.features?.[feature];
+  const enabled = setting?.value ?? setting;
+  return globalEnabled !== false && enabled !== false;
+}
 const readOnlyExpression = readOnlyPageExpression();
 const queueExpression = `(() => {
   if (!Array.isArray(window.__gcaCommandQueue)) return [];
@@ -89,6 +96,7 @@ const appServerClient = createCodexAppServerClient();
 let lastAppServerConnectAttemptAt = 0;
 let lastAppServerSnapshotAt = 0;
 let lastAppServerFailure = null;
+let featuresWereEnabled = true;
 appServerClient.on("disconnected", (event) => {
   runtime.recordAppServerSnapshot({
     connection: "disconnected", errors: { connection: event?.code === 0 ? "PROCESS_EXITED" : "PROCESS_DISCONNECTED" }
@@ -522,6 +530,8 @@ async function applyCommand(rawCommand, target) {
   }
   if (command.type === "team.dispatch") {
     try {
+      const featureState = await runtime.snapshot();
+      if (!isFeatureEnabled(featureState, "team")) throw new Error("The team feature is disabled in local settings");
       await dispatchTeamCommand(command);
       await publishCommandResult(target, command, true);
     } catch (error) {
@@ -622,29 +632,53 @@ async function attemptDetectedInterruption(target, previousState, observedState,
 }
 
 async function tick() {
-  currentTickPhase = "local-telemetry";
-  try {
-    const telemetrySnapshot = await localTelemetry.snapshot();
-    const telemetrySignature = JSON.stringify({
-      threadId: telemetrySnapshot.threadId,
-      confidence: telemetrySnapshot.confidence,
-      source: telemetrySnapshot.source,
-      detail: telemetrySnapshot.detail,
-      metrics: telemetrySnapshot.metrics
-    });
-    if (telemetrySignature !== lastLocalTelemetrySignature) {
-      await runtime.recordLocalTelemetry(telemetrySnapshot);
-      lastLocalTelemetrySignature = telemetrySignature;
+  const featureState = await runtime.snapshot();
+  const featuresEnabled = featureState.controls?.featuresEnabled?.value !== false
+    && featureState.controls?.featuresEnabled !== false;
+  if (featuresEnabled) {
+    featuresWereEnabled = true;
+    currentTickPhase = "local-telemetry";
+    try {
+      const telemetrySnapshot = await localTelemetry.snapshot();
+      const telemetrySignature = JSON.stringify({
+        threadId: telemetrySnapshot.threadId,
+        confidence: telemetrySnapshot.confidence,
+        source: telemetrySnapshot.source,
+        detail: telemetrySnapshot.detail,
+        metrics: telemetrySnapshot.metrics
+      });
+      if (telemetrySignature !== lastLocalTelemetrySignature) {
+        await runtime.recordLocalTelemetry(telemetrySnapshot);
+        lastLocalTelemetrySignature = telemetrySignature;
+      }
+    } catch (error) {
+      log("本机只读遥测采集不可用。", "phase=local-telemetry", sanitizedErrorCode(error), safeErrorSummary(error));
     }
-  } catch (error) {
-    log("本机只读遥测采集不可用。", "phase=local-telemetry", sanitizedErrorCode(error), safeErrorSummary(error));
-  }
-  currentTickPhase = "codex-app-server-observation";
-  try {
-    await refreshAppServerSnapshot();
-  } catch (error) {
-    lastAppServerFailure = safeErrorSummary(error);
-    log("Codex App Server 状态采集异常。", sanitizedErrorCode(error));
+    currentTickPhase = "codex-app-server-observation";
+    try {
+      await refreshAppServerSnapshot();
+    } catch (error) {
+      lastAppServerFailure = safeErrorSummary(error);
+      log("Codex App Server 状态采集异常。", sanitizedErrorCode(error));
+    }
+  } else {
+    currentTickPhase = "features-disabled-cleanup";
+    if (featuresWereEnabled) {
+      localTelemetry.close();
+      lastLocalTelemetrySignature = null;
+      await appServerClient.close().catch(() => {});
+      await runtime.recordLocalTelemetry({
+        threadId: null,
+        confidence: null,
+        source: "local-feature-disabled",
+        detail: "本地功能总开关关闭，已停止遥测采集。",
+        metrics: { rounds: null, steps: null, tokensPerSecond: null, tokenUsage: null, cacheHitRate: null, contextUsage: null }
+      }).catch(() => {});
+      await runtime.recordAppServerSnapshot({ connection: "disconnected", errors: { connection: "FEATURES_DISABLED" } }).catch(() => {});
+      lastAppServerConnectAttemptAt = 0;
+      lastAppServerSnapshotAt = 0;
+    }
+    featuresWereEnabled = false;
   }
   let targets;
   currentTickPhase = "cdp-target-enumeration";
@@ -658,7 +692,7 @@ async function tick() {
     activeTarget = null;
     lastErrorCode = sanitizedErrorCode(error);
     log("CDP 目标读取失败。", "phase=cdp-target-enumeration", lastErrorCode, safeErrorSummary(error));
-    if (Date.now() - lastObservationAt >= OBSERVATION_INTERVAL_MS) {
+    if (featuresEnabled && Date.now() - lastObservationAt >= OBSERVATION_INTERVAL_MS) {
       const state = await runtime.snapshot();
       const inspectionDue = state.task.status === "running" && Date.now() >= Date.parse(state.task.nextInspectionAt || "");
       await runtime.recordHostObservation({ connection: null, sessionId: null, openSessionIds: null, error: "CDP endpoint unavailable" }, {
@@ -721,7 +755,7 @@ async function tick() {
   const inspectionDue = state.task.status === "running" && Number.isFinite(Date.parse(state.task.nextInspectionAt || ""))
     && now >= Date.parse(state.task.nextInspectionAt);
   currentTickPhase = "host-observation-and-state-write";
-  if (now - lastObservationAt >= OBSERVATION_INTERVAL_MS || inspectionDue) {
+  if (featuresEnabled && (now - lastObservationAt >= OBSERVATION_INTERVAL_MS || inspectionDue)) {
     const selectedSession = findVisibleObservedSession(observedTargets, state.task.selectedSessionId);
     const observedHost = selectedSession || observedTargets.find((item) =>
       isSupportedClientTarget(item?.target)
@@ -744,7 +778,7 @@ async function tick() {
     if (inspectionDue && observed.task.lastInspection?.status === "missed") {
       log("巡检因客户端宿主观测不可用而记为漏检。", observed.task.lastInspection.detail);
     }
-    if (inspectionDue && selectedSession) {
+    if (featuresEnabled && inspectionDue && selectedSession) {
       await attemptDetectedInterruption(selectedSession.target, previousState, observed, selectedSession, hostSnapshot)
         .catch((error) => log("无法记录计划巡检检测到的会话中断。", sanitizedErrorCode(error)));
     }
@@ -758,7 +792,7 @@ async function tick() {
   const replyPending = latest.handoff?.status === "delivered"
     && ["awaiting", "responding"].includes(latest.handoff?.replyStatus?.value);
   currentTickPhase = "handoff-reply-observation";
-  if (replyPending && typeof handoffAdapter.observeReplyStatus === "function"
+  if (featuresEnabled && replyPending && typeof handoffAdapter.observeReplyStatus === "function"
       && Date.now() - lastReplyObservationAt >= OBSERVATION_INTERVAL_MS) {
     lastReplyObservationAt = Date.now();
     const observation = await handoffAdapter.observeReplyStatus({
@@ -779,8 +813,10 @@ async function tick() {
     }).catch((error) => log("无法保存交接回复状态。", sanitizedErrorCode(error)));
   }
   currentTickPhase = "automatic-retry-and-handoff";
-  await attemptAutomaticRetry(activeTarget, latest);
-  await attemptAutomaticHandoff(activeTarget, latest);
+  if (featuresEnabled) {
+    await attemptAutomaticRetry(activeTarget, latest);
+    await attemptAutomaticHandoff(activeTarget, latest);
+  }
   currentTickPhase = "complete";
 }
 
