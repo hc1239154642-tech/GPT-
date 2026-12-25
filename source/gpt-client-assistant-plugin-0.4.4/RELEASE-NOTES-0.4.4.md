@@ -41,15 +41,16 @@
 - Codex CLI 启动器支持环境变量覆盖、Windows 独立安装位置、CODEX_HOME 和 PATH 探测，并展示实际启动器来源。
 - 新增 App Server 既有 thread/turn 只读核验和分页历史读取；“核验最近批次（不重派）”核对持久化身份及轮次状态，不自动重复派发。
 - 对 App Server 主动提出的审批/权限请求采取拒绝或明确标记不支持，不自动授予权限。
+- MCP 的长期记忆检索与上下文组装也执行 memory 功能门禁；总开关或记忆单项关闭时直接拒绝请求，不会绕过 UI 开关继续调用 Embeddings。
 
 ### 当前 CI 证据
 
-- HEAD：`40d9474f9eef442c7a563df8ea31aba899279e63`。
-- Linux：293 项，292 PASS、0 FAIL、1 Windows-only SKIP。
-- Windows：293 项，293 PASS、0 FAIL、0 SKIP。
+- 源码功能基线：`0bd17d2130b9d7803a4628bb5ecfbe8196a0cfed`（本文件与完整性清单随后有文档提交）。
+- Linux：296 项，295 PASS、0 FAIL、1 Windows-only SKIP。
+- Windows：296 项，296 PASS、0 FAIL、0 SKIP。
 - Windows 打包、安装回滚及完整性清单校验：PASS。
-- 94 个归档条目；ZIP SHA-256：`A5E502CA51C608EE7B8A5E3376F6F9998615F6157D8363D3C399AC70E6D49A7C`。
-- CI artifact digest：`b294d0202a275cc62f90ebecc94ff13c484d46c57a4a980da9cae842116c2bef`。
+- 95 个归档条目；ZIP SHA-256：`E2FD86BC95ED83C4544E2C07C5A69604ADA383846622653B49637BA7852E3AF0`。
+- CI artifact digest：`f95546c96cac6d352aa4d4d19c6e64d451651ec3bcddb5ccfb9e1bb714fa0345`。
 
 ### 仍需真实宿主验收
 
