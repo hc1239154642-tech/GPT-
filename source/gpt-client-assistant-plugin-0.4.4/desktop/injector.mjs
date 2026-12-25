@@ -2491,7 +2491,7 @@ Token 用量回执：${usage}`;
     const primaryTeamButton = panelButton("团队", "查看五个角色绑定和配置记录", "team");
     primaryTeamButton.className += " team-count-button";
     const overviewButton = panelButton("工作台", "查看当前运行状态、任务阶段与异常", "status");
-    const tasksButton = panelButton("交接", "查看交接报告、新会话和交付回执", "handoff");
+    const tasksButton = panelButton("任务", "查看任务进度、交接报告和历史", "handoff");
     const settingsButton = panelButton("设置", "统一外观、模型、记忆与本地执行偏好", "appearance");
     settingsButton.className += " appearance-button";
 
