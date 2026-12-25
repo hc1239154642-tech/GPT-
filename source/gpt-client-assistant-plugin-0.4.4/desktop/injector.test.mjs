@@ -250,6 +250,27 @@ test("toolbar remains reachable in viewport fallback while Composer is delayed",
   });
 });
 
+test("viewport fallback re-anchors when Composer appears on a later injection pass", () => {
+  withFakeDom((document) => {
+    document.composerAvailable = false;
+    const first = installToolbar(baseConfig);
+    const originalHost = document.getElementById("gpt-client-assistant-toolbar-root");
+    assert.equal(first.anchor, "viewport-fallback");
+
+    const delayed = document.createElement("div");
+    delayed.setAttribute("contenteditable", "true");
+    delayed.setAttribute("aria-label", "Message composer");
+    document.editor = delayed;
+    document.form.appendChild(delayed);
+    document.composerAvailable = true;
+
+    const recovered = installToolbar(baseConfig);
+    assert.equal(recovered.anchor, "composer");
+    assert.equal(recovered.editorTag, "DIV");
+    assert.equal(document.getElementById("gpt-client-assistant-toolbar-root"), originalHost);
+  });
+});
+
 test("missing host state renders unavailable values instead of sample telemetry", () => {
   withFakeDom((document) => {
     installToolbar(baseConfig);
@@ -1222,7 +1243,7 @@ test("a stale toolbar version is replaced so a new popup layout takes effect", (
     installToolbar(baseConfig, { task: { status: "idle" }, host: {}, controls: {}, team: {} });
     const toolbar = document.getElementById("gpt-client-assistant-toolbar-root");
     assert.notEqual(toolbar, stale);
-    assert.equal(toolbar.__gcaToolbarVersion, "0.4.4-feature-center-3");
+    assert.equal(toolbar.__gcaToolbarVersion, "0.4.4-feature-center-4");
     assert.equal(stale.parentElement, null);
     assert.equal(previousObserver.disconnected, true);
     assert.notEqual(globalThis.window.__gcaToolbarObserver, previousObserver);
