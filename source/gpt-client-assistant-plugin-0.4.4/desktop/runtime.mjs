@@ -3,6 +3,7 @@ import { mkdir, open, readFile, rename, rm, stat } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { createMemoryRecord } from "./context-engine.mjs";
+import { FEATURE_IDS, isFeatureIdEnabled as isFeatureEnabled } from "./feature-gates.mjs";
 
 export const INSPECTION_INTERVAL_MS = 5 * 60 * 1000;
 export const MONITOR_DURATION_MS = 1200 * 60 * 1000;
@@ -29,7 +30,7 @@ const COMPLEXITY_LEVELS = new Map([
   ["T1", "T1"], ["T2", "T2"], ["T3", "T3"],
   ["simple", "T1"], ["moderate", "T2"], ["complex", "T3"]
 ]);
-const FEATURE_NAMES = new Set(["monitor", "team", "handoff", "memory", "pua"]);
+const FEATURE_NAMES = new Set(FEATURE_IDS);
 function assertFeatureEnabled(state, feature) {
   const globalSetting = state?.controls?.featuresEnabled;
   const globalEnabled = globalSetting?.value ?? globalSetting;
@@ -56,13 +57,6 @@ const FEATURE_ACTIONS = {
   "context.memory.archive": "memory",
   "context.memory.supersede": "memory"
 };
-function isFeatureEnabled(state, feature) {
-  const controls = state?.controls || {};
-  const globalEnabled = controls.featuresEnabled?.value ?? controls.featuresEnabled;
-  const featureSetting = controls.features?.[feature];
-  const enabled = featureSetting?.value ?? featureSetting;
-  return globalEnabled !== false && enabled !== false;
-}
 
 function unavailable(source = null, observedAt = null) {
   return { value: null, status: "unavailable", source, observedAt };

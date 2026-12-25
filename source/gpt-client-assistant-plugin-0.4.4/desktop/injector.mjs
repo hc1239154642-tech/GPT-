@@ -1,3 +1,4 @@
+import { FEATURE_REGISTRY } from "./feature-gates.mjs";
 /**
  * Installs a compact composer launcher and floating feature panel through CDP.
  * Local controls are sent to the Node host through window.__gcaCommandQueue.
@@ -6,7 +7,7 @@
 export function installToolbar(actionsConfig, runtimeState = null, buildPuaPrompt = null) {
   const ROOT_ID = "gpt-client-assistant-toolbar-root";
   const MARKER = "data-gpt-client-assistant-toolbar";
-  const TOOLBAR_VERSION = "0.4.4-feature-center-1";
+  const TOOLBAR_VERSION = "0.4.4-feature-center-2";
   const LAUNCHER_OFFSET = 42;
   // Keep the launcher short by default so it does not cover the host composer.
   // Third-party themes can override these CSS variables on the toolbar host.
@@ -2215,7 +2216,10 @@ Token 用量回执：${usage}`;
       .tools-preferences > summary { cursor:pointer; color:var(--gca-muted); font-size:10px; }
       .tools-preferences-body { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding-top:8px; }
       .tools-preferences-body .form-row { justify-content:space-between; }
-      .feature-toggle-grid { display:flex; flex-wrap:wrap; gap:6px 10px; }
+      .feature-toggle-grid { display:flex; flex-wrap:wrap; align-items:stretch; gap:6px 10px; }
+      .feature-toggle-row { min-width:0; flex:1 1 180px; align-items:flex-start; }
+      .feature-toggle-copy { display:flex; flex-direction:column; min-width:0; gap:2px; }
+      .feature-toggle-description { color:var(--muted); font-size:10px; line-height:1.35; white-space:normal; }
       .feature-toggle-row { display:inline-flex; align-items:center; gap:5px; min-height:22px; padding:2px 4px; border:1px solid var(--gca-border); border-radius:6px; background:var(--gca-surface); }
       .feature-toggle-checkbox { width:14px; height:14px; accent-color:#2563eb; }
       .team-records-details { margin-top:6px; border:1px solid var(--gca-border); border-radius:8px; padding:6px 8px; }
@@ -2521,17 +2525,24 @@ Token 用量回执：${usage}`;
     });
     featuresEnabledLabel.append(featuresEnabledCheckbox, createElement("span", "form-label", "功能总开关"));
     const featureToggles = {};
-    for (const [feature, label] of [["monitor", "巡检"], ["team", "团队协作"], ["handoff", "交接"], ["memory", "记忆"], ["pua", "PUA"]]) {
+    for (const definition of FEATURE_REGISTRY) {
+      const { id: feature, label } = definition;
       const row = createElement("label", "feature-toggle-row");
+      row.setAttribute("data-feature-id", feature);
+      row.setAttribute("data-feature-category", definition.category);
+      row.title = `${definition.purpose} ${definition.effect}`;
       const checkbox = createElement("input", "feature-toggle-checkbox");
       checkbox.type = "checkbox";
       checkbox.checked = unwrap(state.controls?.features?.[feature], true) !== false;
-      checkbox.setAttribute("aria-label", "启用" + label);
+      checkbox.setAttribute("aria-label", `启用${label}`);
       checkbox.addEventListener("change", () => {
         enqueue("controls.set-feature", { feature, enabled: checkbox.checked });
-        setPanelNotice(ui, label + "功能开关已提交，运行中的任务按安全策略收尾。");
+        setPanelNotice(ui, `${label}功能开关已提交；${definition.effect}`);
       });
-      row.append(checkbox, createElement("span", "form-label", label));
+      const copy = createElement("span", "feature-toggle-copy");
+      copy.append(createElement("span", "form-label", label));
+      copy.append(createElement("span", "feature-toggle-description", definition.effect));
+      row.append(checkbox, copy);
       featureToggleRows.appendChild(row);
       featureToggles[feature] = checkbox;
     }

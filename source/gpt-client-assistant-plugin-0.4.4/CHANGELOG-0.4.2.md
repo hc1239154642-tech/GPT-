@@ -32,3 +32,12 @@
 - Documented the CLI default-profile boundary and the need for real relay compatibility testing.
 - Simplified the launcher to four primary entries (overview/team/tasks/settings) and collapsed low-frequency controls into a compact secondary group.
 - Added shared theme tokens and explicit system/light/dark theme selection.
+
+
+## 0.4.4 集中批次增量｜统一功能注册表
+
+- 新增唯一功能注册表，集中定义功能 ID、分类、定位、实际效果、入口和命令契约。
+- 工具栏功能勾选项由注册表生成；运行时功能 ID 校验与命令门禁复用同一来源，消除 UI/运行时名单重复维护。
+- 功能开关展示具体效果说明；仅注册已有真实执行路径的功能，不把规划能力伪装成已实现开关。
+- PUA 功能执行门禁与本地提示词注入开关继续保持独立。
+- 新增注册表完整性、唯一 ID、命令映射和运行时门禁一致性回归。
