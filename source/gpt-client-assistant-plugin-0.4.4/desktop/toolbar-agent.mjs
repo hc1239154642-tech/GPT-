@@ -565,7 +565,9 @@ async function applyCommand(rawCommand, target) {
     try {
       const state = await readProviderManagerState();
       let result = null;
-      if (command.type === "provider.save-current") {
+      if (command.type === "provider.save") {
+        result = await saveProviderProfile(command.profile || {});
+      } else if (command.type === "provider.save-current") {
         const active = state.profiles.find(item => item.active);
         if (!active) throw new Error("ACTIVE_PROVIDER_NOT_FOUND");
         result = await saveProviderProfile(active);
