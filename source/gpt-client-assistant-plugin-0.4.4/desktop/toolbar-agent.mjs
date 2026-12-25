@@ -48,6 +48,7 @@ let lastHealthWriteAt = 0;
 let lastErrorCode = null;
 let lastTickErrorPhase = null;
 let lastTickErrorSummary = null;
+let tickHasRecoverableError = false;
 let lastInjectionStatus = "unavailable";
 let cdpConnected = false;
 let supportedTargetCount = 0;
@@ -234,7 +235,7 @@ function evaluateTarget(target, expression, userGesture = false, signal = null) 
 
 function sanitizedErrorCode(error) {
   const message = error instanceof Error ? error.message : String(error || "unknown");
-  const code = message.match(/(?:^|\b)(ECONNREFUSED|ETIMEDOUT|EACCES|EPERM|ECONNRESET|CDP evaluation timed out)(?:\b|$)/i)?.[1];
+  const code = message.match(/(?:^|\b)(CLI_NOT_FOUND|ECONNREFUSED|ETIMEDOUT|EACCES|EPERM|ECONNRESET|CDP evaluation timed out)(?:\b|$)/i)?.[1];
   return code ? code.toUpperCase().replaceAll(" ", "_") : "OBSERVATION_FAILED";
 }
 
@@ -400,7 +401,12 @@ async function dispatchTeamCommand(command) {
   if (!appServerClient.health().connected) {
     await refreshAppServerSnapshot({ force: true });
   }
-  if (!appServerClient.health().connected) throw new Error("Codex App Server 未连接；请确认本机已安装并登录 Codex CLI，且 codex app-server 可启动");
+  if (!appServerClient.health().connected) {
+    if (appServerClient.health().commandSource === "CLI_NOT_FOUND") {
+      throw new Error("未检测到 Codex CLI，团队独立线程功能暂不可用；CDP 页面工具栏和本地功能不受影响。请安装并登录 Codex CLI，或在本地配置 GCA_CODEX_COMMAND / CODEX_CLI_PATH。");
+    }
+    throw new Error("Codex App Server 未连接；请检查 Codex CLI 安装、登录状态及 app-server 启动情况。");
+  }
   const roleIds = Array.isArray(command.roleIds) ? [...new Set(command.roleIds.filter((roleId) => typeof roleId === "string"))] : [];
   const enabledRoles = state.team.roles.filter((role) => role.enabled?.value === true && roleIds.includes(role.id));
   if (!enabledRoles.length) throw new Error("请先启用至少一个团队角色");
@@ -689,6 +695,7 @@ async function attemptDetectedInterruption(target, previousState, observedState,
 }
 
 async function tick() {
+  tickHasRecoverableError = false;
   const featureState = await runtime.snapshot();
   const featuresEnabled = featureState.controls?.featuresEnabled?.value !== false
     && featureState.controls?.featuresEnabled !== false;
@@ -779,7 +786,10 @@ async function tick() {
       else lastInjectionStatus = item.injected?.reason || "unavailable";
     } catch (error) {
       lastErrorCode = sanitizedErrorCode(error);
-      log("页面观测失败。", `phase=${targetPhase}`, `target=${safeTargetLabel(target)}`, lastErrorCode, safeErrorSummary(error));
+      lastTickErrorPhase = targetPhase;
+      lastTickErrorSummary = safeErrorSummary(error);
+      tickHasRecoverableError = true;
+      log("页面观测失败。", `phase=${targetPhase}`, `target=${safeTargetLabel(target)}`, lastErrorCode, lastTickErrorSummary);
       injectionFailed = true;
     }
   }
@@ -798,7 +808,10 @@ async function tick() {
       }
     } catch (error) {
       lastErrorCode = sanitizedErrorCode(error);
-      log("页面命令处理失败。", `phase=${targetPhase}`, `target=${safeTargetLabel(target)}`, lastErrorCode, safeErrorSummary(error));
+      lastTickErrorPhase = targetPhase;
+      lastTickErrorSummary = safeErrorSummary(error);
+      tickHasRecoverableError = true;
+      log("页面命令处理失败。", `phase=${targetPhase}`, `target=${safeTargetLabel(target)}`, lastErrorCode, lastTickErrorSummary);
       injectionFailed = true;
     }
   }
@@ -884,8 +897,10 @@ log(`启动，CDP 仅访问 127.0.0.1:${PORT}。未读取会话正文，未接�
 try {
   while (!stopped) {
     await tick().then(() => {
-      lastTickErrorPhase = null;
-      lastTickErrorSummary = null;
+      if (!tickHasRecoverableError) {
+        lastTickErrorPhase = null;
+        lastTickErrorSummary = null;
+      }
     }).catch((error) => {
       lastErrorCode = sanitizedErrorCode(error);
       lastTickErrorPhase = currentTickPhase;
