@@ -1508,7 +1508,7 @@ export class AssistantRuntime {
     }
     const source = typeof snapshot.source === "string" ? snapshot.source : "unavailable";
     return this.#mutate((state, now) => {
-      const observedAt = now;
+      const observedAt = Number.isFinite(snapshot.observedAt) ? snapshot.observedAt : now;
       const telemetry = state.host.localTelemetry;
       setObservable(telemetry.threadId, snapshot.threadId ?? null, source, observedAt);
       setObservable(telemetry.confidence, snapshot.confidence ?? null, source, observedAt);

@@ -983,9 +983,40 @@ test("runtime-shaped local state renders wrapped controls and host token telemet
     assert.match(text, /125,496,034 tok/);
     assert.match(text, /72\.86 tok\/s/);
     assert.doesNotMatch(text, /72\.861943/);
-    assert.match(text, /codex-app-server/);
+    assert.match(text, /Codex App Server/);
     assert.match(text, /不可读取/);
     assert.equal(toolbar.shadowRoot.querySelectorAll("select")[0].value, "T2");
+  });
+});
+
+test("live metrics expose their source, session scope, and observation time", () => {
+  withFakeDom((document) => {
+    installToolbar(baseConfig, {
+      task: { status: "idle" },
+      host: {
+        metrics: {
+          tokensPerSecond: { value: 83.75, status: "observed", source: "rollout-jsonl", scope: "thread-12345678", observedAt: "2026-12-25T02:30:00.000Z" },
+          cacheHitRate: { value: 95.3, status: "observed", source: "rollout-jsonl", scope: "thread-12345678", observedAt: "2026-12-25T02:30:00.000Z" },
+          contextUsage: { value: 84.1, status: "observed", source: "rollout-jsonl", scope: "thread-12345678", observedAt: "2026-12-25T02:30:00.000Z" },
+          tokenUsage: { value: null, status: "unavailable", source: "Codex App Server 账号累计用量未读取" }
+        }
+      },
+      controls: {},
+      team: { roles: [] }
+    });
+    const toolbar = document.getElementById("gpt-client-assistant-toolbar-root");
+    const ui = toolbar.__gcaUi;
+    for (const key of ["tokensPerSecond", "cacheHitRate", "contextUsage"]) {
+      const source = ui.metricRefs[key].sourceElement.textContent;
+      assert.match(source, /来源：本机当前会话 Rollout 记录/);
+      assert.match(source, /范围：thread-12345678/);
+      assert.match(source, /时间：/);
+      assert.match(source, /2026/);
+    }
+    const accountSource = ui.metricRefs.tokenUsage.sourceElement.textContent;
+    assert.match(accountSource, /账号级累计用量/);
+    assert.match(accountSource, /不以本地线程累计 Token 替代账号累计用量/);
+    assert.equal(ui.metricRefs.tokenUsage.valueElement.textContent, "不可读取");
   });
 });
 
@@ -1011,7 +1042,7 @@ test("local telemetry appears when host metrics are unavailable and shows its un
     text = toolbar.shadowRoot.textContent;
     assert.match(text, /最近本机会话 Token/);
     assert.match(text, /1250/);
-    assert.match(text, /rollout-jsonl/);
+    assert.match(text, /本机当前会话 Rollout 记录/);
   });
 });
 

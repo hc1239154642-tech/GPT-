@@ -235,28 +235,43 @@ export function installToolbar(actionsConfig, runtimeState = null, buildPuaPromp
     return typeof value === "undefined" ? fallback : value;
   };
 
+  const metricSourceLabel = (source, status = "available") => ({
+    "rollout-jsonl": "本机当前会话 Rollout 记录",
+    "state-db-recent": "本机 Codex 状态数据库（最近线程，未确认）",
+    "codex-app-server": "Codex App Server",
+    "local-feature-disabled": "本地功能总开关关闭",
+    "local-saved": "本地设置",
+    "local-runtime": "本地设置",
+    "local-tracked": "本地统计",
+    "local": "本地统计",
+    "local-runtime-scheduler": "本地统计",
+    "unavailable": "不可读取"
+  }[source] || source || (status === "unavailable" ? "不可读取" : "来源未知"));
+  const formatMetricTime = (value) => {
+    if (value === null || typeof value === "undefined" || value === "") return "不可读取";
+    let timestamp = typeof value === "number" ? value : Date.parse(String(value));
+    if (!Number.isFinite(timestamp)) return String(value);
+    if (timestamp > 0 && timestamp < 1000000000000) timestamp *= 1000;
+    return new Date(timestamp).toLocaleString("zh-CN", { hour12: false });
+  };
   const readDatum = (datum, suffix = "") => {
     if (datum === null || typeof datum === "undefined") {
-      return { value: "不可读取", source: "不可读取" };
+      return { value: "不可读取", source: "不可读取", scope: null, observedAt: null, detail: null };
     }
     if (typeof datum !== "object" || Array.isArray(datum)) {
-      return { value: `${formatState(datum)}${suffix}`, source: "来源未知" };
+      return { value: `${formatState(datum)}${suffix}`, source: "来源未知", scope: null, observedAt: null, detail: null };
     }
-
     const status = typeof datum.status === "string" ? datum.status : "available";
+    const metadata = {
+      source: metricSourceLabel(datum.source, status),
+      scope: datum.scope || datum.range || null,
+      observedAt: datum.observedAt || datum.timestamp || datum.updatedAt || null,
+      detail: datum.detail || datum.reason || null
+    };
     if (status === "unavailable" || status === "unknown" || !Object.prototype.hasOwnProperty.call(datum, "value")) {
-      return {
-        value: stateLabels[status] || "不可读取",
-        source: status === "unavailable" ? "不可读取" : "来源未知"
-      };
+      return { value: stateLabels[status] || "不可读取", ...metadata };
     }
-    const rawValue = datum.value;
-    const source = datum.source === "local-saved" || (datum.status === "local-only" && datum.source === "local-runtime")
-      ? "本地设置"
-      : datum.source === "local-tracked" || datum.source === "local" || datum.source === "local-runtime-scheduler"
-        ? "本地统计"
-        : datum.source || "来源未知";
-    return { value: `${formatState(rawValue)}${suffix}`, source };
+    return { value: `${formatState(datum.value)}${suffix}`, ...metadata };
   };
 
   const localControl = (value) => ({ value, status: "available", source: "local-saved" });
@@ -291,7 +306,7 @@ export function installToolbar(actionsConfig, runtimeState = null, buildPuaPromp
     const rawValue = unwrap(datum);
     if (typeof rawValue !== "number" || !Number.isFinite(rawValue)) return item;
     const percentage = rawValue <= 1 && rawValue >= 0 ? rawValue * 100 : rawValue;
-    return { value: `${percentage.toFixed(1)}%`, source: item.source };
+    return { ...item, value: `${percentage.toFixed(1)}%` };
   };
 
   const commandQueue = () => {
@@ -467,17 +482,38 @@ export function installToolbar(actionsConfig, runtimeState = null, buildPuaPromp
     const hostMetric = state.host?.metrics?.[key] ?? null;
     if (key === "tokenUsage") {
       if (hostMetric?.status === "observed" && hostMetric.source === "codex-app-server"
-          && hostMetric.value !== null && typeof hostMetric.value !== "undefined") return formatMetric(hostMetric);
-      return { value: null, status: "unavailable", source: "Codex App Server 账号累计用量未读取" };
+          && hostMetric.value !== null && typeof hostMetric.value !== "undefined") {
+        return formatMetric({ ...hostMetric, scope: hostMetric.scope || "账号累计用量" });
+      }
+      return {
+        value: null,
+        status: "unavailable",
+        source: "Codex App Server 账号累计用量未读取",
+        scope: "账号级累计用量",
+        observedAt: hostMetric?.observedAt || null,
+        detail: "不以本地线程累计 Token 替代账号累计用量"
+      };
     }
     if (hostMetric?.status === "observed" && hostMetric.value !== null && typeof hostMetric.value !== "undefined") {
       return formatMetric(hostMetric);
     }
     const localMetric = state.host?.localTelemetry?.metrics?.[key] ?? null;
+    const localThreadId = state.host?.localTelemetry?.threadId?.value;
+    const localScope = typeof localThreadId === "string" && localThreadId
+      ? `当前线程 ${localThreadId.slice(0, 8)}`
+      : "当前线程不可读取";
     if (localMetric?.status === "observed" && localMetric.value !== null && typeof localMetric.value !== "undefined") {
-      return formatMetric(localMetric);
+      return formatMetric({
+        ...localMetric,
+        scope: localMetric.scope || localScope,
+        observedAt: localMetric.observedAt || state.host?.localTelemetry?.threadId?.observedAt || null
+      });
     }
-    return formatMetric(hostMetric || localMetric);
+    return formatMetric(hostMetric || (localMetric ? {
+      ...localMetric,
+      scope: localMetric.scope || localScope,
+      observedAt: localMetric.observedAt || state.host?.localTelemetry?.threadId?.observedAt || null
+    } : null));
   };
 
   const renderTaskSummary = (parent, ui) => {
@@ -2438,8 +2474,16 @@ Token 用量回执：${usage}`;
         ? formatPercentage(metricData(key))
         : readDatum(metricData(key), reference.suffix);
       setText(reference.valueElement, item.value);
-      setText(reference.sourceElement, `来源：${item.source}`);
-      if (reference.valueElement.title !== item.source) reference.valueElement.title = item.source;
+      const details = [
+        `来源：${item.source}`,
+        `范围：${item.scope || "不可读取"}`,
+        `时间：${formatMetricTime(item.observedAt)}`
+      ];
+      if (item.detail) details.push(`说明：${item.detail}`);
+      const metadataText = details.join("；");
+      setText(reference.sourceElement, metadataText);
+      reference.sourceElement.title = metadataText;
+      if (reference.valueElement.title !== metadataText) reference.valueElement.title = metadataText;
     }
   };
 
