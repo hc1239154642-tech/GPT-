@@ -324,6 +324,7 @@ export function installToolbar(actionsConfig, runtimeState = null, buildPuaPromp
   };
 
   const APPEARANCE_KEY = "gca-toolbar-appearance-v1";
+  const PANEL_POSITIONS_KEY = "gca-toolbar-panel-positions-v1";
   const METRIC_KEYS = ["rounds", "steps", "tokensPerSecond", "tokenUsage", "cacheHitRate", "contextUsage"];
   const defaultAppearance = {
     themeMode: "system",
@@ -365,6 +366,17 @@ export function installToolbar(actionsConfig, runtimeState = null, buildPuaPromp
   });
   const saveAppearance = (appearance) => {
     try { window.localStorage?.setItem(APPEARANCE_KEY, JSON.stringify(appearance)); } catch (_) {}
+  };
+  const readPanelPositions = () => {
+    try {
+      const value = JSON.parse(window.localStorage?.getItem(PANEL_POSITIONS_KEY) || "{}");
+      if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+      return Object.fromEntries(Object.entries(value).filter(([, point]) => point && Number.isFinite(point.x) && Number.isFinite(point.y))
+        .map(([key, point]) => [key, { x: Number(point.x), y: Number(point.y) }]));
+    } catch (_) { return {}; }
+  };
+  const savePanelPositions = (positions) => {
+    try { window.localStorage?.setItem(PANEL_POSITIONS_KEY, JSON.stringify(positions || {})); } catch (_) {}
   };
   const applyAppearance = (ui, rawAppearance, { persist = true } = {}) => {
     const appearance = normalizeAppearance(rawAppearance);
@@ -1551,21 +1563,30 @@ Token 用量回执：${usage}`;
     if (!ui.panelOpen || ui.panel.hidden) return;
     const editor = findComposer();
     const rect = editor?.getBoundingClientRect?.();
-    if (!rect) return;
     const viewportWidth = window.innerWidth || document.documentElement?.clientWidth || 1024;
     const viewportHeight = window.innerHeight || document.documentElement?.clientHeight || 768;
-    const editorTop = rect.top || viewportHeight - 160;
-    const launcherTop = Math.max(8, editorTop - LAUNCHER_OFFSET);
-    const width = Math.max(220, Math.min(520, rect.width || 520, viewportWidth - 24));
-    const left = Math.max(12, Math.min(rect.left || 12, viewportWidth - width - 12));
+    const width = Math.max(220, Math.min(520, rect?.width || 520, viewportWidth - 24));
     ui.panel.style.position = "fixed";
-    ui.panel.style.left = `${left}px`;
     ui.panel.style.right = "auto";
     ui.panel.style.width = `${width}px`;
+    const saved = ui.panelPositions?.[ui.activePanel];
+    if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
+      const left = Math.max(8, Math.min(saved.x, viewportWidth - width - 8));
+      const top = Math.max(8, Math.min(saved.y, viewportHeight - 120));
+      ui.panel.style.left = `${left}px`;
+      ui.panel.style.top = `${top}px`;
+      ui.panel.style.bottom = "auto";
+      ui.panel.style.maxHeight = `${Math.min(viewportHeight * 0.72, viewportHeight - top - 8)}px`;
+      return;
+    }
+    if (!rect) return;
+    const editorTop = rect.top || viewportHeight - 160;
+    const launcherTop = Math.max(8, editorTop - LAUNCHER_OFFSET);
+    const left = Math.max(12, Math.min(rect.left || 12, viewportWidth - width - 12));
+    ui.panel.style.left = `${left}px`;
     ui.panel.style.top = "auto";
     if (launcherTop >= 160) {
       ui.panel.style.bottom = `${viewportHeight - launcherTop + 8}px`;
-      ui.panel.style.top = "auto";
       ui.panel.style.maxHeight = `${Math.min(viewportHeight * 0.62, launcherTop - 16)}px`;
     } else {
       const belowTop = Math.min(viewportHeight - 140, rect.bottom + 8);
@@ -1767,8 +1788,10 @@ Token 用量回执：${usage}`;
       renderMetrics(ui);
       setPanelNotice(ui, "状态栏显示字段和菜单透明度已立即更新。");
     });
-    const reset = makeButton("恢复默认", "恢复助手菜单和状态栏默认外观");
+    const reset = makeButton("恢复默认", "恢复助手菜单、状态栏和浮动面板默认布局");
     reset.addEventListener("click", () => {
+      ui.panelPositions = {};
+      savePanelPositions(ui.panelPositions);
       applyAppearance(ui, { ...defaultAppearance });
       renderPanel(ui);
     });
@@ -1912,7 +1935,7 @@ Token 用量回执：${usage}`;
       .panel { position:fixed; z-index:2147483000; pointer-events:auto; margin:0; padding:10px; color:var(--gca-text); border:1px solid var(--gca-border); border-radius:12px; background:var(--gca-surface); box-shadow:0 12px 34px rgba(15,23,42,.28); max-height:min(62vh,560px); overflow:auto; }
       .panel[hidden] { display:none; }
       .panel-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; position:sticky; top:-10px; z-index:1; padding:4px 0 8px; color:var(--gca-text); background:var(--gca-surface); }
-      .panel-heading h2 { margin:0; font-size:13px; }
+       .panel-heading h2 { margin:0; font-size:13px; cursor:move; user-select:none; touch-action:none; }
       .panel-nav { padding:4px 0 8px; border-bottom:1px solid #cbd5e1; }
       .panel-nav button { padding:6px 8px; }
       .panel-group { margin:6px 0 0; border-top:1px solid #cbd5e1; }
@@ -2242,6 +2265,7 @@ Token 用量回执：${usage}`;
       complexity,
       metricRefs,
       appearance: readAppearance(),
+      panelPositions: readPanelPositions(),
       settingsButton,
       activePanel: null,
       panelOpen: false,
@@ -2263,6 +2287,22 @@ Token 用量回执：${usage}`;
     };
     host.__gcaUi = ui;
     applyAppearance(ui, ui.appearance);
+    title.addEventListener("pointerdown", (event) => {
+      if ((event.button !== undefined && event.button !== 0) || (window.innerWidth || 1024) <= 520) return;
+      event.preventDefault?.();
+      const rect = panel.getBoundingClientRect?.() || {};
+      const left = Number.parseFloat(panel.style.left);
+      const top = Number.parseFloat(panel.style.top);
+      ui.panelDrag = {
+        panelName: ui.activePanel,
+        pointerId: event.pointerId,
+        startX: Number(event.clientX) || 0,
+        startY: Number(event.clientY) || 0,
+        left: Number.isFinite(left) ? left : (Number(rect.left) || 12),
+        top: Number.isFinite(top) ? top : (Number(rect.top) || 12)
+      };
+    });
+    panel.addEventListener("pointerdown", () => { panel.style.zIndex = "2147483001"; });
     const beginDrag = (element, prefix) => {
       element.addEventListener("pointerdown", (event) => {
         if (event.button !== undefined && event.button !== 0) return;
@@ -2280,6 +2320,18 @@ Token 用量回执：${usage}`;
     beginDrag(launcherDragHandle, "launcher");
     beginDrag(metricsDragHandle, "metrics");
     window.addEventListener?.("pointermove", (event) => {
+      const panelDrag = ui.panelDrag;
+      if (panelDrag && (panelDrag.pointerId === undefined || event.pointerId === undefined || panelDrag.pointerId === event.pointerId)) {
+        const viewportWidth = window.innerWidth || 1024;
+        const viewportHeight = window.innerHeight || 768;
+        const panelWidth = Number.parseFloat(ui.panel.style.width) || Math.min(520, viewportWidth - 16);
+        const left = Math.max(8, Math.min(panelDrag.left + (Number(event.clientX) || 0) - panelDrag.startX, viewportWidth - panelWidth - 8));
+        const top = Math.max(8, Math.min(panelDrag.top + (Number(event.clientY) || 0) - panelDrag.startY, viewportHeight - 120));
+        ui.panel.style.left = `${left}px`;
+        ui.panel.style.top = `${top}px`;
+        ui.panel.style.bottom = "auto";
+        return;
+      }
       const drag = ui.appearanceDrag;
       if (!drag || (drag.pointerId !== undefined && event.pointerId !== undefined && drag.pointerId !== event.pointerId)) return;
       const next = {
@@ -2290,6 +2342,15 @@ Token 用量回执：${usage}`;
       applyAppearance(ui, next, { persist: false });
     });
     const finishDrag = (event) => {
+      const panelDrag = ui.panelDrag;
+      if (panelDrag && (panelDrag.pointerId === undefined || event.pointerId === undefined || panelDrag.pointerId === event.pointerId)) {
+        ui.panelPositions[panelDrag.panelName] = {
+          x: Number.parseFloat(ui.panel.style.left) || 8,
+          y: Number.parseFloat(ui.panel.style.top) || 8
+        };
+        ui.panelDrag = null;
+        savePanelPositions(ui.panelPositions);
+      }
       const drag = ui.appearanceDrag;
       if (!drag || (drag.pointerId !== undefined && event.pointerId !== undefined && drag.pointerId !== event.pointerId)) return;
       ui.appearanceDrag = null;

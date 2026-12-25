@@ -306,6 +306,33 @@ test("more tools entry opens a real panel with one responsive row of common acti
   });
 });
 
+test("floating panel positions are independently remembered per panel and can be dragged by the title", () => {
+  withFakeDom((document) => {
+    installToolbar(baseConfig, { task: { status: "idle" }, host: {}, controls: {} });
+    const toolbar = document.getElementById("gpt-client-assistant-toolbar-root");
+    const ui = toolbar.__gcaUi;
+    clickButton(toolbar, "更多工具与本地偏好");
+    const title = ui.panelTitle;
+    for (const listener of title.listeners.get("pointerdown") || []) {
+      listener({ button: 0, pointerId: 7, clientX: 10, clientY: 20, preventDefault() {} });
+    }
+    globalThis.window.dispatch("pointermove", { pointerId: 7, clientX: 50, clientY: 45 });
+    globalThis.window.dispatch("pointerup", { pointerId: 7 });
+    assert.equal(ui.panelPositions.tools.x, 120);
+    assert.equal(ui.panelPositions.tools.y, 625);
+    const saved = JSON.parse(globalThis.window.localStorage.getItem("gca-toolbar-panel-positions-v1"));
+    assert.deepEqual(saved.tools, { x: 120, y: 625 });
+
+    const statusButton = ui.operatingLayer.querySelectorAll("button").find((button) => button.textContent === "状态");
+    statusButton.click();
+    assert.equal(ui.activePanel, "status");
+    assert.equal(ui.panelPositions.tools.x, 120);
+    clickButton(toolbar, "更多工具与本地偏好");
+    assert.equal(ui.panel.style.left, "120px");
+    assert.equal(ui.panel.style.top, "625px");
+  });
+});
+
 test("first-level menu stays beside the composer, telemetry is a persistent status bar, and right-click inserts its prompt", () => {
   withFakeDom((document) => {
     const config = {
