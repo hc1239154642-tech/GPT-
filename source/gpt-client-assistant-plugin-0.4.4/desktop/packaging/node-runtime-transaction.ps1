@@ -1,4 +1,4 @@
-function Restore-GcaNodeRuntimeAfterFailure {
+﻿function Restore-GcaNodeRuntimeAfterFailure {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory = $true)]

@@ -22,6 +22,11 @@ try {
             throw "缺少交付入口：$entry"
         }
     }
+    $transactionScriptPath = Join-Path $packageRoot 'node-runtime-transaction.ps1'
+    $transactionScriptBytes = [IO.File]::ReadAllBytes($transactionScriptPath)
+    if ($transactionScriptBytes.Length -lt 3 -or $transactionScriptBytes[0] -ne 0xEF -or $transactionScriptBytes[1] -ne 0xBB -or $transactionScriptBytes[2] -ne 0xBF) {
+        throw 'node-runtime-transaction.ps1 must be UTF-8 with BOM for Windows PowerShell 5.1 dot-sourcing.'
+    }
     $mcpLauncherPath = Join-Path $packageRoot 'mcp-server.bat'
     if (-not (Test-Path -LiteralPath $mcpLauncherPath -PathType Leaf)) { throw 'MCP stdio 启动器 mcp-server.bat 缺失。' }
     $mcpLauncherText = Get-Content -LiteralPath $mcpLauncherPath -Raw
