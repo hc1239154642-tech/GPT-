@@ -1072,6 +1072,7 @@ export function installToolbar(actionsConfig, runtimeState = null, buildPuaPromp
     if (Array.isArray(providerConfig?.profiles)) {
       const providerSection = createElement("section", "panel-section provider-history-section");
       providerSection.appendChild(createElement("h3", "section-title", "Provider 配置与历史"));
+      providerSection.appendChild(createElement("p", "muted", "切换会写入本机 Codex config.toml；Codex Desktop 可能需要重启后才会对新请求生效。API Key 只从环境变量读取，不保存明文。"));
       const selector = createElement("select", "session-input provider-profile-select");
       selector.setAttribute("aria-label", "选择历史 Provider 配置");
       for (const profile of providerConfig.profiles) {
@@ -1081,7 +1082,7 @@ export function installToolbar(actionsConfig, runtimeState = null, buildPuaPromp
       providerSection.appendChild(selector);
       const addHeading = createElement("h4", "section-title", "添加 Provider 历史配置");
       const profileInputs = {};
-      for (const [key, label, placeholder] of [["providerId", "配置 ID", "例如 apifuli"], ["name", "显示名称", "例如 APIFuli"], ["baseUrl", "Base URL", "https://api.example.com/v1"], ["envKeyName", "API Key 环境变量名", "例如 APIFULI_API_KEY"], ["model", "默认模型", "例如 gpt-6.3-astra"]]) {
+      for (const [key, label, placeholder] of [["providerId", "配置 ID", "例如 apifuli"], ["name", "显示名称", "例如 APIFuli"], ["baseUrl", "Base URL", "https://api.example.com/v1"], ["envKeyName", "API Key 环境变量名", "例如 APIFULI_API_KEY"], ["model", "默认模型", "例如 gpt-6.3-astra"], ["usageUrl", "账号用量端点（可选）", "Provider 文档提供的只读用量 URL"]]) {
         const input = createElement("input", "session-input provider-profile-input");
         input.type = "text"; input.placeholder = placeholder; input.setAttribute("aria-label", label);
         profileInputs[key] = input; providerSection.appendChild(input);
