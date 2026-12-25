@@ -175,7 +175,7 @@ test("SQLite fallback skips a newer child rollout and selects an older root conv
   const snapshot = await telemetry.snapshot({ selectedThreadId: rootId });
   assert.equal(snapshot.threadId, rootId);
   assert.equal(snapshot.metrics.tokenUsage, 260);
-  assert.equal(snapshot.confidence, "recent-thread-unconfirmed");
+  assert.equal(snapshot.confidence, "selected-thread-matched");
 });
 
 test("incremental rollout append retains an incomplete JSON record between reads", async (t) => {
