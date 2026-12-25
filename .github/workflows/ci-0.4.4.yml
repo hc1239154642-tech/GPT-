@@ -1,0 +1,131 @@
+name: GPT Client Assistant 0.4.4 regression
+
+on:
+  push:
+    branches:
+      - work/gca-0.4.4-source-extract
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux-node-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: source/gpt-client-assistant-plugin-0.4.4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verify source manifest
+        run: |
+          python - <<'PY'
+          import hashlib, pathlib, sys
+          root = pathlib.Path(".")
+          errors = []
+          for line in (root / "SOURCE-MANIFEST.sha256").read_text(encoding="utf-8").splitlines():
+              if not line.strip():
+                  continue
+              expected, rel = line.split(None, 1)
+              rel = rel.lstrip("* ")
+              path = root / rel
+              if not path.is_file():
+                  errors.append(f"MISSING {rel}")
+                  continue
+              actual = hashlib.sha256(path.read_bytes()).hexdigest()
+              if actual.lower() != expected.lower():
+                  errors.append(f"HASH {rel}: {actual} != {expected}")
+          if errors:
+              print("\n".join(errors))
+              sys.exit(1)
+          print("SOURCE-MANIFEST: PASS")
+          PY
+      - name: Run complete Node regression suite
+        run: node --test tests/*.test.mjs desktop/*.test.mjs
+
+  windows-package-tests:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: source/gpt-client-assistant-plugin-0.4.4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Restore repository line endings for byte-accurate verification
+        shell: bash
+        run: |
+          git config core.autocrlf false
+          git config core.eol lf
+          git reset --hard HEAD
+      - name: Verify source manifest
+        shell: bash
+        env:
+          PYTHONIOENCODING: utf-8
+        run: |
+          python - <<'PY'
+          import hashlib, pathlib, sys
+          root = pathlib.Path(".")
+          errors = []
+          for line in (root / "SOURCE-MANIFEST.sha256").read_text(encoding="utf-8").splitlines():
+              if not line.strip():
+                  continue
+              expected, rel = line.split(None, 1)
+              rel = rel.lstrip("* ")
+              path = root / rel
+              if not path.is_file():
+                  errors.append(f"MISSING {rel}")
+                  continue
+              actual = hashlib.sha256(path.read_bytes()).hexdigest()
+              if actual.lower() != expected.lower():
+                  errors.append(f"HASH {rel}: {actual} != {expected}")
+          if errors:
+              print("\n".join(errors))
+              sys.exit(1)
+          print("SOURCE-MANIFEST: PASS")
+          PY
+      - name: Run complete Node regression suite on Windows
+        run: node --test tests/*.test.mjs desktop/*.test.mjs
+      - name: Run Windows packaging and installer rollback tests
+        shell: pwsh
+        run: ./desktop/packaging/test-packaging.ps1
+      - name: Build and verify updated 0.4.4 source package
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $sourceRoot = (Resolve-Path ".").Path
+          $archivePath = Join-Path $env:RUNNER_TEMP "gpt-client-assistant-plugin-0.4.4-fixed.zip"
+          if (Test-Path -LiteralPath $archivePath) { Remove-Item -LiteralPath $archivePath -Force }
+          [IO.Compression.ZipFile]::CreateFromDirectory($sourceRoot, $archivePath, [IO.Compression.CompressionLevel]::Optimal, $false)
+          $archive = [IO.Compression.ZipFile]::OpenRead($archivePath)
+          try {
+            $entryCount = $archive.Entries.Count
+            if ($entryCount -lt 90) { throw "Unexpectedly small source package: $entryCount entries" }
+            foreach ($entry in $archive.Entries) {
+              $stream = $entry.Open()
+              try {
+                $buffer = New-Object byte[] 8192
+                while ($stream.Read($buffer, 0, $buffer.Length) -gt 0) { }
+              } finally {
+                $stream.Dispose()
+              }
+            }
+          } finally {
+            $archive.Dispose()
+          }
+          $hash = (Get-FileHash -LiteralPath $archivePath -Algorithm SHA256).Hash
+          Write-Host "PACKAGE_ENTRIES=$entryCount"
+          Write-Host "PACKAGE_SHA256=$hash"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gpt-client-assistant-plugin-0.4.4-fixed
+          path: ${{ runner.temp }}/gpt-client-assistant-plugin-0.4.4-fixed.zip
+          if-no-files-found: error
+          retention-days: 14
