@@ -10,7 +10,7 @@
 | 默认分支 | `main`（未修改） |
 | Batch 2 来源提交 | `5df2177cbdbcea3cb195ac33c8af64c585de6aa9` |
 | 产品源码原始基线 | `b32cf0666eb8c53a4bacf12f0e0dffd633916eec` |
-| 最新产品源码/测试提交 | `92cdadfa24e56c2bea3f213751cf09a063490cda` |
+| 最新产品源码/测试提交 | `cafd87ed8e4c2c024da500b8c4520328d53cc6cc` |
 | 开发分支 | `work/gca-0.4.4-source-extract` |
 | PR | [#1](https://github.com/hc1239154642-tech/GPT-/pull/1) |
 | PR base | `baseline/gca-0.4.4-batch2` |
@@ -21,46 +21,46 @@
 ## 最新完整自动化证据
 
 - Workflow：GPT Client Assistant 0.4.4 regression
-- Run：[#168 / 51764487205](https://github.com/hc1239154642-tech/GPT-/actions/runs/51764487205)
-- checkout HEAD：`92cdadfa24e56c2bea3f213751cf09a063490cda`
-- Linux 与 Windows 两个 Job 均 SUCCESS；两个 Job 均实际分配 Runner 并执行必需步骤。
+- Run：[#181 / 51775062671](https://github.com/hc1239154642-tech/GPT-/actions/runs/51775062671)
+- checkout HEAD：`cafd87ed8e4c2c024da500b8c4520328d53cc6cc`
+- Linux 与 Windows 两个 Job 均 SUCCESS；两个 Job 均实际分配 Runner 并执行全部必需步骤。
 
 | 检查 | 结果 |
 |---|---|
 | Linux 源码 Manifest | PASS |
-| Linux Node 全量回归（Node 24） | 319 项：318 PASS、0 FAIL、1 Windows 专项 SKIP |
+| Linux Node 全量回归（Node 24） | 320 项：319 PASS、0 FAIL、1 Windows 专项 SKIP |
 | Windows 源码 Manifest | PASS |
-| Windows Node 全量回归（Node 24） | 319 项：319 PASS、0 FAIL、0 SKIP |
-| Windows Node 全量回归（Node 26.15.1） | 319 项：319 PASS、0 FAIL、0 SKIP |
-| Windows PowerShell / BAT / MCP launcher / runtime rollback | PASS；11 个 PowerShell 脚本、5 个 BAT 入口 |
-| Windows 单层分发包构建 | PASS；104 项、根入口齐全、嵌套 ZIP=0 |
-
-本轮在 Linux、Windows Node 24、Windows Node 26.15.1 上执行完整测试；Manifest、Windows 安装回滚、启动器 PATH 隔离和 Node 26.15.1 运行时兼容性均通过。
+| Windows Node 全量回归（Node 24） | PASS |
+| Windows Node 全量回归（Node 26.15.1） | PASS |
+| Windows PowerShell / BAT / MCP launcher / runtime rollback | PASS |
+| Windows 单层分发构建与 Artifact 上传 | PASS |
 
 ## 当前 TEST-ONLY 制品
 
 - Artifact：`gpt-client-assistant-plugin-0.4.4-fixed-single-layer`
-- [下载最新 0.4.4 单层 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51764487205/artifacts/17839458124)
-- Artifact ID：`17839458124`
-- Artifact ZIP 大小：346,125 bytes
-- Artifact ZIP SHA-256 / GitHub digest：`c12edb5e7113888c24379fda2ff1e6cd4fb25e27da9ca9a756b280d2aff09a29`
-- 产品分发 ZIP SHA-256：`AA68A43C1999B51AEFD48156E5BAA8500125D806ECD587360898D1FDFF493D1E`
-- 构建核验：104 个 ZIP entries；根目录 12 项；`DISTRIBUTION_LAYOUT=single-layer`；嵌套 ZIP=0。
-- ZIP 根目录直接包含五个 BAT 启动入口、`README-安装说明.md`、`plugin.json`、`mcp.json`、`server.mjs`，以及 `desktop`、`assets`、`skills` 资源目录。
-- Artifact 创建时间：2026-12-25 09:40 UTC；预计过期：2027-01-08 09:40 UTC。
+- [下载最新 0.4.4 单层 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51775062671/artifacts/17844403304)
+- Artifact ID：`17844403304`
+- Artifact ZIP 大小：347,582 bytes
+- Artifact ZIP SHA-256 / GitHub digest：`a9bfee6ae956bfeb688a8aecf3cfa1de4e9a4b7d759cbdb443e2869fdb4262d6`
+- 下载后实际读取核验：104 个 ZIP entries；根目录 23 项；CRC 全部通过；嵌套 ZIP=0。
+- 产品包内 `SOURCE-MANIFEST.sha256` 有 96 个条目，逐项回读校验无缺失、无哈希差异；菜单 UI 版本为 `0.4.4-feature-center-5`。
+- Artifact 创建时间：2026-12-25 11:06 UTC；预计过期：2027-01-08 11:06 UTC。
 
-该 artifact 是 GitHub Actions 直接打包上传分发目录得到的最终单层 ZIP；无需解开外层 ZIP 再寻找产品 ZIP。Windows 构建步骤已回读 104 项并确认无嵌套 ZIP。
- 
-## 2026-12-25 菜单栏与常用工具条信息架构调整（本批验证中）
+该 Artifact ZIP 本身就是可直接使用的单层分发结构：安装入口和资源直接位于 ZIP 根目录，无需再解开内层产品 ZIP。
 
-- 需求确认：五项可执行功能（巡检、团队、交接、记忆、PUA）可分别勾选是否显示在菜单栏；常用操作独立成工具条；不以菜单可见性替代功能执行开关。
-- 源码实现：`desktop/injector.mjs` 新增独立 `visibleFeatures` 本地偏好，复用既有 `gca-toolbar-appearance-v1` 持久化；“编辑菜单”弹层按统一 `FEATURE_REGISTRY` 生成复选项，隐藏入口不删除配置、历史或功能开关；重启/重新注入读取已保存显示状态。
-- 导航：菜单栏固定保留设置，五项功能入口分别映射到工作台、团队、任务、记忆、PUA 独立视图；常用工具条收敛为会话选择、巡检、交接、状态、模型/权限；记忆与 PUA 导航从常用操作区移出。
-- 高级偏好默认收起；总开关、单项执行开关、菜单显示偏好、团队本地协作和 PUA 本地提示词偏好仍保持独立语义。
-- 版本标记升级为 `0.4.4-feature-center-5`，确保已安装旧 UI 在下一次注入时替换。
-- 新增/调整 DOM 回归：菜单项显示/隐藏/恢复、菜单偏好跨重新注入持久化、常用工具区不再重复显示记忆/PUA、执行开关不被菜单显示状态覆盖。
-- 首轮 Run #174（`51774720095`）实际执行 Linux/Windows 测试，Manifest 均通过；两平台各 1 项失败，根因均为旧 UI 版本替换测试仍断言 `feature-center-4`。已在后续测试提交 `3c325fd708618b776488023835ed25f9e5216a7b` 更新为 `feature-center-5`；最终回归尚待新 Run 证实。
-- 当前源码检查点（含 Manifest）：`8e17e0b486d65bbf7a3157ab1df958333654069a`；PR 继续 Draft / OPEN，未合并，main 未修改。真实 Windows Codex Desktop 的新菜单点击、勾选和持久化仍需目标机验收，不以 DOM/CI 替代。
+## 2026-12-25 菜单栏与常用工具条信息架构调整（自动化通过，实机待验）
+
+- 用户确认：功能按键可勾选显示在菜单栏；常用工具单独成条；各功能仍保留独立面板。
+- 源码实现：`desktop/injector.mjs` 新增独立 `visibleFeatures` 本地偏好，复用既有 `gca-toolbar-appearance-v1` 持久化；“编辑菜单”复选项由唯一 `FEATURE_REGISTRY` 生成，隐藏入口不删除配置、历史或功能开关；重新注入后恢复显示选择。
+- 菜单栏：工作台、团队、任务、记忆、PUA 五项功能入口可独立显示/隐藏，设置入口固定保留；每个入口仍映射到自己的视图。
+- 常用工具条：保留会话选择、巡检、交接、状态、模型/权限；记忆和 PUA 面板导航从常用操作区移到菜单栏。
+- 高级功能偏好默认收起；菜单可见性、总开关、单项执行开关、团队本地协作偏好、PUA 本地执行偏好分别保存，不互相代替。
+- UI 版本升级为 `0.4.4-feature-center-5`，旧版工具栏会在新注入时替换。
+- 回归新增：菜单项显示/隐藏/恢复、菜单偏好跨重新注入持久化、常用工具区不重复显示记忆/PUA、菜单可见性不改写功能执行开关。
+- Run #181（`51775062671`）完整通过：Linux 320 项（319 PASS、1 Windows 专项 SKIP）；Windows Node 24 和 Node 26.15.1 全量回归步骤均 PASS；Linux/Windows Manifest、Windows 安装/回滚和单层分发构建均 PASS。
+- 首轮 Run #174 暴露旧 UI 版本测试断言未同步；Run #179/#180 暴露 Manifest 哈希与 Runner 实际字节不一致。已按 Runner 实际哈希修正 Manifest，Run #181 完整通过。失败证据保留，未用历史 PASS 覆盖。
+- 当前产品源码/测试/Manifest 检查点：`cafd87ed8e4c2c024da500b8c4520328d53cc6cc`。PR #1 仍 OPEN / Draft，未合并，main 未修改。
+- **仍待真实宿主验收**：用户安装本次 TEST-ONLY 包后，实际点击“编辑菜单”，逐项隐藏/恢复五个入口，关闭并重新打开 Codex Desktop，确认菜单选择持久化；再核对功能执行开关仍独立生效。此前已确认 renderer 注入成功、工具栏可见可点击，但不代表本次菜单定制已 HOST_VERIFIED。
 
 ## 本轮面板稳定性修复
 
