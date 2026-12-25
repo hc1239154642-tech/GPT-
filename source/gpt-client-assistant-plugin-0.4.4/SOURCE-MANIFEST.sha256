@@ -55,10 +55,10 @@ a7cbfba9a9b95fdf5082b6b474783e1b11080d420afed378afa628e181e71301  ./desktop/pack
 03a310f707f9b658ef29694ce38095e29095fd9bc33b20426564f33389bf7601  ./desktop/packaging/install-node.ps1
 d72df361385a53f4b75b765ef78f0f31da795181a2229036dbf160f2484875d9  ./desktop/packaging/install.ps1
 7126ca088ee698623a049386c52caa3764ed95690c018f56fb729d38bef93b1a  ./desktop/packaging/mcp-server.bat
-73a1563ddeb40b2e4d218d2adc1da17d4d404dc75eb22520d9df1f711271b85b  ./desktop/packaging/node-runtime-transaction.ps1
+7cb6447fe15a1228765a7c6811134eb4f68874f4b60978031967fad9922ce0fc  ./desktop/packaging/node-runtime-transaction.ps1
 a8e812c6f3c248904389a2b667660c5191c3842d308fd3156b1ae3915ba46d1d  ./desktop/packaging/restore.ps1
 844e92af90a5e0fbe4a2e4a31efcf8d6d8a2ba72a39c60dc70d99ab9d2569712  ./desktop/packaging/start.ps1
-0165d0d9d0fcd5e7240d145ba938b9b2e09368337ef956d14295e38205636b9a  ./desktop/packaging/test-packaging.ps1
+51df4baabb5e50a7e0d39ef30a05ce58cf674f01e1b99048f5a2dd5122a24abd  ./desktop/packaging/test-packaging.ps1
 5ccbfce2fd88364ff154200a1afe7c98bfc9ab9f972170e7b0144f0d74efe8dd  ./desktop/packaging/uninstall.ps1
 2594bdc4c2816cb4fd60a1c874e40c9b129906b076a902f899d3f0098ac6132d  ./desktop/packaging/一键安装.bat
 e071c32172cb150ff741373101079c32bdfd61fb12e3ba9d0ecd5df947b8ff4a  ./desktop/packaging/卸载.bat
