@@ -30,3 +30,27 @@
 - `node --test tests/*.test.mjs desktop/*.test.mjs`：270 项，269 PASS、0 FAIL、1 Windows-only SKIP。
 - 新增真实 Embeddings API 模拟服务的 MCP 端到端调用验证；这证明 API 适配和降级分支工作，不代表真实第三方 Provider 已通过兼容验收。
 - Windows PowerShell 安装/打包测试、真实 Codex Desktop 与真实 Provider 测试仍未执行。
+
+
+## 当前集中整改批次（2026-12-25）
+
+- 功能总开关与 monitor/team/handoff/memory/PUA 单项开关连接实际运行时门禁；关闭功能不只是隐藏入口，配置入口仍可用于重新启用。
+- “更多工具与本地偏好”打开真实面板；会话选择、巡检、交接、状态、模型/权限、记忆和 PUA 入口集中为响应式操作行；功能开关、复杂度、PUA 模块和参数收纳在折叠配置区。
+- 累计团队记录默认折叠；浮动面板独立保存位置，标题栏可拖动，交互按钮不触发拖动；窗口变化时重新定位并限制在视口内。
+- 状态栏指标可通过悬停/键盘聚焦查看来源、统计范围和观察时间；状态面板保留完整字段来源。账号累计 Token 只有真实 App Server 账号级数据可用时才展示，不以本地线程累计替代。
+- Codex CLI 启动器支持环境变量覆盖、Windows 独立安装位置、CODEX_HOME 和 PATH 探测，并展示实际启动器来源。
+- 新增 App Server 既有 thread/turn 只读核验和分页历史读取；“核验最近批次（不重派）”核对持久化身份及轮次状态，不自动重复派发。
+- 对 App Server 主动提出的审批/权限请求采取拒绝或明确标记不支持，不自动授予权限。
+
+### 当前 CI 证据
+
+- HEAD：`40d9474f9eef442c7a563df8ea31aba899279e63`。
+- Linux：293 项，292 PASS、0 FAIL、1 Windows-only SKIP。
+- Windows：293 项，293 PASS、0 FAIL、0 SKIP。
+- Windows 打包、安装回滚及完整性清单校验：PASS。
+- 94 个归档条目；ZIP SHA-256：`A5E502CA51C608EE7B8A5E3376F6F9998615F6157D8363D3C399AC70E6D49A7C`。
+- CI artifact digest：`b294d0202a275cc62f90ebecc94ff13c484d46c57a4a980da9cae842116c2bef`。
+
+### 仍需真实宿主验收
+
+上述结果证明当前源码回归与 Windows CI 打包流程通过，不等于目标机器真实 Codex Desktop/App Server、第三方 API 中转认证、实际团队多线程执行已验收。真实 Windows 主机仍需验证 CLI 登录/认证继承、独立角色线程创建、turn/completed 回执、结果读取与断线后人工核验恢复。
