@@ -1820,3 +1820,69 @@ test("prior valid report panel shows source and only queues a substantive report
 });
 
 
+
+
+test("effective feature switches synchronize every menu action and keep per-feature preferences editable", () => {
+  withFakeDom((document) => {
+    const snapshot = (globalEnabled, overrides = {}) => ({
+      task: { status: "idle" },
+      host: {},
+      controls: {
+        featuresEnabled: local(globalEnabled),
+        features: {
+          monitor: local(true), team: local(true), handoff: local(true),
+          memory: local(true), pua: local(true), ...overrides
+        },
+        puaEnabled: local(true)
+      },
+      team: {}
+    });
+    installToolbar(baseConfig, snapshot(true));
+    const toolbar = document.getElementById("gpt-client-assistant-toolbar-root");
+    const ui = toolbar.__gcaUi;
+    const menuButtons = [
+      ["monitor", ui.selectSessionButton],
+      ["monitor", ui.monitorButton],
+      ["team", ui.primaryTeamButton],
+      ["handoff", ui.handoffButton],
+      ["memory", ui.memoryButton],
+      ["pua", ui.puaButton]
+    ];
+    for (const [feature, button] of menuButtons) {
+      assert.equal(button.disabled, false, `${feature} starts enabled`);
+      assert.equal(button.getAttribute("data-feature-enabled"), "true");
+      assert.equal(button.getAttribute("aria-disabled"), "false");
+    }
+
+    installToolbar(baseConfig, snapshot(true, {
+      monitor: local(false), team: local(false), handoff: local(false),
+      memory: local(false), pua: local(false)
+    }));
+    for (const [feature, button] of menuButtons) {
+      assert.equal(button.disabled, true, `${feature} menu action follows its individual switch`);
+      assert.equal(button.getAttribute("data-feature-enabled"), "false");
+      assert.equal(button.getAttribute("aria-disabled"), "true");
+      assert.match(button.title, /功能已关闭/);
+    }
+    for (const checkbox of Object.values(ui.featureToggles)) {
+      assert.equal(checkbox.disabled, false, "individual preferences remain editable when a feature is off");
+    }
+
+    installToolbar(baseConfig, snapshot(false));
+    for (const [feature, button] of menuButtons) {
+      assert.equal(button.disabled, true, `${feature} menu action follows the global switch`);
+      assert.equal(button.getAttribute("data-feature-enabled"), "false");
+    }
+    for (const checkbox of Object.values(ui.featureToggles)) {
+      assert.equal(checkbox.disabled, false, "global off must not lock individual preference configuration");
+    }
+
+    installToolbar(baseConfig, snapshot(true));
+    for (const [feature, button] of menuButtons) {
+      assert.equal(button.disabled, false, `${feature} menu action is restored after re-enable`);
+      assert.equal(button.getAttribute("data-feature-enabled"), "true");
+      assert.equal(button.getAttribute("aria-disabled"), "false");
+      assert.doesNotMatch(button.title, /功能已关闭/);
+    }
+  });
+});
