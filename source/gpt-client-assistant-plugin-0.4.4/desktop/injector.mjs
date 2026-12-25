@@ -6,7 +6,7 @@
 export function installToolbar(actionsConfig, runtimeState = null, buildPuaPrompt = null) {
   const ROOT_ID = "gpt-client-assistant-toolbar-root";
   const MARKER = "data-gpt-client-assistant-toolbar";
-  const TOOLBAR_VERSION = "0.4.4-context-ui-2";
+  const TOOLBAR_VERSION = "0.4.4-feature-center-1";
   const LAUNCHER_OFFSET = 42;
   // Keep the launcher short by default so it does not cover the host composer.
   // Third-party themes can override these CSS variables on the toolbar host.
@@ -2087,7 +2087,7 @@ Token 用量回执：${usage}`;
       dialog.hidden = false;
     });
     section.appendChild(bugExportButton);
-    section.appendChild(ui.operatingLayer);
+
     parent.appendChild(section);
   };
 
@@ -2095,9 +2095,6 @@ Token 用量回执：${usage}`;
     const force = options.force === true;
     const panel = ui.panel;
     const name = ui.activePanel;
-    if (name !== "tools" && ui.operatingLayer.parentElement !== ui.controlsDetails) {
-      ui.controlsDetails.appendChild(ui.operatingLayer);
-    }
     panel.hidden = !ui.panelOpen;
     ui.launchButton.setAttribute("aria-expanded", String(ui.panelOpen));
     setText(ui.launchButton, ui.panelOpen ? "收起 ▴" : "功能 ▾");
@@ -2186,16 +2183,10 @@ Token 用量回执：${usage}`;
       .launcher .panel-nav { flex:0 0 auto; min-width:0; padding:0; border:0; flex-wrap:nowrap; }
       .launcher button:not(.appearance-drag-handle) { min-height:26px; height:26px; padding:4px 7px; line-height:16px; border-radius:8px; }
       .launcher .panel-nav button { padding:4px 7px; font-size:10px; }
-      .launcher .controls-details { position:relative; flex:0 0 auto; margin:0; border:0; }
-      .launcher .controls-details > summary { list-style:none; padding:5px 7px; border:1px solid var(--gca-border); border-radius:8px; color:var(--gca-text); background:var(--gca-control); font-size:10px; cursor:pointer; white-space:nowrap; }
-      .launcher .controls-details > summary::-webkit-details-marker { display:none; }
-      .launcher .operating-layer { display:none; }
-      .launcher .controls-details[open] .operating-layer { position:absolute; top:calc(100% + 6px); left:0; z-index:3; display:flex; flex-direction:column; align-items:stretch; min-width:190px; max-width:min(320px,calc(100vw - 24px)); padding:8px; gap:6px; border:1px solid var(--gca-border); border-radius:10px; background:var(--gca-surface); box-shadow:0 8px 24px rgba(15,23,42,.22); }
-      .launcher .controls-details[open] .operating-layer .form-row { justify-content:space-between; }
-      .launcher .controls-details[open] .operating-layer .form-label { display:inline; }
-      .launcher .controls-details[open] .operating-layer .inline-status { display:none; }
-      .launcher .operating-layer .inline-status, .launcher .operating-layer .form-label { display:none; }
-      .launcher .operating-layer .form-row { gap:0; }
+      .launcher .operating-layer { display:flex; flex:1 1 100%; flex-direction:column; align-items:stretch; min-width:0; width:100%; gap:6px; }
+      .launcher .operating-layer .form-row { gap:6px; }
+      .launcher .operating-layer .form-label { display:inline; }
+      .launcher .operating-layer .inline-status { display:none; }
        .operating-layer { display:flex; flex-direction:column; align-items:stretch; width:100%; gap:9px; }
       .tools-action-row { display:flex; flex-wrap:wrap; align-items:center; gap:6px; width:100%; }
       .tools-action-row button { flex:0 0 auto; }
@@ -2463,11 +2454,7 @@ Token 用量回执：${usage}`;
     });
     complexity.addEventListener("change", () => {
       enqueue("controls.set-complexity", { complexity: complexity.value });
-      ui.activePanel = "parameters";
-      ui.panelOpen = true;
-      ui.lastPanelSignature = null;
       setPanelNotice(ui, "本地复杂度偏好已提交，不会替宿主修改模型参数。");
-      renderPanel(ui, { force: true });
     });
     complexityLabel.appendChild(complexity);
     complexityLabel.appendChild(createElement("span", "inline-status", "本地偏好"));
@@ -2525,7 +2512,7 @@ Token 用量回执：${usage}`;
     preferencesBody.append(featuresEnabledLabel, featureToggleRows, complexityLabel, puaModuleLabel, parametersButton);
     preferences.appendChild(preferencesBody);
     operatingLayer.append(toolsActions, preferences);
-    controlsDetails.appendChild(operatingLayer);
+    launcher.appendChild(operatingLayer);
 
     metricsLayer.appendChild(createElement("span", "layer-title", "实时运行指标"));
     const metricGrid = createElement("div", "metrics");
@@ -2582,7 +2569,7 @@ Token 用量回执：${usage}`;
     refreshButton.addEventListener("click", () => renderPanel(ui, { force: true }));
     panelHeading.append(title, close, refreshButton);
     const panelBody = createElement("div", "panel-body");
-    const moreToolsButton = makeButton("更多工具与本地偏好", "打开常用功能、开关和本地偏好", "button more-tools-button");
+    const moreToolsButton = makeButton("更多工具", "打开扩展工具与诊断导出", "button more-tools-button");
     moreToolsButton.addEventListener("click", () => {
       ui.activePanel = "tools";
       ui.panelOpen = true;
@@ -2594,7 +2581,7 @@ Token 用量回执：${usage}`;
     panel.append(panelHeading, promptActions, panelBody);
     panel.setAttribute("role", "dialog");
     panel.setAttribute("aria-label", "GPT 客户端助手功能面板");
-    shell.append(launcher, panel, controlsDetails);
+    shell.append(launcher, panel);
     shell.append(metricsBar);
     shadow.appendChild(shell);
 
@@ -2619,7 +2606,6 @@ Token 用量回执：${usage}`;
       panelAutoPosition: null,
       panelDirty: false,
       liveStatusRows: Object.create(null),
-      controlsDetails,
       metricsDetails: metricsBar,
       moreToolsButton,
       featuresEnabledCheckbox,
