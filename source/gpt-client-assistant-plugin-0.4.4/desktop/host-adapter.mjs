@@ -104,8 +104,7 @@ export function readOnlyPageExpression() {
       .map((element) => String(element.innerText || "").trim())
       .filter((text) => text.length > 0 && text.length <= 700
         && /(?:会话\s*\/\s*聊天|聊天\s*ID|chat\s*id)/i.test(text)
-        && /(?:背景信息|上下文用量|context\s*(?:window|usage))/i.test(text)
-        && /(?:额度|速率限制|quota|rate\s*limit)/i.test(text))
+        && /(?:背景信息|上下文用量|context\s*(?:window|usage))/i.test(text))
       .sort((left, right) => left.length - right.length)[0] || null;
     const hostMetadataText = Array.from(document.querySelectorAll("body *"))
       .filter((element) => isVisible(element)
@@ -235,12 +234,11 @@ export function parseClientStatusPanel(text) {
   if (typeof text !== "string" || text.length > 700) return null;
   const normalized = text.replace(/\u00a0/g, " ").replace(/[ \t]+/g, " ").trim();
   if (!/(?:会话\s*\/\s*聊天|聊天\s*ID|chat\s*id)/i.test(normalized)
-      || !/(?:背景信息|上下文用量|context\s*(?:window|usage))/i.test(normalized)
-      || !/(?:额度|速率限制|quota|rate\s*limit)/i.test(normalized)) return null;
+      || !/(?:背景信息|上下文用量|context\s*(?:window|usage))/i.test(normalized)) return null;
   const sessionMatch = normalized.match(/(?:会话\s*\/\s*聊天|聊天\s*ID|chat\s*id)\s*[:：]?\s*([a-z\d_-]{8,})/i);
   const contextMatch = normalized.match(/剩余\s*([\d.]+)\s*%[\s\S]{0,160}?已使用\s*([\d,]+)\s*\/\s*共\s*([\d,.]+)\s*([kmb])?/i);
   const quotaMatch = normalized.match(/(?:额度|速率限制|quota|rate\s*limit)\s*[:：]?\s*([^\r\n]+)/i);
-  if (!sessionMatch || !contextMatch || !quotaMatch) return null;
+  if (!sessionMatch || !contextMatch) return null;
   const remainingPercentage = Number(contextMatch[1]);
   const usedTokens = Number(contextMatch[2].replaceAll(",", ""));
   const totalNumber = Number(contextMatch[3].replaceAll(",", ""));
@@ -254,7 +252,7 @@ export function parseClientStatusPanel(text) {
     contextRemainingPercentage: remainingPercentage,
     contextUsedTokens: usedTokens,
     contextTotalTokens: totalTokens,
-    quotaStatus: quotaMatch[1].trim().slice(0, 160)
+    quotaStatus: quotaMatch ? quotaMatch[1].trim().slice(0, 160) : null
   };
 }
 
@@ -386,6 +384,26 @@ export function createHostSnapshot(target, pageObservation, observedAt = new Dat
       contextUsage: clientStatus ? Math.max(0, 100 - clientStatus.contextRemainingPercentage) : null
     }
   };
+}
+
+export async function readHostStatusSnapshot({
+  target,
+  readPage,
+  recordObservation,
+  refreshAppServer,
+  observedAt = new Date().toISOString(),
+  openSessionIds = []
+} = {}) {
+  if (typeof readPage !== "function" || typeof recordObservation !== "function" || typeof refreshAppServer !== "function") {
+    throw new TypeError("Host status read requires page, observation and App Server callbacks");
+  }
+  const pageObservation = await readPage(target);
+  const snapshot = createHostSnapshot(target, pageObservation, observedAt, openSessionIds);
+  await recordObservation(snapshot, { source: "manual-loopback-cdp-read" });
+  // Record the fresh page identity first. App Server can then associate its
+  // thread/list result with this exact visible session instead of stale state.
+  await refreshAppServer({ force: true, target });
+  return snapshot;
 }
 
 export function findVisibleObservedSession(items, sessionId) {

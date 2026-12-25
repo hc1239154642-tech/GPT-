@@ -9,6 +9,7 @@ import {
   parseHostMetadata,
   parseClientStatusPanel,
   readOnlyPageExpression,
+  readHostStatusSnapshot,
   visibleObservedSessionIds
 } from "./host-adapter.mjs";
 
@@ -68,6 +69,19 @@ test("Codex status panel text is parsed into context and quota fields", () => {
     contextUsedTokens: 391431,
     contextTotalTokens: 475000,
     quotaStatus: "不可用"
+  });
+});
+
+test("Codex status panel retains context usage when the quota row is absent", () => {
+  const parsed = parseClientStatusPanel(`状态
+会话/聊天：01a2a09c-de1e-72a1-91b1-7da59299f222
+背景信息：剩余 18%（已使用 391,431/共 475K）`);
+  assert.deepEqual(parsed, {
+    sessionId: "01a2a09c-de1e-72a1-91b1-7da59299f222",
+    contextRemainingPercentage: 18,
+    contextUsedTokens: 391431,
+    contextTotalTokens: 475000,
+    quotaStatus: null
   });
 });
 
@@ -168,6 +182,39 @@ test("app targets expose current-page conversation IDs for session selection wit
   assert.equal(selectedSnapshot.sessionId, ids[1]);
 });
 
+test("manual host read records fresh page identity before asking App Server to associate a thread", async () => {
+  const order = [];
+  const target = { type: "page", url: "app://-/index.html" };
+  const snapshot = await readHostStatusSnapshot({
+    target,
+    readPage: async (receivedTarget) => {
+      order.push("page");
+      assert.equal(receivedTarget, target);
+      return {
+        url: target.url,
+        visible: true,
+        composerAvailable: true,
+        sessionId: "conversation_12345678",
+        sessionIds: ["conversation_12345678"],
+        controls: []
+      };
+    },
+    recordObservation: async (value, options) => {
+      order.push("record");
+      assert.equal(value.sessionId, "conversation_12345678");
+      assert.equal(options.source, "manual-loopback-cdp-read");
+    },
+    refreshAppServer: async (options) => {
+      order.push("app-server");
+      assert.equal(options.force, true);
+      assert.equal(options.target, target);
+    },
+    openSessionIds: ["conversation_12345678"]
+  });
+  assert.deepEqual(order, ["page", "record", "app-server"]);
+  assert.equal(snapshot.sessionId, "conversation_12345678");
+});
+
 test("status command expression selects the client-local status menu item without sending a prompt", () => {
   const expression = createStatusCommandExpression({ type: "page", url: "https://chatgpt.com/c/01a2a09c-de1e-72a1-91b1-7da59299f222" });
   assert.match(expression, /execCommand\("insertText", false, "\/"\)/);
@@ -185,6 +232,7 @@ test("read-only observation expression does not read conversation body text", ()
   const expression = readOnlyPageExpression();
   assert.match(expression, /querySelectorAll\("button, \[role=button\]"\)/);
   assert.match(expression, /composerEmpty/);
+  assert.doesNotMatch(expression, /&& \/\(\?:额度\|速率限制\|quota/);
   assert.doesNotMatch(expression, /document\.body|innerText\s*\|\|\s*document|article/);
 });
 

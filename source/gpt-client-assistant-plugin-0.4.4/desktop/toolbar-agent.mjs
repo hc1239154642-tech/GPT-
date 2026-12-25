@@ -13,7 +13,7 @@ import { createCdpHandoffAdapter } from "./cdp-handoff-adapter.mjs";
 import { createCdpRetryAdapter } from "./cdp-retry-adapter.mjs";
 import { createCommandFeedbackExpression } from "./command-feedback.mjs";
 import { filterLoopbackRendererTargets, isAllowedRendererWebSocket } from "./cdp-endpoint.mjs";
-import { createHostSnapshot, extractSessionId, findVisibleObservedSession, isSupportedClientTarget, readOnlyPageExpression, resolveAppServerThreadId, visibleObservedSessionIds } from "./host-adapter.mjs";
+import { createHostSnapshot, extractSessionId, findVisibleObservedSession, isSupportedClientTarget, readHostStatusSnapshot, readOnlyPageExpression, resolveAppServerThreadId, visibleObservedSessionIds } from "./host-adapter.mjs";
 import { installToolbar } from "./injector.mjs";
 import { FEATURE_REGISTRY } from "./feature-gates.mjs";
 import { buildPuaPrompt } from "./pua-engine.mjs";
@@ -336,7 +336,7 @@ async function publishCommandResult(target, command, succeeded, errorCode = null
   await evaluateTarget(target, expression).catch(() => {});
 }
 
-async function refreshAppServerSnapshot({ force = false } = {}) {
+async function refreshAppServerSnapshot({ force = false, target = activeTarget } = {}) {
   const now = Date.now();
   if (!appServerClient.health().connected) {
     if (!shouldAttemptAppServerConnection({ force, lastAttemptAt: lastAppServerConnectAttemptAt, now })) return null;
@@ -361,7 +361,7 @@ async function refreshAppServerSnapshot({ force = false } = {}) {
   lastAppServerSnapshotAt = now;
   try {
     const currentRuntimeState = await runtime.snapshot();
-    const selectedThreadId = resolveAppServerThreadId(activeTarget?.url || "", currentRuntimeState.host);
+    const selectedThreadId = resolveAppServerThreadId(target?.url || "", currentRuntimeState.host);
     const snapshot = await appServerClient.readSnapshot({ selectedThreadId });
     snapshot.providerConfig = await readCodexProviderConfig().catch(() => null);
     await runtime.recordAppServerSnapshot(snapshot);
@@ -378,17 +378,15 @@ async function readHostStatus(target, command) {
   if (!target || !isSupportedClientTarget(target)) {
     throw new Error("No supported Codex page is available for a host status read");
   }
-  // Status reads are strictly read-only. Do not inject slash commands into
-  // the Composer; Codex account/thread data is read from App Server instead.
-  await refreshAppServerSnapshot({ force: true });
-  const pageObservation = await evaluateTarget(target, readOnlyExpression);
-  const hostSnapshot = createHostSnapshot(
+  // Status reads are strictly read-only. First persist the fresh page/session
+  // identity, then query App Server so its thread list can be correlated safely.
+  const hostSnapshot = await readHostStatusSnapshot({
     target,
-    pageObservation,
-    new Date().toISOString(),
-    knownSessionIds
-  );
-  await runtime.recordHostObservation(hostSnapshot, { source: "manual-loopback-cdp-read" });
+    readPage: (currentTarget) => evaluateTarget(currentTarget, readOnlyExpression),
+    recordObservation: (snapshot, options) => runtime.recordHostObservation(snapshot, options),
+    refreshAppServer: (options) => refreshAppServerSnapshot(options),
+    openSessionIds: knownSessionIds
+  });
   const refreshedState = await runtime.snapshot();
   await evaluateTarget(target, buildInjectionExpression(refreshedState)).catch(() => null);
   await publishCommandResult(target, command, true);
