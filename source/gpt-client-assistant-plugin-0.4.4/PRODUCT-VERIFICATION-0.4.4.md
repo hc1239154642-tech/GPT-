@@ -68,23 +68,24 @@
 - 浮动 UI：更多工具面板打开/关闭/重开；累计记录默认折叠；面板独立位置持久化；标题栏拖动与按钮误触隔离；视口变化时边界重算。
 - 团队：App Server 启动器发现、线程/轮次只读读取、历史分页、批次检查点核验、失败/中断状态保留、不自动重复派发。
 - 安全：App Server 主动审批/权限请求不会被自动批准。
+- MCP 长期记忆搜索与上下文组装也受 global/per-feature memory gate 保护；关闭时返回错误状态，不执行检索或 Embeddings 请求。
 
 ### 自动化证据
 
-当前 CI HEAD：`40d9474f9eef442c7a563df8ea31aba899279e63`。
+源码功能基线：`0bd17d2130b9d7803a4628bb5ecfbe8196a0cfed`（文档和清单随后以独立提交更新）。
 
 | 检查 | 结果 |
 |---|---|
 | Linux 源码完整性清单 | PASS |
-| Linux 全量 Node 回归 | 293 项：292 PASS、0 FAIL、1 Windows-only SKIP |
+| Linux 全量 Node 回归 | 296 项：295 PASS、0 FAIL、1 Windows-only SKIP |
 | Windows 源码完整性清单 | PASS |
-| Windows 全量 Node 回归 | 293 项：293 PASS、0 FAIL、0 SKIP |
+| Windows 全量 Node 回归 | 296 项：296 PASS、0 FAIL、0 SKIP |
 | Windows PowerShell / BAT 打包入口与安装回滚测试 | PASS |
 | 更新包构建与归档校验 | PASS |
 
-- 包含 94 个归档条目。
-- ZIP SHA-256：`A5E502CA51C608EE7B8A5E3376F6F9998615F6157D8363D3C399AC70E6D49A7C`。
-- Actions artifact digest：`sha256:b294d0202a275cc62f90ebecc94ff13c484d46c57a4a980da9cae842116c2bef`。
+- 包含 95 个归档条目。
+- ZIP SHA-256：`E2FD86BC95ED83C4544E2C07C5A69604ADA383846622653B49637BA7852E3AF0`。
+- Actions artifact digest：`sha256:f95546c96cac6d352aa4d4d19c6e64d451651ec3bcddb5ccfb9e1bb714fa0345`。
 
 ### 不能由 CI 代替的真实验收
 
