@@ -28,7 +28,7 @@ c804c80fe04adb2ab1895e1f98916efd23e9299433c4f4699a246b638ec435d7  ./desktop/host
 4d0e8dd0aa84c59d608ee52275394620c38f521fe4ee71c5ff33c87f96e32d34  ./desktop/handoff-executor.mjs
 4e566c22897e717d93d0a23d194eee0a8716bca9320dd30d0563ae8763d4266f  ./desktop/pua-engine.test.mjs
 4e99466b04ef948cdf559879e9edc13c887621a7fbc5da8b395a752904740dbd  ./desktop/codex-team-orchestrator.test.mjs
-5b30fb696af902ef27681282075ba42751399659198d91a2f53c4ac533ed3bb2  ./desktop/injector.mjs
+e5a7d8889c993c7b0bae9f6573e954af66237896ef72fb7558d051d8ecdbe706  ./desktop/injector.mjs
 5b38481056205986564a2d8d32b4591f108b5bdab5c202321b74404986cba3df  ./desktop/packaging/build-launcher.ps1
 5ccbfce2fd88364ff154200a1afe7c98bfc9ab9f972170e7b0144f0d74efe8dd  ./desktop/packaging/uninstall.ps1
 5fe261d9eb8574fbd7a2f6edbb3a2920a17da36ce745d2282803cdf1c7f59601  ./CODEX-PROVIDER-COMPATIBILITY.md
