@@ -27,12 +27,21 @@ lines.on("line", (line) => {
   if (method === "thread/loaded/list") return send({ id, result: { data: [] } });
   if (method === "thread/resume") return send({ id, result: { thread: { id: params.threadId, name: "Resumed thread", model: "gpt-6.1-sol", reasoningEffort: "high" } } });
   if (method === "thread/start") {
+    if (params.approvalPolicy !== "never" || params.sandbox !== "workspace-write") {
+      return send({ id, error: { code: -32602, message: "Team thread must use non-interactive workspace-write policy" } });
+    }
     if (String(params.cwd || "").includes("thread-start-timeout")) return;
     const threadId = `thr_new_${String(nextThread++).padStart(12, "0")}`;
     send({ id, result: { thread: { id: threadId, sessionId: threadId } } });
     return;
   }
   if (method === "turn/start") {
+    if (params.approvalPolicy !== "never" || params.sandboxPolicy?.type !== "workspaceWrite"
+      || params.sandboxPolicy?.networkAccess !== false
+      || !Array.isArray(params.sandboxPolicy?.writableRoots)
+      || params.sandboxPolicy.writableRoots.length === 0) {
+      return send({ id, error: { code: -32602, message: "Team turn must disable network access and constrain writable roots" } });
+    }
     const turnId = `turn_${params.threadId.slice(-4)}`;
     send({ id, result: { turn: { id: turnId, status: "inProgress", items: [] } } });
     if (!String(params.input?.[0]?.text || "").includes("fixture-hold-open")) {

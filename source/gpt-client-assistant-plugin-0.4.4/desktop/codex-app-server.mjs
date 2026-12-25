@@ -494,7 +494,6 @@ export class CodexAppServerClient extends EventEmitter {
       cwd,
       approvalPolicy: "never",
       sandbox: "workspace-write",
-      serviceName: SERVICE_NAME,
       serviceName: SERVICE_NAME
     };
     if (typeof model === "string" && model.trim()) threadParams.model = model.trim();
