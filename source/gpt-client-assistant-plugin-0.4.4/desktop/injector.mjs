@@ -1069,6 +1069,31 @@ export function installToolbar(actionsConfig, runtimeState = null, buildPuaPromp
     appendDatumRow(section, "Codex API Provider", providerConfig
       ? { value: `${providerConfig.providerName || providerConfig.providerId || "未知"} · ${providerConfig.status}`, status: providerConfig.status === "configured" ? "observed" : "unavailable", source: "codex-config" }
       : appServer.providerConfig ?? null);
+    if (Array.isArray(providerConfig?.profiles)) {
+      const providerSection = createElement("section", "panel-section provider-history-section");
+      providerSection.appendChild(createElement("h3", "section-title", "Provider 配置与历史"));
+      const selector = createElement("select", "session-input provider-profile-select");
+      selector.setAttribute("aria-label", "选择历史 Provider 配置");
+      for (const profile of providerConfig.profiles) {
+        const option = createElement("option", "", profile.name + " · " + profile.providerId + (profile.active ? "（当前）" : ""));
+        option.value = profile.providerId; option.selected = profile.active; selector.appendChild(option);
+      }
+      providerSection.appendChild(selector);
+      const save = makeButton("保存当前配置到历史", "保存当前 Provider 元数据，不保存密钥");
+      save.addEventListener("click", () => enqueue("provider.save-current"));
+      const activate = makeButton("切换到所选 Provider", "更新 Codex config.toml 的当前 Provider");
+      activate.addEventListener("click", () => enqueue("provider.activate", { providerId: selector.value }));
+      const discover = makeButton("读取当前 Provider 模型", "只读请求当前 Provider 的 /models 接口");
+      discover.addEventListener("click", () => enqueue("provider.models"));
+      const buttons = createElement("div", "button-row"); buttons.append(save, activate, discover); providerSection.appendChild(buttons);
+      appendDatumRow(providerSection, "历史配置数量", { value: String(providerConfig.historyCount || 0), status: "observed", source: "本机 Codex 配置目录" });
+      const discovery = providerConfig.modelDiscovery;
+      if (discovery) {
+        appendDatumRow(providerSection, "模型列表状态", { value: discovery.status, status: discovery.status === "listed" ? "observed" : "unavailable", source: "Provider GET /models" });
+        appendDatumRow(providerSection, "服务端列出的模型", { value: (discovery.models || []).join(" · ") || "无模型返回", status: discovery.models?.length ? "observed" : "unavailable", source: "列出不等于已验证可调用" });
+      }
+      section.appendChild(providerSection);
+    }
     appendDatumRow(section, "Provider Base URL", providerConfig?.baseUrl
       ? { value: providerConfig.baseUrl, status: "observed", source: "codex-config（已去除查询参数）" }
       : null);
