@@ -1014,6 +1014,7 @@ Token 用量回执：${usage}`;
     if (handoff.status === "failed" && creation?.definitelyNotCreated === true) {
       const retry = createElement("button", "button primary", "安全重试新会话创建");
       retry.type = "button";
+      retry.disabled = unwrap(state.controls?.featuresEnabled, true) === false || unwrap(state.controls?.features?.handoff, true) === false;
       retry.addEventListener("click", () => {
         enqueue("handoff.retry");
         setPanelNotice(ui, "上一轮已确认没有创建新会话，安全重试已提交。结果仍需读取新会话 ID 和报告正文回执。" );
@@ -1160,6 +1161,7 @@ Token 用量回执：${usage}`;
       }
       const startTaskButton = createElement("button", "button primary", "开始新任务");
       startTaskButton.type = "button";
+      startTaskButton.disabled = unwrap(state.controls?.featuresEnabled, true) === false || unwrap(state.controls?.features?.monitor, true) === false;
       const canSubmitDraft = () => startTaskInput.value.trim().length > 0
         && availableSessionIds.includes(sessionSelector.value)
         && !pendingOperations.length
@@ -1443,6 +1445,7 @@ Token 用量回执：${usage}`;
     if (retryExecution?.status === "failed" && retryExecution.definitelyNotSubmitted === true) {
       const retrySubmit = createElement("button", "button primary", "安全重试未提交的续发消息");
       retrySubmit.type = "button";
+      retrySubmit.disabled = unwrap(state.controls?.featuresEnabled, true) === false || unwrap(state.controls?.features?.monitor, true) === false;
       retrySubmit.addEventListener("click", () => {
         enqueue("retry.submit");
         setPanelNotice(ui, "上一条续发有证据确认未提交，安全重试请求已提交。" );
