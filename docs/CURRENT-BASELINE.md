@@ -21,8 +21,8 @@
 ## 最新自动化证据
 
 - Workflow：GPT Client Assistant 0.4.4 regression
-- Run：[#102 / 51728437019](https://github.com/hc1239154642-tech/GPT-/actions/runs/51728437019)
-- checkout HEAD：`1b70e8a6860cefe3f112546c7ea230a50b3cc493`
+- Run：[#104 / 51728666762](https://github.com/hc1239154642-tech/GPT-/actions/runs/51728666762)
+- checkout HEAD：`8df9aa011e7736b8df7cee2556dc8ff336511848`
 - Linux 与 Windows 两个 Job 均 SUCCESS。
 
 | 检查 | 结果 |
@@ -39,13 +39,13 @@ Windows 专项覆盖 10 个 PowerShell 脚本、5 个 BAT 入口、Node runtime 
 ## 当前制品身份
 
 - Artifact：`gpt-client-assistant-plugin-0.4.4-fixed`
-- [下载最新 0.4.4 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51728437019/artifacts/17826476868)
-- Artifact ID：`17826476868`
+- [下载最新 0.4.4 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51728666762/artifacts/17826835335)
+- Artifact ID：`17826835335`
 - ZIP 条目：95
-- ZIP 大小：320,929 bytes
-- ZIP SHA-256：`7EB881E8C6136883DE5A669928BFA2617FC2C4638D46092852E6724D14841B0F`
-- GitHub Artifact digest：`sha256:08cfc55938776535b8958fea7e2bffe00c39081b47ee881c162b0158efcffbf0`
-- 创建时间：2026-12-25 05:00 UTC；预计过期：2027-01-08 05:00 UTC。
+- ZIP 大小：320,936 bytes
+- ZIP SHA-256：`71165BA5FF211334DD91790525366DF27B2898A87FCF2079E5DD3859B9900EE2`
+- GitHub Artifact digest：`sha256:7369c0a234bde93ee695f22cc63f44c8143f425347e9821dc5fdf4487d7c11d7`
+- 创建时间：2026-12-25 05:02 UTC；预计过期：2027-01-08 05:02 UTC。
 
 ZIP 文件 SHA-256 与 GitHub 上传 Artifact digest 是不同层级的摘要，不可互换。
 
