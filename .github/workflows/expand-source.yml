@@ -106,3 +106,43 @@ jobs:
       - name: Run complete Node regression suite
         working-directory: source/gpt-client-assistant-plugin-0.4.4
         run: node --test tests/*.test.mjs desktop/*.test.mjs
+  windows-package-tests:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: source/gpt-client-assistant-plugin-0.4.4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verify source manifest
+        run: |
+          python - <<'PY'
+          import hashlib, pathlib, sys
+          root = pathlib.Path(".")
+          errors = []
+          for line in (root / "SOURCE-MANIFEST.sha256").read_text(encoding="utf-8").splitlines():
+              if not line.strip():
+                  continue
+              expected, rel = line.split(None, 1)
+              rel = rel.lstrip("* ")
+              path = root / rel
+              if not path.is_file():
+                  errors.append(f"MISSING {rel}")
+                  continue
+              actual = hashlib.sha256(path.read_bytes()).hexdigest()
+              if actual.lower() != expected.lower():
+                  errors.append(f"HASH {rel}: {actual} != {expected}")
+          if errors:
+              print("\n".join(errors))
+              sys.exit(1)
+          print("SOURCE-MANIFEST: PASS")
+          PY
+      - name: Run complete Node regression suite on Windows
+        run: node --test tests/*.test.mjs desktop/*.test.mjs
+      - name: Run Windows packaging and installer rollback tests
+        shell: pwsh
+        run: ./desktop/packaging/test-packaging.ps1
