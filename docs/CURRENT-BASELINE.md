@@ -10,7 +10,7 @@
 | 默认分支 | `main`（未修改） |
 | Batch 2 来源提交 | `5df2177cbdbcea3cb195ac33c8af64c585de6aa9` |
 | 产品源码原始基线 | `b32cf0666eb8c53a4bacf12f0e0dffd633916eec` |
-| 最后一次产品代码/测试提交 | `6179a144b3bdcbebe75d0897cadfb814d69085f6` |
+| 最后一次产品代码/测试提交 | `749d12af67071583bbcebd06616e6296f1ac4a3a` |
 | 开发分支 | `work/gca-0.4.4-source-extract` |
 | PR | [#1](https://github.com/hc1239154642-tech/GPT-/pull/1) |
 | PR base | `baseline/gca-0.4.4-batch2` |
@@ -21,8 +21,8 @@
 ## 最新完整自动化证据
 
 - Workflow：GPT Client Assistant 0.4.4 regression
-- Run：[#111 / 51733610040](https://github.com/hc1239154642-tech/GPT-/actions/runs/51733610040)
-- checkout HEAD：`6179a144b3bdcbebe75d0897cadfb814d69085f6`
+- Run：[#112 / 51733904042](https://github.com/hc1239154642-tech/GPT-/actions/runs/51733904042)
+- checkout HEAD：`749d12af67071583bbcebd06616e6296f1ac4a3a`
 - Linux 与 Windows 两个 Job 均 SUCCESS。
 
 | 检查 | 结果 |
@@ -39,13 +39,13 @@ Windows 专项覆盖 10 个 PowerShell 脚本、5 个 BAT 入口、Node runtime 
 ## 当前 TEST-ONLY 制品
 
 - Artifact：`gpt-client-assistant-plugin-0.4.4-fixed`
-- [下载最新 0.4.4 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51733610040/artifacts/17827937250)
-- Artifact ID：`17827937250`
+- [下载最新 0.4.4 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51733904042/artifacts/17827119524)
+- Artifact ID：`17827119524`
 - 产品 ZIP 条目：95
-- 产品 ZIP SHA-256：`AFF1EC40ECC47E7C4BD2D4290CB1B4D92FC2F6AB2260246303AF81AA5BF4E02E`
-- GitHub Artifact 上传包大小：322,887 bytes
-- GitHub Artifact digest：`sha256:9dfa7fa4b53f396dffebf263ebd6a6d7374b9c335125ce3de7e135d9257b9c05`
-- 创建时间：2026-12-25 05:41 UTC；预计过期：2027-01-08 05:41 UTC。
+- 产品 ZIP SHA-256：`48588AFE801727862868CBF7414BCA1DB0C3A60472411B023BBD1AF9849AE465`
+- GitHub Artifact 上传包大小：322,901 bytes
+- GitHub Artifact digest：`sha256:d028ef24e8f41c7e75e7415c04363862eefbc9e69f9ef503c828447a46be4b75`
+- 创建时间：2026-12-25 05:43 UTC；预计过期：2027-01-08 05:43 UTC。
 
 产品 ZIP SHA-256 与 GitHub 上传 Artifact digest 是不同层级的摘要，不可互换。
 
