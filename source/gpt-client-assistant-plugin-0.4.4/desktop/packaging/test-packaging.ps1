@@ -194,15 +194,23 @@ try {
     $missingHealthExit = $LASTEXITCODE
     $diagnosticPath = Join-Path $dataRoot 'diagnostic-last.json'
     if (-not (Test-Path -LiteralPath $diagnosticPath -PathType Leaf)) { throw '诊断未生成 JSON 结果文件。' }
-    $initialDiagnostics = ConvertFrom-Json -InputObject (Get-Content -LiteralPath $diagnosticPath -Raw -Encoding UTF8)
-    $missingHealth = $initialDiagnostics[6]
-    if ($missingHealth.status -ne 'unavailable' -or $missingHealthExit -ne 2) {
+    function Get-DiagnosticByName($Items, [string]$Name) {
+        return @($Items | Where-Object { $_.name -eq $Name } | Select-Object -First 1)[0]
+    }
+    $initialDiagnostics = @(ConvertFrom-Json -InputObject (Get-Content -LiteralPath $diagnosticPath -Raw -Encoding UTF8))
+    $missingHealth = Get-DiagnosticByName $initialDiagnostics '工具条注入状态'
+    if ($null -eq $missingHealth -or $missingHealth.status -ne 'unavailable' -or $missingHealthExit -ne 2) {
         throw '缺少工具条健康文件时，诊断不得推断工具条状态。'
     }
-    foreach ($entry in $initialDiagnostics[7..15]) {
-        if ($entry.source -ne 'host API unavailable' -or $entry.status -ne 'unavailable') {
-            throw "没有宿主数据源时，宿主遥测和控制字段必须为 unavailable。"
+    foreach ($name in @('当前模型','推理档位','权限状态','账号累计 Token','Codex App Server 可读线程数')) {
+        $entry = Get-DiagnosticByName $initialDiagnostics $name
+        if ($null -eq $entry -or $entry.status -ne 'unavailable') {
+            throw "没有宿主数据源时，$name 必须为 unavailable。"
         }
+    }
+    $webBackend = Get-DiagnosticByName $initialDiagnostics 'ChatGPT 网页后台线程调度'
+    if ($null -eq $webBackend -or $webBackend.status -ne 'unsupported') {
+        throw '不得将 Codex App Server 描述为 ChatGPT 网页后台线程调度接口。'
     }
 
     $health = [ordered]@{
@@ -217,7 +225,7 @@ try {
     & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File $diagnosePath -Port 0 -DataRoot $dataRoot | Out-Null
     $healthExit = $LASTEXITCODE
     $refreshedDiagnostics = ConvertFrom-Json -InputObject (Get-Content -LiteralPath $diagnosticPath -Raw -Encoding UTF8)
-    $observedHealth = $refreshedDiagnostics[6]
+    $observedHealth = Get-DiagnosticByName $refreshedDiagnostics '工具条注入状态'
     if ($observedHealth.status -ne 'available' -or $observedHealth.detail -notmatch 'installed') {
         throw '诊断没有回读工具栏代理写入的 health.json 字段。'
     }
@@ -228,7 +236,8 @@ try {
     & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File $diagnosePath -Port 0 -DataRoot $dataRoot | Out-Null
     $disconnectedExit = $LASTEXITCODE
     $disconnectedDiagnostics = ConvertFrom-Json -InputObject (Get-Content -LiteralPath $diagnosticPath -Raw -Encoding UTF8)
-    if ($disconnectedDiagnostics[6].status -ne 'disconnected' -or $disconnectedExit -ne 2) {
+    $disconnectedHealth = Get-DiagnosticByName $disconnectedDiagnostics '工具条注入状态'
+    if ($disconnectedHealth.status -ne 'disconnected' -or $disconnectedExit -ne 2) {
         throw 'CDP 已断开时，诊断不能把新鲜健康记录标成工具条可用。'
     }
     $health.cdpConnected = $true
@@ -238,7 +247,7 @@ try {
     & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File $diagnosePath -Port 0 -DataRoot $dataRoot | Out-Null
     $staleExit = $LASTEXITCODE
     $staleDiagnostics = ConvertFrom-Json -InputObject (Get-Content -LiteralPath $diagnosticPath -Raw -Encoding UTF8)
-    $staleHealth = $staleDiagnostics[6]
+    $staleHealth = Get-DiagnosticByName $staleDiagnostics '工具条注入状态'
     if ($staleHealth.status -ne 'stale' -or $staleExit -ne 2) { throw '过期工具条健康记录应显示 stale 并返回诊断未完成。' }
 
     $launcherTestRoot = Join-Path $temporaryRootFull 'EXE launcher path with 空格'
