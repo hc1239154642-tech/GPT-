@@ -9,6 +9,15 @@
 - 当前 Codex 源码中的 `WireApi` 只接受 `responses`，并明确拒绝旧的 `chat` 配置；因此配置为 Responses 只是必要条件，不代表第三方中转站的实现已通过真实兼容性测试。
 - `usage_url` 只显示是否配置，不会自行发起收费请求，也不会伪造额度或使用量数据。
 
+## 多 Provider 历史配置与模型发现（本批新增）
+
+- 面板可读取当前 `config.toml` 中的多个 `[model_providers.<id>]`，并在用户级 Codex 配置目录维护最多 50 条本机历史 Provider 元数据。
+- 可新增 Provider 历史记录、保存当前 Provider 元数据、选择历史记录切换；切换会原子更新 `config.toml` 的 `model_provider`、默认模型和对应 Provider section，保留其他 Provider section 与无关配置。
+- 历史文件为 `gca-provider-profiles.json`，仅保存 Provider ID、名称、Base URL、环境变量名称、Responses 协议、默认模型及可选 usage URL；不保存 API Key、静态 Header 或 URL 查询参数。
+- 切换后 Codex Desktop 可能仍使用启动时加载的配置/环境变量，必要时重启 Codex Desktop 及其 App Server 进程后生效；助手不会宣称已经热切换当前正在运行的模型请求。
+- “读取当前 Provider 模型”只对当前 Provider 发起只读 `GET /models`，使用其 `env_key` 对应环境变量作为 Bearer 认证。区分缺少密钥、鉴权拒绝、端点不支持、限流、超时、网络错误和模型列表为空；模型 ID 列出不等于该模型已验证可调用。
+- 当前只支持 Codex 的 `responses` wire API；不提供 `chat` 选项。可选 `usage_url` 仅记录为 Provider 元数据，尚未实现通用 Usage/Billing 解析器。
+
 ## App Server 账号累计用量限制
 
 - App Server 的 `account/read` 会报告当前认证类型；API Key 登录会返回 `account.type = "apiKey"`。
