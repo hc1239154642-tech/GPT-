@@ -845,10 +845,13 @@ export function installToolbar(actionsConfig, runtimeState = null, buildPuaPromp
     const serverConnected = appServerConnection?.status === "observed" && appServerConnection.value === true;
     const teamFeatureEnabled = unwrap(state.controls?.featuresEnabled, true) !== false
       && unwrap(state.controls?.features?.team, true) !== false;
-    dispatch.disabled = !serverConnected || !teamFeatureEnabled;
+    const teamPreferenceEnabled = currentEnabled === true;
+    dispatch.disabled = !serverConnected || !teamFeatureEnabled || !teamPreferenceEnabled;
     dispatch.title = !teamFeatureEnabled
       ? "团队功能已在本地关闭"
-      : serverConnected ? "按规划/研究、实施、复审/测试三个阶段启动真实独立线程" : "等待本机 Codex App Server 连接成功";
+      : !teamPreferenceEnabled
+        ? "团队协作本地偏好已关闭，请先启用“启用团队协作”"
+        : serverConnected ? "按规划/研究、实施、复审/测试三个阶段启动真实独立线程" : "等待本机 Codex App Server 连接成功";
     dispatch.addEventListener("click", () => {
       const roleIds = roles.filter((role) => Boolean(ui.teamDraft[role.id]?.enabled ?? unwrap(role.enabled, false))).map((role) => role.id);
       if (!roleIds.length) {
@@ -2945,9 +2948,12 @@ Token 用量回执：${usage}`;
     ui.primaryTeamButton.title = hasHostTeamCount
       ? `子代理数，来源：${hostTeamCount.source}`
       : `${teamButtonText}（未读取子代理数）`;
-    // The team title contains live host-count provenance; refresh its base
-    // before the shared feature gate appends/removes the disabled-state hint.
-    ui.primaryTeamButton.setAttribute("data-feature-base-title", ui.primaryTeamButton.title);
+    const teamPreferenceEnabled = unwrap(state.team?.enabled, false) === true;
+    ui.primaryTeamButton.setAttribute("data-local-preference-enabled", String(teamPreferenceEnabled));
+    // Keep the team view reachable so users can re-enable its local preference;
+    // expose the preference state on the menu key and gate execution separately.
+    const teamPreferenceHint = teamPreferenceEnabled ? "团队协作本地偏好已开启" : "团队协作本地偏好已关闭";
+    ui.primaryTeamButton.setAttribute("data-feature-base-title", `${ui.primaryTeamButton.title}；${teamPreferenceHint}`);
     syncFeatureMenuButton(ui.primaryTeamButton, "team");
     renderMetrics(ui);
     refreshLiveStatusRows(ui);
