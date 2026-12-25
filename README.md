@@ -49,6 +49,8 @@ GPT-/
 
 ## 文档导航
 
+- [仓库开发规则](AGENTS.md)：基线、Skill、集中批次、测试和交付门禁。
+
 - [文档索引](docs/README.md)
 - [当前 Git 基线与 CI 证据](docs/CURRENT-BASELINE.md)
 - [产品架构与数据边界](source/gpt-client-assistant-plugin-0.4.4/ARCHITECTURE.md)
