@@ -316,32 +316,39 @@ export function createStatusCommandExpression(target) {
 }
 
 export function createHostSnapshot(target, pageObservation, observedAt = new Date().toISOString(), openSessionIds = []) {
+  const observation = pageObservation && typeof pageObservation === "object" && !Array.isArray(pageObservation)
+    ? pageObservation
+    : {};
   const connected = Boolean(
     isSupportedClientTarget(target) &&
-    pageObservation &&
-    pageObservation.visible === true &&
-    typeof pageObservation.url === "string" &&
-    pageObservation.url === target.url &&
-    pageObservation.composerAvailable === true
+    observation.visible === true &&
+    typeof observation.url === "string" &&
+    observation.url === target.url &&
+    observation.composerAvailable === true
   );
-  const controls = Array.isArray(pageObservation?.controls) ? pageObservation.controls : [];
-  const labels = controls.map((control) => `${control.label || ""} ${control.title || ""} ${control.testId || ""} ${control.text || ""}`.toLowerCase());
+  const controls = Array.isArray(observation.controls)
+    ? observation.controls.filter((control) => control && typeof control === "object" && !Array.isArray(control))
+    : [];
+  const controlText = (control) => [control.label, control.title, control.testId, control.text]
+    .map((value) => typeof value === "string" ? value : "")
+    .join(" ");
+  const labels = controls.map((control) => controlText(control).toLowerCase());
   const stopVisible = labels.some((label) => /stop (generat|respond)|停止生成|停止响应/.test(label));
   const sendAvailable = controls.some((control) => {
-    const label = `${control.label || ""} ${control.title || ""} ${control.testId || ""} ${control.text || ""}`.toLowerCase();
-    return !control.disabled && /^(send|发送|提交)(\b|\s|$)/.test(label.trim());
+    const label = controlText(control).toLowerCase();
+    return control.disabled !== true && /^(send|发送|提交)(\b|\s|$)/.test(label.trim());
   });
   const generation = connected ? (stopVisible ? "running" : sendAvailable ? "idle" : null) : null;
 
   const routeSessionId = connected ? extractSessionId(target.url) : null;
-  const parsedClientStatus = connected ? parseClientStatusPanel(pageObservation.statusPanelText) : null;
-  const pageSessionId = connected && typeof pageObservation.sessionId === "string"
-    && /^[a-z\d_-]{8,}$/i.test(pageObservation.sessionId)
-    ? pageObservation.sessionId
+  const parsedClientStatus = connected ? parseClientStatusPanel(observation.statusPanelText) : null;
+  const pageSessionId = connected && typeof observation.sessionId === "string"
+    && /^[a-z\d_-]{8,}$/i.test(observation.sessionId)
+    ? observation.sessionId
     : null;
   const sessionId = routeSessionId || pageSessionId || parsedClientStatus?.sessionId || null;
-  const pageSessionIds = connected && Array.isArray(pageObservation.sessionIds)
-    ? pageObservation.sessionIds.filter((id, index, ids) => typeof id === "string"
+  const pageSessionIds = connected && Array.isArray(observation.sessionIds)
+    ? observation.sessionIds.filter((id, index, ids) => typeof id === "string"
       && /^[a-z\d_-]{8,}$/i.test(id)
       && ids.indexOf(id) === index)
     : [];
@@ -349,13 +356,13 @@ export function createHostSnapshot(target, pageObservation, observedAt = new Dat
     && (!routeSessionId || parsedClientStatus.sessionId === routeSessionId)
     ? parsedClientStatus
     : null;
-  const metadataLines = Array.isArray(pageObservation.hostMetadataText)
-    ? pageObservation.hostMetadataText
-    : [pageObservation.hostMetadataText];
+  const metadataLines = Array.isArray(observation.hostMetadataText)
+    ? observation.hostMetadataText
+    : [observation.hostMetadataText];
   const hostMetadata = parseHostMetadata([
     ...metadataLines,
-    pageObservation.statusPanelText
-  ].filter((value) => typeof value === "string" && value).join("\n"), pageObservation.hostMetadata);
+    observation.statusPanelText
+  ].filter((value) => typeof value === "string" && value).join("\n"), observation.hostMetadata);
 
   return {
     connection: connected ? true : null,
@@ -368,7 +375,7 @@ export function createHostSnapshot(target, pageObservation, observedAt = new Dat
     model: hostMetadata.model,
     reasoning: hostMetadata.reasoning,
     permissions: hostMetadata.permissions,
-    agentCount: connected && Number.isInteger(pageObservation?.agentCount) ? pageObservation.agentCount : null,
+    agentCount: connected && Number.isInteger(observation.agentCount) ? observation.agentCount : null,
     clientStatus,
     metrics: {
       rounds: hostMetadata.rounds,

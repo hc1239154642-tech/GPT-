@@ -46,6 +46,8 @@ let lastObservationAt = 0;
 let lastHealthHash = "";
 let lastHealthWriteAt = 0;
 let lastErrorCode = null;
+let lastTickErrorPhase = null;
+let lastTickErrorSummary = null;
 let lastInjectionStatus = "unavailable";
 let cdpConnected = false;
 let supportedTargetCount = 0;
@@ -272,6 +274,8 @@ async function writeHealth() {
     appServerVersion: appServerClient.health().version,
     appServerLastEventAt: appServerClient.health().lastEventAt,
     appServerError: lastAppServerFailure,
+    lastTickErrorPhase,
+    lastTickErrorSummary,
     checkedAt: new Date().toISOString()
   };
   const digest = createHash("sha256").update(JSON.stringify({
@@ -283,7 +287,9 @@ async function writeHealth() {
     appServerConnected: health.appServerConnected,
     appServerVersion: health.appServerVersion,
     appServerLastEventAt: health.appServerLastEventAt,
-    appServerError: health.appServerError
+    appServerError: health.appServerError,
+    lastTickErrorPhase: health.lastTickErrorPhase,
+    lastTickErrorSummary: health.lastTickErrorSummary
   })).digest("hex");
   if (digest === lastHealthHash && now - lastHealthWriteAt < 5000) return;
   lastHealthHash = digest;
@@ -877,9 +883,14 @@ process.on("SIGTERM", () => { stopped = true; });
 log(`启动，CDP 仅访问 127.0.0.1:${PORT}。未读取会话正文，未接入的宿主字段将显示不可读取。`);
 try {
   while (!stopped) {
-    await tick().catch((error) => {
+    await tick().then(() => {
+      lastTickErrorPhase = null;
+      lastTickErrorSummary = null;
+    }).catch((error) => {
       lastErrorCode = sanitizedErrorCode(error);
-      log("工具栏代理循环出错。", `phase=${currentTickPhase}`, lastErrorCode, safeErrorSummary(error));
+      lastTickErrorPhase = currentTickPhase;
+      lastTickErrorSummary = safeErrorSummary(error);
+      log("工具栏代理循环出错。", `phase=${currentTickPhase}`, lastErrorCode, lastTickErrorSummary);
     });
     await writeHealth().catch((error) => log("无法写入去敏诊断状态。", sanitizedErrorCode(error)));
     await wait(LOOP_MS);

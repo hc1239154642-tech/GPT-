@@ -277,3 +277,37 @@ test("App Server thread association can use an observed DOM session ID on app://
     connection: { value: false, status: "unavailable", source: "loopback-cdp-ui-observation" }
   }), null);
 });
+
+
+test("host snapshots safely ignore null and malformed controls", () => {
+  const target = { type: "page", url: "https://chatgpt.com/c/01234567" };
+  const snapshot = createHostSnapshot(target, {
+    url: target.url, visible: true, composerAvailable: true,
+    controls: [null, "Send", 7, { label: "Send", text: "", disabled: false }, { text: null }]
+  });
+  assert.equal(snapshot.connection, true);
+  assert.equal(snapshot.generation, "idle");
+});
+
+test("host snapshots tolerate null and non-object page observations", () => {
+  for (const observation of [null, undefined, "bad", 7, []]) {
+    const snapshot = createHostSnapshot({ type: "page", url: "https://chatgpt.com/" }, observation);
+    assert.equal(snapshot.connection, null);
+    assert.equal(snapshot.sessionId, null);
+    assert.equal(snapshot.generation, null);
+    assert.deepEqual(snapshot.openSessionIds, []);
+    assert.equal(snapshot.metrics.tokenUsage, null);
+  }
+});
+
+test("host snapshots ignore malformed observation fields without leaking invalid values", () => {
+  const target = { type: "page", url: "https://chatgpt.com/" };
+  const snapshot = createHostSnapshot(target, {
+    url: target.url, visible: true, composerAvailable: true,
+    hostMetadataText: [null, 4, "模型：gpt-6.2-sol"],
+    statusPanelText: null, hostMetadata: null, agentCount: "4"
+  });
+  assert.equal(snapshot.connection, true);
+  assert.equal(snapshot.model, "gpt-6.2-sol");
+  assert.equal(snapshot.agentCount, null);
+});

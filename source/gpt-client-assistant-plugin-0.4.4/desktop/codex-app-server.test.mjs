@@ -115,7 +115,7 @@ test("Codex CLI resolution supports PATH command shims and a truthful fallback",
   assert.equal(resolved.shell, true);
 
   const fallback = resolveCodexCommand({ env: { PATH: "" }, platform: "win32", exists: () => false });
-  assert.deepEqual(fallback, { command: "codex", source: "PATH-fallback", shell: false });
+  assert.deepEqual(fallback, { command: null, source: "CLI_NOT_FOUND", shell: false });
 });
 
 test("stopping the App Server is restartable while close remains permanent", async () => {
@@ -283,4 +283,21 @@ test("ambiguous session-tree IDs do not select an arbitrary foreground thread", 
     assert.equal(snapshot.selectedThread, null);
     assert.match(snapshot.errors.selectedThreadAssociation, /Ambiguous session ID/);
   });
+});
+
+
+test("missing Codex CLI is reported without attempting to spawn a phantom command", async () => {
+  let spawnCalls = 0;
+  const client = createCodexAppServerClient({
+    resolveCommand: () => ({ command: null, source: "CLI_NOT_FOUND", shell: false }),
+    spawnProcess: () => { spawnCalls += 1; throw new Error("must not spawn"); }
+  });
+  try {
+    await assert.rejects(client.connect(), (error) => error.code === "CLI_NOT_FOUND");
+    assert.equal(spawnCalls, 0);
+    assert.equal(client.health().connected, false);
+    assert.equal(client.health().commandSource, "CLI_NOT_FOUND");
+  } finally {
+    await client.close();
+  }
 });

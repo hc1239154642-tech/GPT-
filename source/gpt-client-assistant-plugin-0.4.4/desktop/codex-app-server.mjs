@@ -117,13 +117,14 @@ export function resolveCodexCommand({
       return { command, source: candidate.source, shell: shellFor(command) };
     } catch (_) {}
   }
-  return { command: "codex", source: "PATH-fallback", shell: false };
+  return { command: null, source: "CLI_NOT_FOUND", shell: false };
 }
 
 export class CodexAppServerClient extends EventEmitter {
   constructor({
     command = null,
     args = ["app-server"],
+    resolveCommand = resolveCodexCommand,
     spawnProcess = nodeSpawn,
     requestTimeoutMs = DEFAULT_REQUEST_TIMEOUT_MS,
     turnTimeoutMs = DEFAULT_TURN_TIMEOUT_MS,
@@ -132,7 +133,7 @@ export class CodexAppServerClient extends EventEmitter {
     super();
     const resolved = command
       ? { command, source: "constructor-option", shell: process.platform === "win32" && /\.(?:cmd|bat)$/i.test(command) }
-      : resolveCodexCommand();
+      : resolveCommand();
     this.command = resolved.command;
     this.commandSource = resolved.source;
     this.shell = resolved.shell;
@@ -171,6 +172,11 @@ export class CodexAppServerClient extends EventEmitter {
   }
 
   async #connectInternal() {
+    if (!this.command) {
+      const error = new Error("Codex CLI 未安装或未配置；CDP 页面工具栏仍可独立运行。");
+      error.code = "CLI_NOT_FOUND";
+      throw error;
+    }
     const child = this.spawnProcess(this.command, this.args, {
       stdio: ["pipe", "pipe", "pipe"],
       windowsHide: true,
