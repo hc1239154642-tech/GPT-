@@ -1,7 +1,7 @@
 2fb896870304461fd74ed9ec5080a449443fc471dafd12800a701bddead6b4e7  ./ARCHITECTURE.md
 05c31ba351098cf675149f2350c6080c657790faa37efc59192663a876851ed2  ./BUILD-METADATA.md
 d4fd199af0901cdcde9a5acae2b4abcb26f0dbdaf564de610893206dd3794a49  ./CHANGELOG-0.4.2.md
-0f56f19b0e03cfd3faac822788ca8e2da2787dd5c1929b9e3f0b317a190f24ad  ./CODEX-PROVIDER-COMPATIBILITY.md
+5fe261d9eb8574fbd7a2f6edbb3a2920a17da36ce745d2282803cdf1c7f59601  ./CODEX-PROVIDER-COMPATIBILITY.md
 eb41803ed8b24918a4f7ca865df9f5208f90016829c99538357aa3f0949e2511  ./CONTEXT-ENGINEERING-0.4.4.md
 39b903f51fed7470ed64aa0129fb4eee3fbef66253cb5c1aa2f3a092ba8811bc  ./CONTEXT-QUALITY-SECURITY-TOOL-EXECUTION-0.4.4.md
 ed8e057c4eab067b554646b10fc320307a259fdf7ab768ec1dd8c88f88bce978  ./PRODUCT-VERIFICATION-0.4.3.md
@@ -28,8 +28,8 @@ ff0a145cfd1c0d18cd03f30332432fd4c775aac62b246ba51ec6614e412a4374  ./desktop/code
 63fb87def257beb0c4d01c0ba09e3b8e04839d6764930168e102b7e62a2d03ef  ./desktop/codex-local-telemetry.test.mjs
 ed0f02293c11d3134d962fb2a24fc8e96f45ef20581970fca220b522e8130490  ./desktop/codex-provider-config.mjs
 abe08fdcfd22791e4c9ca24a24389a2c80ff99b97b6be74fc6dc317a78442b71  ./desktop/codex-provider-config.test.mjs
-518b36cb83a9ad9f1fcff706ef0cacf81c1575b9acb9bcc970851e2276c569aa  ./desktop/codex-team-orchestrator.mjs
-2cede0aad84f63e76fe89a39b65cac578102304c3a9ed441bb7c75753b567033  ./desktop/codex-team-orchestrator.test.mjs
+f709aaeb1551b2eecedc2b8f92c7ff26a5d18a1c3b9feec1c7db4dc302872387  ./desktop/codex-team-orchestrator.mjs
+1155073b717c198b74dcd2774090de0fa0b4ee33a3edff969008da5482412411  ./desktop/codex-team-orchestrator.test.mjs
 359b9e25b2cd43d4216be122d72f9ef485739d418bc1e61198275511b2d993e9  ./desktop/command-feedback.mjs
 058b25c6c4e67792e76c9199942788dcd61d6c8014f377140fbe40b549572090  ./desktop/context-engine.mjs
 d94c08ac34e3d0fed23e860c46bc0248512ed6d342e1141e37ddc27826267af4  ./desktop/context-engine.test.mjs

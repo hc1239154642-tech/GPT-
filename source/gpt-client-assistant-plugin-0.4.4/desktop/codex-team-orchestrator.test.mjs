@@ -121,6 +121,37 @@ test("checkpoint verification reads existing role threads and turns without auto
   assert.equal(persisted.verifiedAt, "2026-12-25T03:00:00.000Z");
 });
 
+test("checkpoint verification rejects a mismatched thread identity even when the turn ID matches", async (t) => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "gca-team-identity-"));
+  const batchDirectory = path.join(root, "team-batch-identity");
+  await mkdir(batchDirectory);
+  t.after(() => rm(root, { recursive: true, force: true }));
+  await writeFile(path.join(batchDirectory, "batch-state.json"), JSON.stringify({
+    schemaVersion: 1,
+    batchId: "team-batch-identity-1",
+    status: "running",
+    roleResults: {
+      planner: { status: "running", threadId: "thread_expected_123456", turnId: "turn_expected_123456" }
+    }
+  }), "utf8");
+  const appServer = {
+    connected: true,
+    async readThread() {
+      return { id: "thread_other_123456", status: { type: "idle" } };
+    },
+    async listThreadTurns() {
+      return { data: [{ id: "turn_expected_123456", status: "completed" }], complete: true, nextCursor: null };
+    }
+  };
+  const orchestrator = createCodexTeamOrchestrator({ appServer, now: () => Date.parse("2026-12-25T05:00:00.000Z") });
+  const verified = await orchestrator.verifyBatchCheckpoint(batchDirectory);
+  assert.equal(verified.status, "unverified");
+  assert.equal(verified.roleResults.planner.status, "unverified");
+  assert.equal(verified.roleResults.planner.verification.verified, false);
+  assert.equal(verified.roleResults.planner.verification.threadIdMatches, false);
+  assert.equal(verified.roleResults.planner.verification.reason, "thread-identity-mismatch");
+});
+
 test("a failed prerequisite blocks dependent stages but preserves completed independent role results", async (t) => {
   const paths = await setup(t);
   const started = [];

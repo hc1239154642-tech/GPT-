@@ -9,6 +9,13 @@
 - 当前 Codex 源码中的 `WireApi` 只接受 `responses`，并明确拒绝旧的 `chat` 配置；因此配置为 Responses 只是必要条件，不代表第三方中转站的实现已通过真实兼容性测试。
 - `usage_url` 只显示是否配置，不会自行发起收费请求，也不会伪造额度或使用量数据。
 
+## App Server 账号累计用量限制
+
+- App Server 的 `account/read` 会报告当前认证类型；API Key 登录会返回 `account.type = "apiKey"`。
+- `account/usage/read` 的账号 Token 活动汇总要求由 Codex 服务支持的认证；官方接口明确不支持 API-key-only 和 Bedrock 认证。因此，第三方中转站使用 API Key 时，账号累计 Token 可能不可读取，这是认证/接口能力边界，不等同于 Responses、SSE 或 Tools 协议不兼容。
+- 助手将该字段保留为“不可读取”，并说明 API Key 登录限制；不会用本机 Rollout 的线程 Token 总量替代账号级累计用量。TPS、缓存命中率和上下文占用仍按线程范围及原始来源单独展示。
+
+
 ## 继承和 Profile 边界
 
 Codex 官方基础配置文档说明，用户配置位于 `~/.codex/config.toml`，CLI 与 IDE 扩展共用配置层；项目级 `.codex/config.toml` 只在项目可信时加载，配置优先级高于用户配置。命名 Profile 文件位于 `$CODEX_HOME/<profile>.config.toml`，需通过 `--profile` 选择。本产品启动 `codex app-server` 时继承助手进程的 `process.env`，但没有传递 `--profile` 参数，也不会读取 Profile 文件。因此：

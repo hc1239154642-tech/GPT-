@@ -390,13 +390,15 @@ export class CodexTeamOrchestrator {
           this.appServer.readThread(threadId),
           this.appServer.listThreadTurns(threadId, { limit: 50, maxPages: 5, itemsView: "summary" })
         ]);
+        const threadIdMatches = thread?.id === threadId;
         const turn = Array.isArray(turns?.data) ? turns.data.find((item) => item?.id === turnId) : null;
         const turnStatus = typeof turn?.status === "string" ? turn.status : "not-found";
-        const status = turnStatus === "completed" ? "completed"
+        const observedTurnStatus = turnStatus === "completed" ? "completed"
           : turnStatus === "interrupted" ? "interrupted"
             : turnStatus === "failed" ? "failed"
               : turnStatus === "inProgress" ? "running" : "unverified";
-        const verified = Boolean(turn) && status !== "unverified";
+        const status = threadIdMatches ? observedTurnStatus : "unverified";
+        const verified = threadIdMatches && Boolean(turn) && observedTurnStatus !== "unverified";
         return [roleId, {
           ...roleResult,
           status,
@@ -404,9 +406,11 @@ export class CodexTeamOrchestrator {
             source: "codex-app-server",
             observedAt,
             verified,
+            threadIdMatches,
             threadStatus: thread?.status?.type || "unknown",
             turnStatus,
-            historyComplete: turns?.complete === true
+            historyComplete: turns?.complete === true,
+            ...(!threadIdMatches ? { reason: "thread-identity-mismatch" } : {})
           }
         }];
       } catch (error) {
