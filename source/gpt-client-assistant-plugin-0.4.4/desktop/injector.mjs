@@ -774,6 +774,7 @@ export function installToolbar(actionsConfig, runtimeState = null, buildPuaPromp
     dispatchSection.appendChild(createElement("h4", "section-title", "Codex 独立线程团队执行"));
     const appServerConnection = state.host?.appServer?.connection ?? null;
     appendDatumRow(dispatchSection, "Codex App Server", appServerConnection);
+    appendDatumRow(dispatchSection, "App Server 启动器来源", state.host?.appServer?.commandSource ?? null);
     appendDatumRow(dispatchSection, "App Server 版本", state.host?.appServer?.version ?? null);
     dispatchSection.appendChild(createElement(
       "p",

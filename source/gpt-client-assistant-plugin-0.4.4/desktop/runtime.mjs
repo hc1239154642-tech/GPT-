@@ -179,6 +179,7 @@ function makeInitialState(now) {
       },
       appServer: {
         connection: unavailable(),
+        commandSource: unavailable(),
         version: unavailable(),
         authMode: unavailable(),
         providerConfig: unavailable(),
@@ -1262,7 +1263,6 @@ export class AssistantRuntime {
       throw new TypeError("A shared team output directory is required");
     }
     return this.#mutate((state, now) => {
-      if (!isFeatureEnabled(state, "team")) throw new Error("The team feature is disabled in local settings");
       if (state.team.enabled.value !== true) throw new Error("Team collaboration is not enabled");
       const currentSignature = createHash("sha256").update(JSON.stringify(state.task.dynamicReport ?? null)).digest("hex");
       if (currentSignature !== reportSignature) throw new Error("The shared dynamic report changed before role dispatch claimed it");
@@ -1316,7 +1316,6 @@ export class AssistantRuntime {
       throw new TypeError("A SHA-256 dynamic report signature is required");
     }
     return this.#mutate((state, now) => {
-      if (!isFeatureEnabled(state, "team")) throw new Error("The team feature is disabled in local settings");
       if (state.task.taskId !== taskId || state.task.dynamicReport?.taskId !== taskId) {
         throw new Error("The dynamic report changed before the role dispatch could start");
       }
@@ -1463,6 +1462,7 @@ export class AssistantRuntime {
       const appServer = state.host.appServer;
       const previousConnection = appServer.connection?.value === true;
       setObservable(appServer.connection, connected ? true : null, source, observedAt);
+      setObservable(appServer.commandSource, typeof snapshot.commandSource === "string" ? snapshot.commandSource : null, source, observedAt);
       setObservable(appServer.version, connected && typeof snapshot.version === "string" ? snapshot.version : null, source, observedAt);
       setObservable(appServer.authMode, connected && typeof account.authMode === "string" ? account.authMode : null, source, observedAt);
       if (snapshot.providerConfig && typeof snapshot.providerConfig === "object" && !Array.isArray(snapshot.providerConfig)) {

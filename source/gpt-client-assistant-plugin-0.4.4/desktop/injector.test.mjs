@@ -1192,7 +1192,11 @@ test("team panel removes obsolete per-role foreground-session binding controls",
       task: { status: "idle" },
       host: {
         sessionId: { value: "live-session-12345678", status: "observed", source: "loopback-cdp-ui-observation", observedAt: new Date().toISOString() },
-        openSessionIds: { value: ["live-session-12345678"], status: "observed", source: "loopback-cdp-ui-observation", observedAt: new Date().toISOString() }
+        openSessionIds: { value: ["live-session-12345678"], status: "observed", source: "loopback-cdp-ui-observation", observedAt: new Date().toISOString() },
+        appServer: {
+          connection: { value: true, status: "observed", source: "codex-app-server" },
+          commandSource: { value: "standalone-install", status: "observed", source: "codex-app-server" }
+        }
       },
       controls: {},
       team: { roles: [] }
@@ -1202,6 +1206,8 @@ test("team panel removes obsolete per-role foreground-session binding controls",
     assert.doesNotMatch(toolbar.shadowRoot.textContent, /历史实时会话编号/);
     assert.doesNotMatch(toolbar.shadowRoot.textContent, /会话绑定 ID/);
     assert.match(toolbar.shadowRoot.textContent, /Codex App Server/);
+    assert.match(toolbar.shadowRoot.textContent, /App Server 启动器来源/);
+    assert.match(toolbar.shadowRoot.textContent, /standalone-install/);
     assert.match(toolbar.shadowRoot.textContent, /独立线程团队执行/);
   });
 });

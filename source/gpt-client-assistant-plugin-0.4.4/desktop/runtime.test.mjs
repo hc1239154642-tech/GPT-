@@ -1932,6 +1932,7 @@ test("Codex App Server snapshots persist provenance and clear stale account metr
   const { runtime } = await createHarness(t);
   const connected = await runtime.recordAppServerSnapshot({
     connection: "connected",
+    commandSource: "CODEX_CLI_PATH",
     version: "test-server-1",
     account: { authMode: "chatgpt", planType: "pro" },
     providerConfig: { status: "configured", providerId: "relay", providerName: "Private Relay", baseUrl: "https://relay.example/v1", wireApi: "responses", envKeyName: "RELAY_API_KEY", envKeyPresent: true },
@@ -1944,6 +1945,7 @@ test("Codex App Server snapshots persist provenance and clear stale account metr
     errors: {}
   });
   assert.equal(connected.host.appServer.connection.value, true);
+  assert.equal(connected.host.appServer.commandSource.value, "CODEX_CLI_PATH");
   assert.equal(connected.host.appServer.version.value, "test-server-1");
   assert.equal(connected.host.appServer.authMode.value, "chatgpt");
   assert.equal(connected.host.appServer.planType.value, "pro");
@@ -1956,9 +1958,10 @@ test("Codex App Server snapshots persist provenance and clear stale account metr
   assert.equal(connected.host.reasoning.value, "high");
 
   const disconnected = await runtime.recordAppServerSnapshot({
-    connection: "disconnected", errors: { connection: "ECONNREFUSED" }
+    connection: "disconnected", commandSource: "standalone-install", errors: { connection: "ECONNREFUSED" }
   });
   assert.equal(disconnected.host.appServer.connection.status, "unavailable");
+  assert.equal(disconnected.host.appServer.commandSource.value, "standalone-install");
   assert.equal(disconnected.host.metrics.tokenUsage.value, null);
   assert.equal(disconnected.host.metrics.tokenUsage.status, "unavailable");
   assert.equal(disconnected.host.appServer.threads.value, null);

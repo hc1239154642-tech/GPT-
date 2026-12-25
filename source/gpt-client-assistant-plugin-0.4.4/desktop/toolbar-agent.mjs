@@ -99,11 +99,13 @@ let lastAppServerFailure = null;
 let featuresWereEnabled = true;
 appServerClient.on("disconnected", (event) => {
   runtime.recordAppServerSnapshot({
-    connection: "disconnected", errors: { connection: event?.code === 0 ? "PROCESS_EXITED" : "PROCESS_DISCONNECTED" }
+    connection: "disconnected",
+    commandSource: appServerClient.health().commandSource || null,
+    errors: { connection: event?.code === 0 ? "PROCESS_EXITED" : "PROCESS_DISCONNECTED" }
   }).catch(() => {});
 });
 appServerClient.on("connectionError", () => {
-  runtime.recordAppServerSnapshot({ connection: "disconnected", errors: { connection: "CONNECTION_ERROR" } }).catch(() => {});
+  runtime.recordAppServerSnapshot({ connection: "disconnected", commandSource: appServerClient.health().commandSource || null, errors: { connection: "CONNECTION_ERROR" } }).catch(() => {});
 });
 const teamOrchestrator = createCodexTeamOrchestrator({
   appServer: appServerClient,
@@ -342,7 +344,7 @@ async function refreshAppServerSnapshot({ force = false } = {}) {
       lastAppServerFailure = safeErrorSummary(error);
       const providerConfig = await readCodexProviderConfig().catch(() => null);
       await runtime.recordAppServerSnapshot({
-        connection: "disconnected", version: null, account: null, rateLimits: null,
+        connection: "disconnected", commandSource: appServerClient.health().commandSource || null, version: null, account: null, rateLimits: null,
         usage: null, threads: [], loadedThreadIds: [], selectedThread: null, providerConfig,
         lastEventAt: null, observedAt: new Date().toISOString(),
         errors: { connection: sanitizedErrorCode(error) }

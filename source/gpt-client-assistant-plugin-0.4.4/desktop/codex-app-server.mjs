@@ -1,4 +1,5 @@
 import { spawn as nodeSpawn } from "node:child_process";
+import { existsSync, realpathSync } from "node:fs";
 import { EventEmitter } from "node:events";
 import { createInterface } from "node:readline";
 import path from "node:path";
@@ -23,9 +24,75 @@ function validAbsolutePath(value) {
     && (value.startsWith("/") || /^[a-z]:[\\/]/i.test(value) || value.startsWith("\\\\"));
 }
 
+function normalizeCommand(value) {
+  if (typeof value !== "string") return null;
+  const command = value.trim().replace(/^"(.*)"$/, "$1");
+  return command || null;
+}
+
+function resolveRealPath(candidate, realpath) {
+  try { return realpath(candidate); } catch (_) { return candidate; }
+}
+
+export function resolveCodexCommand({
+  env = process.env,
+  platform = process.platform,
+  exists = existsSync,
+  realpath = (candidate) => realpathSync.native(candidate)
+} = {}) {
+  const windows = platform === "win32";
+  const shellFor = (command) => windows && /\\.(?:cmd|bat)$/i.test(command);
+  const override = normalizeCommand(env.GCA_CODEX_COMMAND);
+  if (override) return { command: override, source: "GCA_CODEX_COMMAND", shell: shellFor(override) };
+  const desktopOverride = normalizeCommand(env.CODEX_CLI_PATH);
+  if (desktopOverride) return { command: desktopOverride, source: "CODEX_CLI_PATH", shell: shellFor(desktopOverride) };
+
+  const pathApi = windows ? path.win32 : path.posix;
+  const candidates = [];
+  if (windows) {
+    if (typeof env.LOCALAPPDATA === "string" && env.LOCALAPPDATA.trim()) {
+      candidates.push({
+        command: pathApi.join(env.LOCALAPPDATA, "Programs", "OpenAI", "Codex", "bin", "codex.exe"),
+        source: "standalone-install"
+      });
+    }
+    const codexHome = normalizeCommand(env.CODEX_HOME)
+      || (typeof env.USERPROFILE === "string" && env.USERPROFILE.trim()
+        ? pathApi.join(env.USERPROFILE, ".codex")
+        : null);
+    if (codexHome) {
+      candidates.push({
+        command: pathApi.join(codexHome, "packages", "standalone", "current", "bin", "codex.exe"),
+        source: "CODEX_HOME-standalone"
+      });
+    }
+  }
+
+  const pathValue = typeof env.PATH === "string" ? env.PATH : "";
+  const pathEntries = pathValue.split(windows ? ";" : ":").map((entry) => entry.trim().replace(/^"(.*)"$/, "$1")).filter(Boolean);
+  for (const directory of pathEntries) {
+    if (windows) {
+      candidates.push({ command: pathApi.join(directory, "codex.exe"), source: "PATH" });
+      candidates.push({ command: pathApi.join(directory, "codex.cmd"), source: "PATH" });
+      candidates.push({ command: pathApi.join(directory, "codex.bat"), source: "PATH" });
+    } else {
+      candidates.push({ command: pathApi.join(directory, "codex"), source: "PATH" });
+    }
+  }
+
+  for (const candidate of candidates) {
+    try {
+      if (!exists(candidate.command)) continue;
+      const command = resolveRealPath(candidate.command, realpath);
+      return { command, source: candidate.source, shell: shellFor(command) };
+    } catch (_) {}
+  }
+  return { command: "codex", source: "PATH-fallback", shell: false };
+}
+
 export class CodexAppServerClient extends EventEmitter {
   constructor({
-    command = process.env.GCA_CODEX_COMMAND || "codex",
+    command = null,
     args = ["app-server"],
     spawnProcess = nodeSpawn,
     requestTimeoutMs = DEFAULT_REQUEST_TIMEOUT_MS,
@@ -33,7 +100,12 @@ export class CodexAppServerClient extends EventEmitter {
     now = Date.now
   } = {}) {
     super();
-    this.command = command;
+    const resolved = command
+      ? { command, source: "constructor-option", shell: process.platform === "win32" && /\\.(?:cmd|bat)$/i.test(command) }
+      : resolveCodexCommand();
+    this.command = resolved.command;
+    this.commandSource = resolved.source;
+    this.shell = resolved.shell;
     this.args = [...args];
     this.spawnProcess = spawnProcess;
     this.requestTimeoutMs = requestTimeoutMs;
@@ -72,6 +144,7 @@ export class CodexAppServerClient extends EventEmitter {
     const child = this.spawnProcess(this.command, this.args, {
       stdio: ["pipe", "pipe", "pipe"],
       windowsHide: true,
+      shell: this.shell,
       env: process.env
     });
     if (!child?.stdin || !child?.stdout) throw new Error("Codex App Server process did not expose stdio pipes");
@@ -248,6 +321,7 @@ export class CodexAppServerClient extends EventEmitter {
     const results = await Promise.allSettled(methods.map(([, read]) => read()));
     const snapshot = {
       connection: "connected",
+      commandSource: this.commandSource,
       version: this.serverInfo?.version || null,
       account: null,
       rateLimits: null,
@@ -339,6 +413,7 @@ export class CodexAppServerClient extends EventEmitter {
       cwd,
       approvalPolicy: "never",
       sandbox: "workspace-write",
+      serviceName: SERVICE_NAME,
       serviceName: SERVICE_NAME
     };
     if (typeof model === "string" && model.trim()) threadParams.model = model.trim();
@@ -471,7 +546,7 @@ export class CodexAppServerClient extends EventEmitter {
   health() {
     return {
       connected: this.connected,
-      command: this.command,
+      commandSource: this.commandSource,
       version: this.serverInfo?.version || null,
       lastEventAt: this.lastNotificationAt,
       lastError: this.lastError

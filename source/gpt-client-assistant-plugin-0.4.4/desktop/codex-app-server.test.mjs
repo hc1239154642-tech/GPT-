@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
-import { createCodexAppServerClient } from "./codex-app-server.mjs";
+import { createCodexAppServerClient, resolveCodexCommand } from "./codex-app-server.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FIXTURE = path.join(HERE, "..", "tests", "fixtures", "fake-codex-app-server.mjs");
@@ -24,10 +24,78 @@ async function withClient(run) {
   }
 }
 
+test("Codex CLI resolution honours GCA and Desktop overrides before discovery", () => {
+  const explicit = resolveCodexCommand({
+    env: {
+      GCA_CODEX_COMMAND: '"C:\\Tools\\codex.exe"',
+      CODEX_CLI_PATH: "C:\\Desktop\\codex.exe",
+      LOCALAPPDATA: "C:\\Users\\tester\\AppData\\Local"
+    },
+    platform: "win32",
+    exists: () => true,
+    realpath: (value) => value
+  });
+  assert.deepEqual(explicit, {
+    command: "C:\\Tools\\codex.exe",
+    source: "GCA_CODEX_COMMAND",
+    shell: false
+  });
+
+  const desktop = resolveCodexCommand({
+    env: { CODEX_CLI_PATH: "C:\\Desktop\\codex.exe", PATH: "" },
+    platform: "win32",
+    exists: () => false,
+    realpath: (value) => value
+  });
+  assert.equal(desktop.command, "C:\\Desktop\\codex.exe");
+  assert.equal(desktop.source, "CODEX_CLI_PATH");
+});
+
+test("Codex CLI resolution discovers the Windows standalone install and CODEX_HOME fallback", () => {
+  const localAppData = "C:\\Users\\tester\\AppData\\Local";
+  const standalone = path.win32.join(localAppData, "Programs", "OpenAI", "Codex", "bin", "codex.exe");
+  const resolved = resolveCodexCommand({
+    env: { LOCALAPPDATA: localAppData, USERPROFILE: "C:\\Users\\tester", PATH: "" },
+    platform: "win32",
+    exists: (candidate) => candidate === standalone,
+    realpath: (candidate) => candidate
+  });
+  assert.equal(resolved.command, standalone);
+  assert.equal(resolved.source, "standalone-install");
+
+  const codexHome = "D:\\CodexHome";
+  const homeCandidate = path.win32.join(codexHome, "packages", "standalone", "current", "bin", "codex.exe");
+  const homeResolved = resolveCodexCommand({
+    env: { CODEX_HOME: codexHome, PATH: "" },
+    platform: "win32",
+    exists: (candidate) => candidate === homeCandidate,
+    realpath: (candidate) => candidate
+  });
+  assert.equal(homeResolved.command, homeCandidate);
+  assert.equal(homeResolved.source, "CODEX_HOME-standalone");
+});
+
+test("Codex CLI resolution supports PATH command shims and a truthful fallback", () => {
+  const shim = path.win32.join("C:\\Tools", "codex.cmd");
+  const resolved = resolveCodexCommand({
+    env: { PATH: "C:\\Tools" },
+    platform: "win32",
+    exists: (candidate) => candidate === shim,
+    realpath: (candidate) => candidate
+  });
+  assert.equal(resolved.command, shim);
+  assert.equal(resolved.source, "PATH");
+  assert.equal(resolved.shell, true);
+
+  const fallback = resolveCodexCommand({ env: { PATH: "" }, platform: "win32", exists: () => false });
+  assert.deepEqual(fallback, { command: "codex", source: "PATH-fallback", shell: false });
+});
+
 test("Codex App Server initializes a JSON-RPC stdio connection", async () => {
   await withClient(async (client) => {
     assert.equal(client.health().connected, true);
     assert.equal(client.health().version, "test-1");
+    assert.equal(client.health().commandSource, "constructor-option");
   });
 });
 
