@@ -156,3 +156,15 @@ CI 的 App Server 测试使用模拟服务，不等于真实 Codex Desktop、真
 ### 未关闭实机门禁
 
 自动化 App Server 使用测试夹具。目标机真实 Codex Desktop/Profile、CLI 认证继承、第三方 Provider 协议、App Server 连接、五角色线程执行、结果读取与代理重启恢复仍待用户 Windows 环境验证。当前状态仍是源码/CI/Windows 打包自动化通过，真实宿主验收 NOT_RUN，产品保持 TEST-ONLY / Draft。
+
+
+## 2026-12-25 最新 CI 与 API Key 用量说明
+
+本节覆盖此前引用的旧 HEAD/旧 Run 收据。当前产品源码与仓库文档位于同一开发分支 `3b4769c53c44f420af04df06e5e78af9d528772e`。
+
+- Run #87 / `51727114190`：Linux 299 tests（298 PASS、0 FAIL、1 Windows 专项 SKIP）；Windows 299 tests（299 PASS、0 FAIL、0 SKIP）。
+- 两平台 SOURCE-MANIFEST 校验 PASS；Windows PowerShell/BAT/Node.js runtime 安装回滚和 ZIP 构建 PASS。
+- 产品 ZIP：95 entries；SHA-256 `17BFB9F55E6DA24C43EB8FA9CBC841F21CE3EA8137FEB8AE13D1C2E827649282`；Artifact digest `sha256:51acd2a9ad73efcda5f237f1c355d370d482ca27334968feba282a7e5d108ffa`。
+- App Server `account.type=apiKey` 被识别为 API Key-only 认证；账号累计 Token 不填充本地线程累计值，明确说明 `account/usage/read` 在 API Key-only 登录下不可用。
+
+真实 Codex Desktop、真实中转站认证继承、真实账号用量、五角色独立线程和目标机安装回滚仍待实机验证。当前保持 TEST-ONLY / Draft。

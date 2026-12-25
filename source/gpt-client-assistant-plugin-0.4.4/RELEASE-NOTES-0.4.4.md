@@ -76,3 +76,12 @@
 - Artifact：`17825671469`；digest：`sha256:51acd2a9ad73efcda5f237f1c355d370d482ca27334968feba282a7e5d108ffa`。
 - 新增 API-key-only 账号用量限制识别和 threadId/turnId 双重核验；不确定线程身份不会标记完成或自动重派。
 - 真实 Windows Codex Desktop、CLI 登录、第三方 Provider 协议、真实五角色执行与恢复仍未验收；继续保持 Draft / TEST-ONLY。
+
+
+## 2026-12-25 最新修复与构建收据
+
+- API Key-only App Server 认证现在有明确状态识别；账号累计 Token 不可读取时说明 `account/usage/read` 的限制，不以本地线程统计冒充账号用量。
+- Run #87 / `51727114190`：Linux 299 tests（298 PASS、0 FAIL、1 SKIP）；Windows 299 tests（299 PASS、0 FAIL、0 SKIP）。
+- Windows 安装回滚和打包检查 PASS；产品 ZIP 95 entries，SHA-256 `17BFB9F55E6DA24C43EB8FA9CBC841F21CE3EA8137FEB8AE13D1C2E827649282`。
+- Artifact digest：`sha256:51acd2a9ad73efcda5f237f1c355d370d482ca27334968feba282a7e5d108ffa`。
+- 真实 Windows Codex Desktop、真实第三方 API 中转认证继承、App Server 多角色执行和目标机回滚仍未验收；本版本保持 TEST-ONLY / Draft。
