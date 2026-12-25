@@ -45,7 +45,7 @@ test("thread selection adapts to schema variants and scans a wider bounded candi
     ["id", "rollout_path", "tokens_used", "archived", "attached_thread_parent_id", "recency_at_ms"],
     { selectedThreadId: "thread-exact" }
   );
-  assert.match(exact, /id = \\?/);
+  assert.match(exact, /id = \?/);
   assert.match(exact, /LIMIT 1$/);
   assert.equal(buildThreadSelectionQuery(["rollout_path", "tokens_used"]), null);
 });
