@@ -51,3 +51,47 @@
 - 工具执行闭环沿用已有状态机：续发/交接均先登记 pending 与 attemptId；超时或回执不确定进入 `submission-unverified` / `creation-unverified` / `delivery-unverified`，禁止自动重复副作用操作；显式重试要求适配器提供“确定未提交”证据。
 - 最新全量回归：270 项，269 PASS、0 FAIL、1 Windows-only SKIP。
 - 本批不声称真实第三方 Embeddings Provider、Windows PowerShell、Codex Desktop 或真实宿主副作用操作已验收。
+
+
+## 当前集中整改批次验证（2026-12-25）
+
+### 源码基线与交付
+
+- 本轮不是对旧快照继续猜测修改：当前源码已从仓库提交 `5df2177cbdbcea3cb195ac33c8af64c585de6aa9` 中的 0.4.4 Batch 2 ZIP 展开到同仓库独立源码目录。
+- 原始 ZIP 保留不变；`SOURCE-MANIFEST-BASELINE.sha256` 保留展开基线，`SOURCE-MANIFEST.sha256` 校验当前文件。
+- 修改分支：`work/gca-0.4.4-source-extract`。PR #1 保持 Draft，未合并默认分支。
+
+### 本轮功能修复与测试覆盖
+
+- 功能总开关/单项开关：持久化、全局关闭、单项关闭、重新启用、实际运行时动作拒绝与巡检安全暂停。
+- 状态栏：六项指标字段开关、重新注入后持久化、来源/范围/时间展示、账号累计 Token 不以本地线程值替代。
+- 浮动 UI：更多工具面板打开/关闭/重开；累计记录默认折叠；面板独立位置持久化；标题栏拖动与按钮误触隔离；视口变化时边界重算。
+- 团队：App Server 启动器发现、线程/轮次只读读取、历史分页、批次检查点核验、失败/中断状态保留、不自动重复派发。
+- 安全：App Server 主动审批/权限请求不会被自动批准。
+
+### 自动化证据
+
+当前 CI HEAD：`40d9474f9eef442c7a563df8ea31aba899279e63`。
+
+| 检查 | 结果 |
+|---|---|
+| Linux 源码完整性清单 | PASS |
+| Linux 全量 Node 回归 | 293 项：292 PASS、0 FAIL、1 Windows-only SKIP |
+| Windows 源码完整性清单 | PASS |
+| Windows 全量 Node 回归 | 293 项：293 PASS、0 FAIL、0 SKIP |
+| Windows PowerShell / BAT 打包入口与安装回滚测试 | PASS |
+| 更新包构建与归档校验 | PASS |
+
+- 包含 94 个归档条目。
+- ZIP SHA-256：`A5E502CA51C608EE7B8A5E3376F6F9998615F6157D8363D3C399AC70E6D49A7C`。
+- Actions artifact digest：`sha256:b294d0202a275cc62f90ebecc94ff13c484d46c57a4a980da9cae842116c2bef`。
+
+### 不能由 CI 代替的真实验收
+
+- 用户实际 Windows 机器的 Codex Desktop 版本/Profile。
+- 第三方 API 中转站 Base URL/API Key 对应的 Codex CLI 登录与认证继承。
+- 本机 App Server 实际连接、账号额度字段可读性与数据新鲜度。
+- 五角色真实独立线程的创建、turn/start、turn/completed、报告读取和失败隔离。
+- 代理重启/断线后读取既有 thread/turn 并由用户决定是否重试。
+
+因此本轮状态为 **源码和 CI 打包回归通过，真实宿主验收待目标机器执行**；不将模拟 App Server 测试写成真实桌面签收。
