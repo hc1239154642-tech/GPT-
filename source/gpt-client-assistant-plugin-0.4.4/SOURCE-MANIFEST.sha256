@@ -42,8 +42,8 @@ de77720430505ec3e1adf5d175e15284569fdea393b1f61ac6f57bfc73bd6f26  ./desktop/hand
 e54f5cb632dc034bdf2eaf4f23731545531f0559243e38fca851965894678e3e  ./desktop/handoff-executor.test.mjs
 0ec458c1298ab4ca4a3cf2689e484d5c4392520291eae5ea614036e248af4114  ./desktop/host-adapter.mjs
 6ca2f379521c74415733b5f774748cbe6d11ae128b854b284739aa1203a4ff75  ./desktop/host-adapter.test.mjs
-5a85ef39a5fcdf290fafeac7e80b0a7864b2f407c3d8a5b7ceefb82c7b1b8b54  ./desktop/injector.mjs
-5fc4cea77365f615882d58eab675048b192f5774c0bdbb442cface6c7849633b  ./desktop/injector.test.mjs
+a49b744748316631a54b95c278d1533a7082c7b79dc26e4c2509430ec6416108  ./desktop/injector.mjs
+35d32c6da79b1449d5b043c61f22b363345889f57928b6dde13940b0d245e000  ./desktop/injector.test.mjs
 bf2357bcd89ead1ca0425bf2d08dede38427e85e7cdfa26abd54e99a87fdddb6  ./desktop/launch-with-toolbar.ps1
 b74df4a9fd9d3b5dbaa4eb0769f80514d2524d2312db02236568dd93ab4bc18d  ./desktop/orchestration-profile.mjs
 8b55adf08e58836dcc38a00e5f138a351a3bb607057bd99919e3b49a52dec866  ./desktop/packaging/GPT客户端助手.exe
@@ -58,7 +58,7 @@ d72df361385a53f4b75b765ef78f0f31da795181a2229036dbf160f2484875d9  ./desktop/pack
 ed81b44c97d8f95f4f7a886b51ec6d9731197c9cd036016544d5f6784832f82d  ./desktop/packaging/node-runtime-transaction.ps1
 a8e812c6f3c248904389a2b667660c5191c3842d308fd3156b1ae3915ba46d1d  ./desktop/packaging/restore.ps1
 844e92af90a5e0fbe4a2e4a31efcf8d6d8a2ba72a39c60dc70d99ab9d2569712  ./desktop/packaging/start.ps1
-3a024116072400693d9b3f89fe995757326c3d5fafa06e94fd3407cc076c893a  ./desktop/packaging/test-packaging.ps1
+c7831f282fe0c37809b27b22895b938a50424dc4536283e85c41130b8b08f4f1  ./desktop/packaging/test-packaging.ps1
 5ccbfce2fd88364ff154200a1afe7c98bfc9ab9f972170e7b0144f0d74efe8dd  ./desktop/packaging/uninstall.ps1
 2594bdc4c2816cb4fd60a1c874e40c9b129906b076a902f899d3f0098ac6132d  ./desktop/packaging/一键安装.bat
 e071c32172cb150ff741373101079c32bdfd61fb12e3ba9d0ecd5df947b8ff4a  ./desktop/packaging/卸载.bat
