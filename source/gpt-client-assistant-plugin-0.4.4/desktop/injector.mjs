@@ -567,7 +567,7 @@ export function installToolbar(actionsConfig, runtimeState = null, buildPuaPromp
           ? "当前使用 API Key 认证；Codex App Server 的账号累计用量接口不支持 API-key-only 登录，因此不可读取。"
           : dataReadFailureText(connectionError) || (state.host?.appServer?.connection?.value === true
             ? "账号累计用量接口未返回可用数据；不以本地线程累计 Token 替代账号累计用量。"
-            : "Codex App Server 尚未连接；账号累计用量没有可用数据源，不以本地线程累计 Token 替代。")
+            : "Codex App Server 尚未连接；账号累计用量没有可用数据源，不以本地线程累计 Token 替代账号累计用量。")
       };
     }
     if (hostMetric?.status === "observed" && hostMetric.value !== null && typeof hostMetric.value !== "undefined") {
