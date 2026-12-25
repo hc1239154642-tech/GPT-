@@ -154,3 +154,61 @@ GitHub CI 使用自动化测试和模拟 App Server，不能代替目标机器�
 **当前结论：数据读取链路源码与自动化回归已通过；真实目标机 App Server 连接、当前线程关联和真实字段一致性仍为 NOT_RUN，版本继续 TEST-ONLY，不标记 Stable。**
 
 - 产品元数据与发布说明已同步本批次的 Desktop runtime 发现、精确线程遥测与真实宿主门禁；最新 Manifest 对应当前产品包。Run #202 [51778777593](https://github.com/hc1239154642-tech/GPT-/actions/runs/51778777593) 再次确认 Linux/Windows 全量回归与单层包通过。
+
+---
+
+## 2026-12-25 数据读取批次最终源码与制品收据（Run #205）
+
+### 精确源码身份
+
+- 产品源码/Manifest/健康诊断提交：`081e6ef32a316149c6cd5bb88148bcf25f6540e5`。
+- PR #1：OPEN / Draft；base `baseline/gca-0.4.4-batch2`；未合并；main 未修改；原始 Batch 2 ZIP 未修改。
+- 产品源码目录：`source/gpt-client-assistant-plugin-0.4.4/`；本轮无版本号升级，仍为 0.4.4 TEST-ONLY。
+
+### 本批数据读取改动
+
+- **Codex Desktop CLI 发现**：在现有 GCA/Codex 环境变量覆盖、Windows 独立安装、CODEX_HOME、PATH 之后，增加 Windows 用户级版本缓存目录发现：`%LOCALAPPDATA%\\OpenAI\\Codex\\bin\\<version>\\codex.exe`。目录不可读或不存在时继续其他候选，不中断 CDP 工具栏。
+- **Health 诊断补齐**：health.json 现在包含 `appServerCommandSource` 和 `appServerLastError`，并纳入健康文件摘要；同时保留 `appServerConnected`、版本、最近事件时间和 App Server 失败原因。这样可以区分 CLI 未找到、发现了 Desktop runtime 但启动失败、App Server 已连接等情况。
+- **线程身份隔离**：本机 SQLite 遥测接收当前宿主 session ID / 用户选择的 session ID，使用参数化精确线程查询；目标线程不存在时返回 `SELECTED_THREAD_NOT_FOUND`，不再静默回退到其他最近线程。
+- **来源置信度**：SQLite Thread ID 与 Rollout session identity 精确一致时标记 `selected-thread-matched`；不匹配时不显示其他线程数据。账号累计用量与线程 Token 继续分离，API-key-only 不用线程累计冒充账号级数据。
+- 既有数据读取路径还包括 App Server 多接口部分成功、当前页面身份与线程关联、SQLite/Rollout 有界候选扫描、Schema 可选列兼容、数据库重试、上下文用量与额度字段独立解析，以及不可读取原因诊断；这些不能被误写成目标机实测。
+
+### Run #205 完整 CI
+
+- Actions Run #205：`51778990649`，checkout commit 与上列源码提交一致；Linux、Windows Jobs 均 SUCCESS。
+- Linux Node 24：327 项，326 PASS、0 FAIL、1 Windows-only SKIP。
+- Windows Node 24：327 PASS、0 FAIL、0 SKIP。
+- Windows Node 26.15.1：327 PASS、0 FAIL、0 SKIP。
+- Linux/Windows SOURCE-MANIFEST 校验、Windows 安装/回滚、BAT/PowerShell 入口、单层分发构建与 Artifact 上传均 PASS。
+- 中间失败保留：Run #201（`51778667765`）、#203（`51778926975`）、#204（`51778962601`）因同批文档/健康诊断修改后的 Manifest 哈希未正确同步而失败；已按 GitHub 实际文件字节重新计算并修正。不得使用这些失败 Run 的制品。Run #205 在同一最终提交上重新通过两平台 Manifest 与全量测试。
+
+### 最终 TEST-ONLY 制品
+
+- Artifact ID：`17845802702`。
+- GitHub Artifact digest / ZIP SHA-256：`345c15ec0db3f92c93480c35e85aa1a13b3e0f0b2dfab62329319f155b07213f`。
+- 大小：352,608 bytes；104 ZIP entries；根目录直接文件 23 项；CRC 全通过；嵌套 ZIP = 0；SOURCE-MANIFEST 96 项全部匹配。
+- 已从本轮 Artifact 实际下载并回读核验，SHA 与 GitHub digest 一致；包内已包含 `appServerCommandSource` / `appServerLastError` 健康诊断字段。
+- 下载：[Run #205 Artifact](https://github.com/hc1239154642-tech/GPT-/actions/runs/51778990649/artifacts/17845802702)。
+
+### Skill / Data Flywheel 记录
+
+- 已核对仓库 `AGENTS.md` 与 Software Development Audit Skill V1.13.0（Skill commit `6e19e6c8ab509c61ac0c74fb94e4224d05c79642`）。
+- 反模式复盘：`ANTI-START-01/07/15` 按当前 HEAD、正式入口和最新 Skill 执行；`ANTI-START-11/13/17` 本轮曾命中（先写源码后补做预检、同批源码/测试/Manifest 分散提交），作为流程缺陷保留，不标记 PASS。后续相关修改优先集中到一个 Git Tree/Commit，先完成预检，再触发完整 CI。
+- 失败处理遵循 `ANTI-FAIL-19`：逐项核对实际 Runner、steps 与可读日志；Manifest 失败归因为构建清单，不误判成产品测试失败，修复后用新提交重新完整运行。
+- 交付按 `ANTI-DELIVERY-01/05/18/19` 分层：精确提交构建、实际下载回读、Manifest/CRC/SHA/单层 ZIP 已验证；真实目标机仍 NOT_RUN。
+- Data Flywheel 检索命中 `FLY-SKILL-001`（同批相关修改原子提交）与 `FLY-JS-001`（正式入口接线）候选记录；按本项目证据复核适用性，未提升为通用 PASS；`NEW_ANTI_PATTERN=NONE`。
+- 本会话没有可调用的真实子代理启动能力，未将普通工具调用或独立检查冒充子代理并行。
+
+### 仍待用户 Windows 主机验收
+
+此前实机日志仍是 `appServerConnected=false`、`Codex CLI 未安装或未配置`。本轮只证明 Windows Desktop runtime 目录发现与数据关联逻辑的自动化契约通过，不证明用户机器存在可执行且已登录的 Desktop runtime。
+
+安装本包并启动 Codex Desktop 后，下一份 health.json 应重点核对：
+
+1. `appServerCommandSource`：预期能发现时为 `desktop-runtime-cache`；未发现时为 `CLI_NOT_FOUND`。
+2. `appServerConnected`、`appServerLastError`、`appServerError`：区分未发现、启动失败、协议错误和成功连接。
+3. 当前页面 session/thread ID 与 App Server selected thread 一致；本机遥测只有身份匹配时才显示 `selected-thread-matched`。
+4. 逐项对照模型/推理档位、权限、上下文占用、线程 Token、账号额度；API-key-only 账号级累计用量仍应按接口能力显示不可读取。
+5. 重启 Codex Desktop 后验证 App Server 重连和当前线程重新关联。
+
+**结论：源码、Manifest、Linux/Windows Node 24/26 全量回归、Windows 安装回滚和最终单层测试包均通过；目标机 App Server 连接与真实数据一致性尚未验收。继续保持 PR OPEN / Draft、TEST-ONLY，不标记 Stable。**
