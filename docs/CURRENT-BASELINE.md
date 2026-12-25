@@ -1,6 +1,6 @@
 # 当前开发基线与证据
 
-> 本文件记录 2026-12-25 宿主观测修复批次的最新完整验证。新会话仍须重新核对 Git HEAD、PR、Manifest 与 Actions。产品源码以冻结 Batch 2 展开基线为唯一来源，原始 ZIP 保持不变。
+> 本文件记录 2026-12-25 renderer 注入作用域与单层分发包修复后的最新检查点。新会话仍须重新核对 Git HEAD、PR、Manifest 与 Actions。产品源码以冻结 Batch 2 展开基线为唯一来源，原始 ZIP 保持不变。
 
 ## 仓库与同一源码基线
 
@@ -10,7 +10,7 @@
 | 默认分支 | `main`（未修改） |
 | Batch 2 来源提交 | `5df2177cbdbcea3cb195ac33c8af64c585de6aa9` |
 | 产品源码原始基线 | `b32cf0666eb8c53a4bacf12f0e0dffd633916eec` |
-| 最后一次产品代码/测试提交 | `ffb27fd27044122e2ce7ca624a221e8f0db2262c` |
+| 最新产品源码/测试提交 | `b9a9e78467bed9cca55390914928d32434a1ec13` |
 | 开发分支 | `work/gca-0.4.4-source-extract` |
 | PR | [#1](https://github.com/hc1239154642-tech/GPT-/pull/1) |
 | PR base | `baseline/gca-0.4.4-batch2` |
@@ -33,23 +33,23 @@
 | Windows Node 全量回归（Node 24） | PASS |
 | Windows Node 全量回归（Node 26.15.1） | PASS |
 | Windows PowerShell / BAT / MCP launcher / runtime rollback | PASS |
-| Windows ZIP 构建及 95 个归档条目读取校验 | PASS |
+| Windows 单层分发包构建、根入口检查、嵌套 ZIP=0、CRC 读取校验 | PASS |
 
 本轮新增 Windows Node.js 26.15.1 完整回归步骤，覆盖用户实际运行时版本；Windows 安装/回滚和 95 项 ZIP 完整读取也在同一 Run 通过。
 
 ## 当前 TEST-ONLY 制品
 
-- Artifact：`gpt-client-assistant-plugin-0.4.4-fixed`
-- [下载最新 0.4.4 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51744974042/artifacts/17831833419)
-- Artifact ID：`17831833419`
-- 产品 ZIP 条目：95
-- 产品 ZIP SHA-256：`9754007759D5F5CAC62B3570328B573FBE20001B64EE34EBEA275FB4268C8BEB`
-- GitHub Artifact 上传包大小：327,638 bytes
-- GitHub Artifact digest：`sha256:1291fdcf737b122fe7935bf507333364f4bf6ac5e2028a6aa5c6a2a35cd43894`
-- 创建时间：2026-12-25 07:10 UTC；预计过期：2027-01-08 07:07 UTC。
+- Artifact：`gpt-client-assistant-plugin-0.4.4-fixed-single-layer`
+- [下载 0.4.4 单层 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51752421885/artifacts/17835955227)
+- Artifact ID：`17835955227`
+- Artifact ZIP 大小：344,702 bytes
+- Artifact SHA-256 / GitHub digest：`76769528be6847de8c28ed49330255428d975e186ff53d606440143244a7a1aa`
+- 下载后实际读取核验：104 个 ZIP entries；CRC 全部通过；ZIP 内嵌 ZIP 数量为 0。
+- ZIP 根目录直接包含五个 BAT 启动入口、`README-安装说明.md`、`plugin.json`、`mcp.json`、`server.mjs`，以及 `desktop`、`assets`、`skills`、`tests` 资源目录。
+- Artifact 创建时间：2026-12-25 08:07 UTC；预计过期：2027-01-08 08:07 UTC。
 
-产品 ZIP SHA-256 与 GitHub 上传 Artifact digest 是不同层级的摘要，不可互换。
-
+该 artifact 是 GitHub Actions 直接打包上传分发目录得到的最终 ZIP；不需要先解开一个外层 ZIP 再寻找产品 ZIP。下载包 CRC、SHA-256 和根目录结构已在本轮实际读取验证。
+ 
 ## 本轮面板稳定性修复
 
 - UI 版本升级为 `0.4.4-context-ui-2`，安装新版时替换旧面板实例。
@@ -60,6 +60,16 @@
 - 更多工具与状态视图共享一个浮动窗口锚点；切换内容、Composer 位置变化和后台心跳不再让窗口跳位。
 - 新任务启动回执确认与面板渲染解耦，避免稳定面板策略阻断草稿清理。
 - 新增回归覆盖：展开状态与节点身份、滚动位置、实时计数更新、显式刷新、同视图重复点击、工具视图后台更新、内容切换位置稳定及旧 UI 版本替换。
+
+## 本轮 renderer 注入故障修复
+
+- 用户目标机日志显示：Windows MSIX 激活成功、CDP 已连接，失败发生在 renderer 工具栏注入阶段：`ReferenceError: FEATURE_REGISTRY is not defined`（line 2548, column 30）。
+- 根因：`installToolbar.toString()` 序列化函数后通过 CDP 在 renderer 全局作用域执行；ES Module 的导入绑定不会随函数源码序列化。函数体仍直接引用模块导入的 `FEATURE_REGISTRY` 与 `isFeatureIdEnabled`，导致 renderer 中出现未定义标识符。
+- 修复：由 Node 端把 `FEATURE_REGISTRY` 显式序列化为第四个参数；注入函数内部通过该数据完成功能项渲染和启用判断，不再引用 renderer 中不存在的模块绑定。
+- 新增回归：实际序列化注入函数，并在隔离 DOM/renderer 作用域执行，验证安装不再因模块作用域丢失而抛异常。
+- Run #151 的 Linux 全量 Node、Windows Node 全量、Windows Node.js 26.15.1 全量、Windows 打包/安装回滚和单层分发构建均 PASS。
+- 用户目标机 Codex Desktop 尚未收到修复后 health.json；因此真实 MSIX renderer 注入状态仍为 NOT_RUN，不能标记 HOST_VERIFIED。
+- Codex CLI 缺失仍是独立 App Server 限制，不阻断 CDP 工具栏本地功能。
 
 ## 本轮宿主观测与 CLI 降级修复
 
