@@ -1,6 +1,6 @@
 # 当前开发基线与证据
 
-> 本文件记录 2026-12-25 本次核验快照。每次开发会话必须重新读取 GitHub 分支、PR、Commit、文件树、Manifest 和最新 Actions；不得把本文件中的 SHA 永久当作未来基线。文档后续提交若只修改仓库根目录 docs/ 与 README，不改变产品源码目录；产品源码验证身份仍以本文件列出的精确 source HEAD 为准。
+> 本文件记录 2026-12-25 本次核验快照。每次开发会话必须重新读取 GitHub 分支、PR、Commit、文件树、Manifest 和最新 Actions；不得把本文件中的 SHA 永久当作未来基线。产品源码基线为 b32；其后的提交只修改仓库根目录 README、AGENTS.md 和 docs/，不改变产品源码子树。Run #81 已在 PR head 092 上重新执行完整 CI。
 
 ## 仓库与分支
 
@@ -11,7 +11,8 @@
 | 本次核验的 main HEAD | `146b7e2db34eb8df8857ffe16bc9cc204881a824` |
 | 冻结的 Batch 2 来源提交 | `5df2177cbdbcea3cb195ac33c8af64c585de6aa9` |
 | 开发分支 | `work/gca-0.4.4-source-extract` |
-| 本次核验的产品源码 HEAD | `b32cf0666eb8c53a4bacf12f0e0dffd633916eec` |
+| 产品源码基线 Commit | `b32cf0666eb8c53a4bacf12f0e0dffd633916eec` |
+| 本次核验的 PR head | `09285290d364900bdcf17b6a6a8ab456c3534098` |
 | PR | [#1](https://github.com/hc1239154642-tech/GPT-/pull/1) |
 | PR 状态 | OPEN / Draft，未合并 |
 | PR base | `baseline/gca-0.4.4-batch2` |
@@ -19,12 +20,12 @@
 
 main 保持原样；原始 ZIP 保留在仓库。解压后的源码在开发分支 `source/gpt-client-assistant-plugin-0.4.4/` 下。PR 是针对冻结的 Batch 2 基线，不是直接向 main 合并。
 
-## 最新 CI
+## 当前产品源码与仓库文档 CI
 
 - Workflow：`GPT Client Assistant 0.4.4 regression`
-- Run：[#78 / 51725068197](https://github.com/hc1239154642-tech/GPT-/actions/runs/51725068197)
+- Run：[#81 / 51725397909](https://github.com/hc1239154642-tech/GPT-/actions/runs/51725397909)
 - 触发：push
-- checkout HEAD：`b32cf0666eb8c53a4bacf12f0e0dffd633916eec`
+- checkout HEAD：`09285290d364900bdcf17b6a6a8ab456c3534098`
 - 总结：Linux 与 Windows 两个 Job 均 SUCCESS。
 
 | 检查 | 结果 |
@@ -41,13 +42,13 @@ Linux 唯一跳过项是 Windows 专项测试；Windows 运行完整 296 项，�
 ## 制品身份
 
 - Artifact 名称：`gpt-client-assistant-plugin-0.4.4-fixed`
-- [GitHub Actions 制品](https://github.com/hc1239154642-tech/GPT-/actions/runs/51725068197/artifacts/17825131917)
-- Artifact ID：`17825131917`
+- [GitHub Actions 制品](https://github.com/hc1239154642-tech/GPT-/actions/runs/51725397909/artifacts/17823844732)
+- Artifact ID：`17823844732`
 - ZIP 条目：95
-- ZIP SHA-256：`0E74297B0F7876B669279DD14D5FD2C08A8FD954594DC3D7D32A3972825307E9`
-- Artifact digest：`sha256:71bc2fb6ebdd8df92de391921a3e6d489c2119071757a27c6a84800195d9eeb5`
-- 创建时间：2026-12-25 04:33 UTC
-- 预计过期：2027-01-08 04:33 UTC
+- ZIP SHA-256：`2CD0E8982630295640574728165AD4A06E60320D1ACDD4E9644D5E892B283157`
+- Artifact digest：`sha256:ce029dd29b734af02f609e66f1fc2a9ad06d84acaca3246e9d9e62c11c4d3f9b`
+- 创建时间：2026-12-25 04:35 UTC
+- 预计过期：2027-01-08 04:35 UTC
 
 ZIP SHA-256 是工作流构建文件的哈希；Artifact digest 是 GitHub 上传制品的摘要，两者用途不同，不应互换。
 
