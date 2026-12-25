@@ -30,6 +30,16 @@ const COMPLEXITY_LEVELS = new Map([
   ["simple", "T1"], ["moderate", "T2"], ["complex", "T3"]
 ]);
 const FEATURE_NAMES = new Set(["monitor", "team", "handoff", "memory", "pua"]);
+function assertFeatureEnabled(state, feature) {
+  const globalSetting = state?.controls?.featuresEnabled;
+  const globalEnabled = globalSetting?.value ?? globalSetting;
+  const featureSetting = state?.controls?.features?.[feature];
+  const featureEnabled = featureSetting?.value ?? featureSetting;
+  if (globalEnabled === false || featureEnabled === false) {
+    throw new Error(`${feature} feature is disabled`);
+  }
+}
+
 const FEATURE_ACTIONS = {
   "task.start": "monitor",
   "task.set-objective": "monitor",
@@ -1268,6 +1278,7 @@ export class AssistantRuntime {
       throw new TypeError("A shared team output directory is required");
     }
     return this.#mutate((state, now) => {
+      assertFeatureEnabled(state, "team");
       if (state.team.enabled.value !== true) throw new Error("Team collaboration is not enabled");
       const currentSignature = createHash("sha256").update(JSON.stringify(state.task.dynamicReport ?? null)).digest("hex");
       if (currentSignature !== reportSignature) throw new Error("The shared dynamic report changed before role dispatch claimed it");
@@ -1321,6 +1332,7 @@ export class AssistantRuntime {
       throw new TypeError("A SHA-256 dynamic report signature is required");
     }
     return this.#mutate((state, now) => {
+      assertFeatureEnabled(state, "team");
       if (state.task.taskId !== taskId || state.task.dynamicReport?.taskId !== taskId) {
         throw new Error("The dynamic report changed before the role dispatch could start");
       }

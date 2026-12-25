@@ -86,6 +86,7 @@ test("checkpoint verification reads existing role threads and turns without auto
   const readTurns = [];
   const appServer = {
     connected: true,
+    async startRoleTurn() { throw new Error("checkpoint verification must not dispatch roles"); },
     async readThread(threadId) {
       readThreads.push(threadId);
       return { id: threadId, status: { type: threadId.includes("researcher") ? "active" : "idle" } };

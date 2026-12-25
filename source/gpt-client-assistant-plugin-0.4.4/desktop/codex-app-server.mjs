@@ -41,7 +41,7 @@ export function resolveCodexCommand({
   realpath = (candidate) => realpathSync.native(candidate)
 } = {}) {
   const windows = platform === "win32";
-  const shellFor = (command) => windows && /\\.(?:cmd|bat)$/i.test(command);
+  const shellFor = (command) => windows && /\.(?:cmd|bat)$/i.test(command);
   const override = normalizeCommand(env.GCA_CODEX_COMMAND);
   if (override) return { command: override, source: "GCA_CODEX_COMMAND", shell: shellFor(override) };
   const desktopOverride = normalizeCommand(env.CODEX_CLI_PATH);
@@ -101,7 +101,7 @@ export class CodexAppServerClient extends EventEmitter {
   } = {}) {
     super();
     const resolved = command
-      ? { command, source: "constructor-option", shell: process.platform === "win32" && /\\.(?:cmd|bat)$/i.test(command) }
+      ? { command, source: "constructor-option", shell: process.platform === "win32" && /\.(?:cmd|bat)$/i.test(command) }
       : resolveCodexCommand();
     this.command = resolved.command;
     this.commandSource = resolved.source;
