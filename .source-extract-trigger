@@ -1,1 +1,1 @@
-Trigger regression after replacing stale positional diagnostic assertions with name-based checks.
+Trigger final manifest, metrics metadata, field visibility, and Windows packaging regression checks.
