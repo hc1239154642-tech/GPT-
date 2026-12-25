@@ -266,7 +266,9 @@ test("launcher keeps the composer row compact and floats a collapsible feature p
     assert.equal(ui.panel.style.bottom, "350px");
     assert.equal(ui.launchButton.getAttribute("aria-expanded"), "true");
 
-    const statusButton = toolbar.shadowRoot.querySelectorAll("button").find((button) => button.textContent === "状态");
+    clickButton(toolbar, "更多工具与本地偏好");
+    assert.equal(ui.activePanel, "tools");
+    const statusButton = ui.operatingLayer.querySelectorAll("button").find((button) => button.textContent === "状态");
     globalThis.window.dispatch("pointerdown", { target: statusButton, composedPath: () => [statusButton, ui.panel, ui.shadow, toolbar] });
     assert.equal(ui.panel.hidden, false);
     statusButton.click();
@@ -275,6 +277,31 @@ test("launcher keeps the composer row compact and floats a collapsible feature p
     clickButton(toolbar, "关闭");
     assert.equal(ui.panel.hidden, true);
     assert.equal(ui.launchButton.getAttribute("aria-expanded"), "false");
+  });
+});
+
+test("more tools entry opens a real panel with one responsive row of common actions", () => {
+  withFakeDom((document) => {
+    installToolbar(baseConfig, { task: { status: "idle" }, host: {}, controls: {} });
+    const toolbar = document.getElementById("gpt-client-assistant-toolbar-root");
+    const ui = toolbar.__gcaUi;
+    assert.equal(ui.panel.hidden, true);
+    clickButton(toolbar, "更多工具与本地偏好");
+    assert.equal(ui.panel.hidden, false);
+    assert.equal(ui.panelBody.hidden, false);
+    assert.equal(ui.activePanel, "tools");
+    assert.equal(ui.operatingLayer.parentElement?.className, "panel-section tools-panel-section");
+    const labels = ui.operatingLayer.querySelectorAll("button").map((button) => button.textContent);
+    for (const label of ["选择会话并巡检", "巡检", "交接", "状态", "模型/权限", "记忆"]) {
+      assert.ok(labels.includes(label), `missing common action: ${label}`);
+    }
+    assert.ok(labels.some((label) => label.startsWith("PUA")), "PUA entry is present");
+    assert.match(ui.operatingLayer.textContent, /功能开关与本地偏好/);
+    clickButton(toolbar, "关闭");
+    assert.equal(ui.panel.hidden, true);
+    clickButton(toolbar, "更多工具与本地偏好");
+    assert.equal(ui.panel.hidden, false);
+    assert.equal(ui.activePanel, "tools");
   });
 });
 
@@ -323,6 +350,8 @@ test("first-level menu stays beside the composer, telemetry is a persistent stat
     assert.match(ui.settingsButton.className, /appearance-button/);
     assert.match(ui.metricsBar.textContent, /实时运行指标/);
     assert.equal(ui.panel.hidden, true);
+    clickButton(toolbar, "更多工具与本地偏好");
+    assert.equal(ui.activePanel, "tools");
     const styleText = toolbar.shadowRoot.children.find((child) => child.tagName === "STYLE")?.textContent || "";
     assert.match(styleText, /\.launcher \.appearance-button \{ position:static/);
     assert.doesNotMatch(styleText, /\.launcher \.appearance-button \{ position:sticky/);
@@ -587,7 +616,7 @@ test("idle and terminal task buttons open the new-task form and queue a selected
       });
       const toolbar = document.getElementById("gpt-client-assistant-toolbar-root");
       const ui = toolbar.__gcaUi;
-      assert.equal(ui.monitorButton.textContent, "选择会话并巡检");
+      assert.equal(ui.monitorButton.textContent, "巡检");
       ui.monitorButton.click();
       assert.equal(ui.activePanel, "status");
       assert.equal(ui.panelOpen, true);

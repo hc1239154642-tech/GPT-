@@ -1448,7 +1448,8 @@ Token 用量回执：${usage}`;
     memory: "记忆",
     parameters: "参数",
     handoff: "任务",
-    appearance: "设置"
+    appearance: "设置",
+    tools: "更多工具与本地偏好"
   };
 
   const panelSignature = (name) => {
@@ -1458,6 +1459,7 @@ Token 用量回执：${usage}`;
     const host = state.host || {};
     const signatureValue = {
       name,
+      tools: name === "tools" ? { controls: state.controls, taskStatus: task.status } : undefined,
       task: name === "status" ? {
         status: task.status,
         taskHistory: Array.isArray(state.taskHistory) ? state.taskHistory.slice(-20).map((entry) => {
@@ -1750,6 +1752,14 @@ Token 用量回执：${usage}`;
     parent.append(apply, reset);
   };
 
+  const renderToolsPanel = (parent, ui) => {
+    const section = createElement("section", "panel-section tools-panel-section");
+    section.appendChild(createElement("h3", "section-title", "常用功能入口"));
+    section.appendChild(createElement("p", "muted", "常用操作集中在同一行；屏幕较窄时自动换行。开关与本地偏好按需展开。"));
+    section.appendChild(ui.operatingLayer);
+    parent.appendChild(section);
+  };
+
   const renderPanel = (ui) => {
     const panel = ui.panel;
     const name = ui.activePanel;
@@ -1787,6 +1797,7 @@ Token 用量回执：${usage}`;
     if (name === "memory") renderMemoryPanel(ui.panelBody);
     if (name === "handoff") renderHandoffPanel(ui.panelBody, ui);
     if (name === "appearance") renderAppearancePanel(ui.panelBody, ui);
+    if (name === "tools") renderToolsPanel(ui.panelBody, ui);
     ui.renderedPanel = name;
     ui.lastPanelSignature = signature;
     positionLauncher(ui);
@@ -1817,6 +1828,16 @@ Token 用量回执：${usage}`;
       .launcher .controls-details[open] .operating-layer .inline-status { display:none; }
       .launcher .operating-layer .inline-status, .launcher .operating-layer .form-label { display:none; }
       .launcher .operating-layer .form-row { gap:0; }
+       .operating-layer { display:flex; flex-direction:column; align-items:stretch; width:100%; gap:9px; }
+      .tools-action-row { display:flex; flex-wrap:wrap; align-items:center; gap:6px; width:100%; }
+      .tools-action-row button { flex:0 0 auto; }
+      .tools-preferences { border:1px solid var(--gca-border); border-radius:8px; background:var(--gca-surface-soft); padding:6px 8px; }
+      .tools-preferences > summary { cursor:pointer; color:var(--gca-muted); font-size:10px; }
+      .tools-preferences-body { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding-top:8px; }
+      .tools-preferences-body .form-row { justify-content:space-between; }
+      .launcher { flex-wrap:wrap; height:auto; min-height:30px; overflow:visible; }
+      .launcher .panel-nav { flex-wrap:wrap; }
+      .launcher .more-tools-button { flex:0 1 auto; max-width:220px; white-space:normal; }
       .team-count-button::after { content:attr(data-team-count); margin-left:3px; color:#64748b; font-size:9px; font-weight:500; }
       .layer { display:flex; align-items:center; flex-wrap:wrap; gap:6px; padding:7px 9px; }
       .layer-title { width:100%; color:var(--gca-muted,#a4a4a4); font-size:10px; font-weight:650; letter-spacing:.02em; }
@@ -1938,6 +1959,7 @@ Token 用量回执：${usage}`;
     const metricsBar = createElement("div", "metrics-status-bar");
     const promptActions = createElement("details", "prompt-actions");
     const controlsDetails = createElement("details", "panel-group controls-details");
+    controlsDetails.hidden = true;
     const panel = createElement("section", "panel");
     panel.hidden = true;
 
@@ -1989,6 +2011,15 @@ Token 用量回执：${usage}`;
       return bindPromptContext(button, panelName, label);
     };
 
+    const selectSessionButton = makeButton("选择会话并巡检", "选择一个已打开会话并进入巡检设置", "button");
+    selectSessionButton.addEventListener("click", () => {
+      ui.activePanel = "status";
+      ui.panelOpen = true;
+      ui.lastPanelSignature = null;
+      setPanelNotice(ui, "请选择当前已打开的会话并填写任务目标，再启动巡检。");
+      renderPanel(ui);
+    });
+    bindPromptContext(selectSessionButton, "monitor", "巡检");
     const monitorButton = makeButton("巡检", "启动或暂停本地 5 分钟巡检调度", "button primary");
     monitorButton.addEventListener("click", () => {
       const status = state.task?.status;
@@ -2032,13 +2063,12 @@ Token 用量回执：${usage}`;
     const statusDetailsButton = panelButton("状态", "查看任务状态、阶段、失败原因和重试", "status");
     const modelButton = panelButton("模型/权限", "查看宿主实际可读取的模型和权限", "model");
     const memoryButton = panelButton("记忆", "查看本地任务记录和宿主上下文状态", "memory");
-    const puaButton = makeButton("PUA：本地关闭", "本地 PUA 控制状态，不代表宿主模型设置");
+    const puaButton = makeButton("PUA", "打开 PUA 本地执行偏好与模块设置");
     puaButton.addEventListener("click", () => {
-      enqueue("controls.set-pua", { enabled: !Boolean(unwrap(state.controls?.puaEnabled, false)) });
       ui.activePanel = "parameters";
       ui.panelOpen = true;
       ui.lastPanelSignature = null;
-      setPanelNotice(ui, "本地 PUA 开关请求已提交，等待保存结果。");
+      setPanelNotice(ui, "PUA 开关和模块仅影响本地提示词注入，不改变宿主权限。");
       renderPanel(ui);
     });
     const complexityLabel = createElement("label", "form-row");
@@ -2084,8 +2114,14 @@ Token 用量回执：${usage}`;
     });
     puaModuleLabel.appendChild(puaModuleSelect);
     const parametersButton = panelButton("参数", "查看宿主可读参数", "parameters");
-    operatingLayer.append(monitorButton, handoffButton, statusDetailsButton, modelButton, memoryButton, puaButton, complexityLabel, puaModuleLabel, parametersButton);
-    controlsDetails.append(createElement("summary", "", "更多工具与本地偏好"), operatingLayer);
+    const toolsActions = createElement("div", "tools-action-row");
+    toolsActions.append(selectSessionButton, monitorButton, handoffButton, statusDetailsButton, modelButton, memoryButton, puaButton);
+    const preferences = createElement("details", "tools-preferences");
+    preferences.appendChild(createElement("summary", "", "功能开关与本地偏好"));
+    const preferencesBody = createElement("div", "tools-preferences-body");
+    preferencesBody.append(complexityLabel, puaModuleLabel, parametersButton);
+    preferences.appendChild(preferencesBody);
+    operatingLayer.append(toolsActions, preferences);
 
     metricsLayer.appendChild(createElement("span", "layer-title", "实时运行指标"));
     const metricGrid = createElement("div", "metrics");
@@ -2140,8 +2176,15 @@ Token 用量回执：${usage}`;
     });
     panelHeading.append(title, close);
     const panelBody = createElement("div", "panel-body");
-    launcher.append(brand, launcherDragHandle, topLayer, controlsDetails, launchButton);
-    controlsDetails.hidden = false;
+    const moreToolsButton = makeButton("更多工具与本地偏好", "打开常用功能、开关和本地偏好", "button more-tools-button");
+    moreToolsButton.addEventListener("click", () => {
+      ui.activePanel = "tools";
+      ui.panelOpen = true;
+      ui.lastPanelSignature = null;
+      setPanelNotice(ui, "常用功能入口已集中到此面板。设置会保存在本机，宿主状态仍以实际回执为准。");
+      renderPanel(ui);
+    });
+    launcher.append(brand, launcherDragHandle, topLayer, moreToolsButton, launchButton);
     panel.append(panelHeading, promptActions, panelBody);
     panel.setAttribute("role", "dialog");
     panel.setAttribute("aria-label", "GPT 客户端助手功能面板");
@@ -2168,6 +2211,8 @@ Token 用量回执：${usage}`;
       panelBody,
       controlsDetails,
       metricsDetails: metricsBar,
+      moreToolsButton,
+      selectSessionButton,
       monitorButton,
       primaryTeamButton,
       puaButton,
@@ -2271,10 +2316,10 @@ Token 用量回执：${usage}`;
   const renderState = (ui) => {
     const running = state.task?.status === "running" || state.task?.status === "active";
     const startable = ["idle", "completed", "expired"].includes(state.task?.status);
-    setText(ui.monitorButton, running ? "暂停巡检" : startable ? "选择会话并巡检" : "启动巡检");
+    setText(ui.monitorButton, running ? "暂停巡检" : "巡检");
     ui.monitorButton.title = running
       ? "暂停本地巡检调度"
-      : startable ? "打开状态面板，选择已打开会话并填写新任务目标" : "启动本地 5 分钟巡检调度";
+      : startable ? "启动巡检前请先选择已打开会话并填写任务目标" : "启动本地 5 分钟巡检调度";
     const puaEnabled = unwrap(state.controls?.puaEnabled, null);
     setText(ui.puaButton, typeof puaEnabled === "boolean"
       ? `PUA：本地${puaEnabled ? "开启" : "关闭"}`
