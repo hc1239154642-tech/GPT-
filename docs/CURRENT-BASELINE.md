@@ -10,7 +10,7 @@
 | 默认分支 | `main`（未修改） |
 | Batch 2 来源提交 | `5df2177cbdbcea3cb195ac33c8af64c585de6aa9` |
 | 产品源码原始基线 | `b32cf0666eb8c53a4bacf12f0e0dffd633916eec` |
-| 最新产品源码/测试提交 | `b9a9e78467bed9cca55390914928d32434a1ec13` |
+| 最新产品源码/测试提交 | `92cdadfa24e56c2bea3f213751cf09a063490cda` |
 | 开发分支 | `work/gca-0.4.4-source-extract` |
 | PR | [#1](https://github.com/hc1239154642-tech/GPT-/pull/1) |
 | PR base | `baseline/gca-0.4.4-batch2` |
@@ -21,34 +21,35 @@
 ## 最新完整自动化证据
 
 - Workflow：GPT Client Assistant 0.4.4 regression
-- Run：[#131 / 51744974042](https://github.com/hc1239154642-tech/GPT-/actions/runs/51744974042)
-- checkout HEAD：`ffb27fd27044122e2ce7ca624a221e8f0db2262c`
-- Linux 与 Windows 两个 Job 均 SUCCESS。
+- Run：[#168 / 51764487205](https://github.com/hc1239154642-tech/GPT-/actions/runs/51764487205)
+- checkout HEAD：`92cdadfa24e56c2bea3f213751cf09a063490cda`
+- Linux 与 Windows 两个 Job 均 SUCCESS；两个 Job 均实际分配 Runner 并执行必需步骤。
 
 | 检查 | 结果 |
 |---|---|
 | Linux 源码 Manifest | PASS |
-| Linux Node 全量回归（Node 24） | PASS |
+| Linux Node 全量回归（Node 24） | 319 项：318 PASS、0 FAIL、1 Windows 专项 SKIP |
 | Windows 源码 Manifest | PASS |
-| Windows Node 全量回归（Node 24） | PASS |
-| Windows Node 全量回归（Node 26.15.1） | PASS |
-| Windows PowerShell / BAT / MCP launcher / runtime rollback | PASS |
-| Windows 单层分发包构建、根入口检查、嵌套 ZIP=0、CRC 读取校验 | PASS |
+| Windows Node 全量回归（Node 24） | 319 项：319 PASS、0 FAIL、0 SKIP |
+| Windows Node 全量回归（Node 26.15.1） | 319 项：319 PASS、0 FAIL、0 SKIP |
+| Windows PowerShell / BAT / MCP launcher / runtime rollback | PASS；11 个 PowerShell 脚本、5 个 BAT 入口 |
+| Windows 单层分发包构建 | PASS；104 项、根入口齐全、嵌套 ZIP=0 |
 
-本轮新增 Windows Node.js 26.15.1 完整回归步骤，覆盖用户实际运行时版本；Windows 安装/回滚和 95 项 ZIP 完整读取也在同一 Run 通过。
+本轮在 Linux、Windows Node 24、Windows Node 26.15.1 上执行完整测试；Manifest、Windows 安装回滚、启动器 PATH 隔离和 Node 26.15.1 运行时兼容性均通过。
 
 ## 当前 TEST-ONLY 制品
 
 - Artifact：`gpt-client-assistant-plugin-0.4.4-fixed-single-layer`
-- [下载 0.4.4 单层 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51752421885/artifacts/17835955227)
-- Artifact ID：`17835955227`
-- Artifact ZIP 大小：344,702 bytes
-- Artifact SHA-256 / GitHub digest：`76769528be6847de8c28ed49330255428d975e186ff53d606440143244a7a1aa`
-- 下载后实际读取核验：104 个 ZIP entries；CRC 全部通过；ZIP 内嵌 ZIP 数量为 0。
-- ZIP 根目录直接包含五个 BAT 启动入口、`README-安装说明.md`、`plugin.json`、`mcp.json`、`server.mjs`，以及 `desktop`、`assets`、`skills`、`tests` 资源目录。
-- Artifact 创建时间：2026-12-25 08:07 UTC；预计过期：2027-01-08 08:07 UTC。
+- [下载最新 0.4.4 单层 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51764487205/artifacts/17839458124)
+- Artifact ID：`17839458124`
+- Artifact ZIP 大小：346,125 bytes
+- Artifact ZIP SHA-256 / GitHub digest：`c12edb5e7113888c24379fda2ff1e6cd4fb25e27da9ca9a756b280d2aff09a29`
+- 产品分发 ZIP SHA-256：`AA68A43C1999B51AEFD48156E5BAA8500125D806ECD587360898D1FDFF493D1E`
+- 构建核验：104 个 ZIP entries；根目录 12 项；`DISTRIBUTION_LAYOUT=single-layer`；嵌套 ZIP=0。
+- ZIP 根目录直接包含五个 BAT 启动入口、`README-安装说明.md`、`plugin.json`、`mcp.json`、`server.mjs`，以及 `desktop`、`assets`、`skills` 资源目录。
+- Artifact 创建时间：2026-12-25 09:40 UTC；预计过期：2027-01-08 09:40 UTC。
 
-该 artifact 是 GitHub Actions 直接打包上传分发目录得到的最终 ZIP；不需要先解开一个外层 ZIP 再寻找产品 ZIP。下载包 CRC、SHA-256 和根目录结构已在本轮实际读取验证。
+该 artifact 是 GitHub Actions 直接打包上传分发目录得到的最终单层 ZIP；无需解开外层 ZIP 再寻找产品 ZIP。Windows 构建步骤已回读 104 项并确认无嵌套 ZIP。
  
 ## 本轮面板稳定性修复
 
@@ -68,8 +69,9 @@
 - 修复：由 Node 端把 `FEATURE_REGISTRY` 显式序列化为第四个参数；注入函数内部通过该数据完成功能项渲染和启用判断，不再引用 renderer 中不存在的模块绑定。
 - 新增回归：实际序列化注入函数，并在隔离 DOM/renderer 作用域执行，验证安装不再因模块作用域丢失而抛异常。
 - Run #151 的 Linux 全量 Node、Windows Node 全量、Windows Node.js 26.15.1 全量、Windows 打包/安装回滚和单层分发构建均 PASS。
-- 用户目标机 Codex Desktop 尚未收到修复后 health.json；因此真实 MSIX renderer 注入状态仍为 NOT_RUN，不能标记 HOST_VERIFIED。
-- Codex CLI 缺失仍是独立 App Server 限制，不阻断 CDP 工具栏本地功能。
+- 用户随后提供修复后的真实 Windows MSIX health.json：`lastInjectionStatus=installed`、`lastErrorCode=null`、`lastTickErrorPhase=null`、`lastTickErrorSummary=null`，CDP 已连接；用户确认工具栏可见且按钮可点击。该证据关闭 renderer 注入与工具栏基础显示/点击门禁（HOST_VERIFIED）。
+- 同一日志中 `appServerConnected=false`，原因是 Codex CLI 未安装/未配置；这是独立 App Server 能力限制，不阻断 CDP 工具栏。
+- 本次新增的功能开关/本地偏好与菜单入口联动尚未在目标机实测，仍需安装本次最新 TEST-ONLY 包后验证。
 
 ## 本轮宿主观测与 CLI 降级修复
 
@@ -80,13 +82,14 @@
 - renderer 注入与只读页面观测分成 `renderer-toolbar-inject` / `renderer-read-only-observation` 两个阶段，便于定位 `app://-` 是注入失败还是观测失败。
 - 团队独立线程不可用时显示 CLI 缺失/配置提示，不再笼统提示已安装并登录。
 
-## 统一功能注册表增量
+## 统一功能注册表与菜单联动
 
-- `desktop/feature-gates.mjs` 成为当前可执行功能的唯一注册表；稳定 ID、类别、定位、实际效果、入口和命令契约由同一处定义。
-- 工具栏单项勾选项由注册表动态生成，界面显示功能类别、名称和具体效果；功能 ID 校验、运行时门禁和命令映射复用注册表，不再分别维护功能名单。
-- 当前可独立启停的五项真实能力：巡检与任务管理、团队协作、交接与恢复、记忆与上下文、PUA 执行策略。每项显示实际效果说明。
-- PUA 命令门禁与本地 PUA 提示词注入开关保持独立；关闭功能不删除历史数据，重新开启不自动重派不确定任务。
-- 未形成执行闭环的向量数据库、语义重排序、自动调度和后台 Agent 规划项不伪装成可用开关。
+- `desktop/feature-gates.mjs` 是当前可执行功能的唯一注册表；稳定 ID、类别、实际效果、入口和命令契约由同一处定义。
+- 五项功能开关与运行时命令门禁复用注册表；菜单操作入口按“总开关 × 单项开关”同步 `disabled`、`aria-disabled`、状态数据属性和关闭提示。
+- 总开关关闭时，单项偏好仍可编辑；重新打开总开关后，按各单项保存值恢复对应菜单入口，避免总开关锁死单项配置。
+- 团队本地协作偏好关闭时，团队菜单仍可进入设置以便重新启用，但团队执行派发按钮被门禁；菜单显示本地关闭状态。PUA 本地执行开关与 PUA 功能门禁保持分离，菜单同步显示本地开启/关闭状态。
+- 已新增 DOM 回归覆盖：逐项关闭、总开关关闭、重新启用、团队本地协作偏好关闭/恢复、PUA 本地偏好状态和菜单按钮状态。
+- 关闭功能不删除历史数据，重新开启不自动重派不确定任务；未形成执行闭环的向量数据库、语义重排序、自动调度和后台 Agent 规划项不伪装成可用开关。
 
 ## 既有功能范围
 
@@ -99,7 +102,7 @@
 
 GitHub CI 使用自动化测试和模拟 App Server，不能代替目标机器验收。以下仍为 NOT_RUN / 待实机验证：
 
-1. 用户实际 Windows Codex Desktop 版本、Profile、CDP 连接和面板交互。
+1. 新版菜单联动在目标机的真实点击验收：逐项关闭/开启巡检、团队、交接、记忆、PUA，关闭/开启总开关，切换团队本地协作与 PUA 本地执行偏好，确认菜单状态立即同步且可恢复。renderer 注入与工具栏基础显示/点击已由用户 health.json 和现场确认验证。
 2. 第三方 API 中转站 Base URL/API Key 的 CLI 认证继承，以及真实 Responses、SSE、Tools、Structured Outputs 兼容性。
 3. 目标机 Codex CLI 安装路径、登录状态、App Server 启动、重连与账号数据读取。
 4. 真实账号额度、累计 Token、线程通知及字段来源/新鲜度；API-key-only 模式下账号累计 Token 按接口限制显示不可读取。
@@ -107,4 +110,4 @@ GitHub CI 使用自动化测试和模拟 App Server，不能代替目标机器�
 6. 代理中断/重启后读取既有 thread/turn，由用户决定后续操作；不得自动重复派发不确定任务。
 7. 目标机安装、升级、回滚、恢复官方客户端和真实 UI 验收。
 
-**结论：Run #131 对应当前产品源码的 Linux/Windows Manifest、Node 24 与 Windows Node 26.15.1 全量回归、Windows 安装回滚和 95 项打包均通过；真实 Codex Desktop 宿主验收仍未关闭。版本保持 TEST-ONLY / Draft，不标记 Stable。**
+**结论：Run #168 对应 HEAD `92cdadfa24e56c2bea3f213751cf09a063490cda` 的 Linux/Windows Manifest、Linux 319 项、Windows Node 24/26 各 319 项全量回归、Windows 安装回滚及 104 项单层分发构建均通过。renderer 注入与工具栏基础交互已由用户真实 Windows MSIX 日志确认；本轮菜单联动仍待目标机安装最新包后验收。PR 保持 OPEN / Draft，版本保持 TEST-ONLY，不标记 Stable。**
