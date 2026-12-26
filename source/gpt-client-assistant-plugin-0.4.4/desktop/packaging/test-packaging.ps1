@@ -150,6 +150,8 @@ try {
         throw '桌面代理 Node.js 版本门槛必须覆盖 node:sqlite 的受支持版本。'
     }
     . $commonPath
+    Initialize-GcaChatGPTActivationInterop
+    Write-Host 'MSIX activation COM interop compile: PASS'
     if ($null -ne (Get-GcaSupportedNodeVersion 'v22.12.0')) {
         throw 'Node.js 22.12 必须被识别为不支持桌面遥测。'
     }

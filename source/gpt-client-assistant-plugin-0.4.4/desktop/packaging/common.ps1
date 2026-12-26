@@ -112,7 +112,7 @@ function Get-GcaChatGPTApp {
     }
 }
 
-function Invoke-GcaChatGPTActivation([string]$Aumid, [string]$Arguments) {
+function Initialize-GcaChatGPTActivationInterop {
     if (-not ('GcaApplicationActivationManager' -as [type])) {
         Add-Type -TypeDefinition @'
 using System;
@@ -147,6 +147,11 @@ public static class GcaApplicationActivationManager {
 }
 '@
     }
+    }
+}
+
+function Invoke-GcaChatGPTActivation([string]$Aumid, [string]$Arguments) {
+    Initialize-GcaChatGPTActivationInterop
     return [GcaApplicationActivationManager]::Activate($Aumid, $Arguments)
 }
 

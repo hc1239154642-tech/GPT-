@@ -46,3 +46,9 @@ test('official-client restore shares COM activation and has the same safe fallba
   assert.ok(restore.includes('Write-GcaChatGPTActivationDiagnostics'));
   assert.ok(restore.includes('Invoke-GcaChatGPTShellActivation -Aumid $client.Aumid'));
 });
+
+test('Windows packaging regression compiles the COM interop definition without launching the app', async () => {
+  const packagingTest = await readFile(join(desktopDir, 'packaging', 'test-packaging.ps1'), 'utf8');
+  assert.ok(common.includes('function Initialize-GcaChatGPTActivationInterop'));
+  assert.ok(packagingTest.includes('Initialize-GcaChatGPTActivationInterop'));
+});

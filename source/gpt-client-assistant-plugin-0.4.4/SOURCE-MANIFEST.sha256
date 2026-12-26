@@ -53,7 +53,7 @@ e192a72a908bff771ff11c560a0b5a40bbf1d410f6f1eb073d128375a6054505  ./desktop/pack
 9fc8932726da8247ee5234e84a8294707c2030d8d77b737583297118929cfadf  ./PRODUCT-VERIFICATION.md
 a062914ac47cdc6088eb69aed5e0d4df0f34524afc42820d6b2af3e9bf4b8887  ./desktop/cdp-error-diagnostics.mjs
 8c6f449ea281ff24a410c372fb079e0b79a6cf84c4cee2ba1ca737b684c7df97  ./desktop/injector.mjs
-776df4f34783caa2a4fc08f18c698d474d1b5cba61f2ce1767cc67dc11e60569  ./desktop/packaging/common.ps1
+eceb38f5629e375cbf281945d85c7c32ec122fdeab412b074c140351499e2c49  ./desktop/packaging/common.ps1
 6fc8317e1378e06de95c1e844b4e28eed4c217330484c0c01b985c64a1a8eca3  ./desktop/packaging/restore.ps1
 4b02468c38840969d28adf870d31895af74fe723b41450a8e5e5a24c3ed60c67  ./desktop/toolbar-agent.mjs
 abe08fdcfd22791e4c9ca24a24389a2c80ff99b97b6be74fc6dc317a78442b71  ./desktop/codex-provider-config.test.mjs
@@ -69,7 +69,7 @@ ea79375030f1763c78ed121d6539ba12cbf9ccec1a632cc6861e2173b8c6c059  ./desktop/laun
 bfbbff49c7b77f32cf49f358f902badae4d58fa8be1fdf65029a113ff98804bd  ./PRODUCT-VERIFICATION-0.4.4.md
 c24452a96151fd89a18748a2b3572fa80a01fb20e475bd8f3dba9a04ca26245c  ./desktop/embedding-provider.test.mjs
 c6de092ac61029fa5ab9faf1c0e9ff69043eea9206b4e03f791da27b065124a5  ./desktop/packaging/build-distribution.ps1
-c7831f282fe0c37809b27b22895b938a50424dc4536283e85c41130b8b08f4f1  ./desktop/packaging/test-packaging.ps1
+5630456397d40f1fb39223b11db8a492be37aa51db7afbd93bd2631a6cecf890  ./desktop/packaging/test-packaging.ps1
 c804c80fe04adb2ab1895e1f98916efd23e9299433c4f4699a246b638ec435d7  ./desktop/host-adapter.test.mjs
 c89a23c36072f7b8168556a8bfdf9cbe257a2962208c6ce80afdfa83f49c654a  ./desktop/team-dispatch-prompts.mjs
 cd19884c728f827f95dd899a7b0bf08c1e8f202cec5c57118502d0397cfcfd8e  ./desktop/runtime-tools.mjs
@@ -96,4 +96,4 @@ f709aaeb1551b2eecedc2b8f92c7ff26a5d18a1c3b9feec1c7db4dc302872387  ./desktop/code
 fbc8f079875816c1f934634f8d3f19e0719186bc16b088c06355e682c8c63e48  ./desktop/pua-engine.mjs
 fc3116e4fdae31cff47751bb9977692d75a10dee7319c4c39e0d8e3138ec724f  ./desktop/context-runtime.test.mjs
 fe94adf959b8565c3b490cd2f9c7b5d686541135e052da8d2f802669fc21ed71  ./tests/plugin.test.mjs
-de4ca148cf3ad87fceb17545000d2428023bc29820181966e6a440a1bbefa193  ./desktop/msix-activation.test.mjs
+5443fc2a41d91fdd8f806b251fba12e0806a21e70881e24eaef0e35e497beb3b  ./desktop/msix-activation.test.mjs
