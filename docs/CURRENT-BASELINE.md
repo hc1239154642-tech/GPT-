@@ -283,3 +283,18 @@ GitHub CI 使用自动化测试和模拟 App Server，不能代替目标机器�
 - Artifact ID `17918538882`：363,165 bytes，SHA-256 `df971c6da63206b9e06336a6fba43fe5babd0826372705c35eb5e65d4ef13d86`；已下载核验 107 entries、23 根目录文件、CRC PASS、嵌套 ZIP=0、99 项 Manifest 全匹配。
 - Runner 产品分发 ZIP SHA-256：`0FBD32CA239A36B4EAFC62066897330C18CD9CC56DA924CD6B3447CD49966666`；与下载 Artifact digest 是不同层级的 ZIP 身份。
 - 当前目标机 COM 激活和 CDP 实机结果仍 HOST NOT_RUN。
+
+
+## 2026-12-26 MSIX 原生错误码诊断与分发 BAT 去重收据（Run #241）
+
+- 用户实机新增证据：`IApplicationActivationManager` 外层报告 `0x80131501`，但 AppModel-Runtime Event 207/4 报告底层 `0x80070002`；Event 4 描述为“准备应用凭据时找不到指定文件”。Manifest 中 `app\ChatGPT.exe` 存在、AUMID 与 `Get-StartApps` 一致。当前不能将外层 .NET `SystemException` HRESULT 当成 COM 原生失败码，也不能仅凭 Event 4 断定缺失的是 EXE。
+- **激活诊断修正：** COM Interop 不再用 `Marshal.ThrowExceptionForHR` 抛出并丢失调用阶段的原始结果；改为返回 `CoCreateInstance`、`ActivateApplication` 两个原生 HRESULT、阶段及 PID，再由 PowerShell 明确判断。异常链单独输出，不再以外层包装码覆盖原生码。
+- **MSIX 现场证据扩展：** 诊断输出 PackageStatus、Manifest 中 Logo/Image 资源文件存在性、PackageDependency 最低版本与当前用户注册状态；按包 FullName/FamilyName/Name 过滤 AppModel-Runtime、TWinUI、AppXDeploymentServer、AppxPackaging 事件。没有修改 WindowsApps ACL、没有直接执行包内 EXE，也没有绕过 Windows 激活接口。
+- **分发 BAT 去重：** 根目录五个用户入口 BAT 是唯一用户入口；打包时移除 `desktop/packaging` 中的五个同名副本，保留内部 `mcp-server.bat`。分发版 `SOURCE-MANIFEST.sha256` 同步剔除已不随包分发的五个源目录 BAT 记录，并在生成 ZIP 前逐条核验剩余 Manifest 文件存在性和 SHA-256。
+- **失败与修正留痕：** Run #238（`51967241580`）Windows 打包测试发现测试自身双引号字符串插值错误；Run #239（`51967465147`）发现中间版打包脚本语法错误（`Unexpected token '@echo'`）。两次失败均保留，未使用其制品；完整重写打包脚本并增加 staged Manifest 回读校验后，Run #240 通过。随后补入 AppXDeploymentServer/AppxPackaging 事件来源，最终以 Run #241 验证。
+- **当前 PR HEAD：** `a0a8277b2630994fc54e7ab16e635984d91da0ba`；分支 `work/gca-0.4.4-source-extract`；PR #1 仍 OPEN / Draft，Base `baseline/gca-0.4.4-batch2`；未合并 main，原始 Batch 2 ZIP 未修改。
+- **Run #241：** [51967953976](https://github.com/hc1239154642-tech/GPT-/actions/runs/51967953976) 在上述精确 HEAD 执行成功。Linux Node 24：342 项（341 PASS、0 FAIL、1 Windows-only SKIP）；Windows Node 24：342 PASS、0 FAIL、0 SKIP；Windows Node 26.15.1：342 PASS、0 FAIL、0 SKIP。Windows PowerShell 语法、MSIX COM Interop 编译及原生 HRESULT 契约、安装/回滚、分发 Manifest 逐文件哈希、单层 ZIP 构建和 Artifact 上传均 PASS。
+- **Run #241 Artifact：** ID `17920220563`；365,343 bytes；GitHub Artifact SHA-256 `e049c0618ad35bacf141ddc302fb33f306d1f6ddab39589c8fce6e5d218971f7`；[下载入口](https://github.com/hc1239154642-tech/GPT-/actions/runs/51967953976/artifacts/17920220563)。已下载回读核验：103 ZIP entries、23 个根目录直接文件、CRC PASS、嵌套 ZIP=0、分发 Manifest 95 项全部存在且 SHA-256 匹配；五个用户入口 BAT 均在根目录，`desktop/packaging` 下五个同名副本均不存在。Runner 内部产品 ZIP SHA-256 为 `E8324829D34975F033EFEC68D783CA8F17EA57119AD6C353D75A5742644287F6`，与 GitHub Artifact ZIP digest 分开记录。
+- **真实宿主门禁仍 NOT_RUN：** CI 证明 COM 声明可编译、原生 HRESULT 保留契约通过及测试包结构正确，不证明用户的 MSIX `OpenAI.Codex_26.1218.5643.0` 已能成功创建进程。Microsoft 文档说明 `0x80070002` 属于 `ERROR_FILE_NOT_FOUND`，Manifest 引用的资源缺失是应检查的可能原因，并建议查看 AppXDeployment 日志；这不是对本机根因的确认：[MSIX deployment troubleshooting](https://learn.microsoft.com/windows/msix/desktop/managing-your-msix-deployment-troubleshooting)、[Windows app package troubleshooting](https://learn.microsoft.com/windows/win32/appxpkg/troubleshooting)。
+- **下一步真实验证：** 用户安装本次 TEST-ONLY 包后运行 `启动助手.bat`，提供完整新日志，重点核对 `CoCreateInstance` / `ActivateApplication` 原生 HRESULT、Manifest resource 缺失项、dependency 注册/版本，以及匹配该 Package 的 AppModel-Runtime / AppXDeploymentServer / AppxPackaging 事件；再确认 ChatGPT 进程、127.0.0.1:9222 与工具条注入。若仍为 `0x80070002`，依据具体缺失资源或部署事件继续定位，不重复安装同一旧包，不把 Shell fallback 请求当成启动成功。
+- **Skill / 数据飞轮：** Software Development Audit Skill V1.13.0，main commit `8a6c02710ae949cced791cace92f835462da2d42`；本批复用 ANTI-START-01/02/04/11/15、ANTI-FAIL-01/03/06/09/12/13/19、ANTI-DELIVERY-01/02/03；NEW_ANTI_PATTERN=NONE。实际 CI 失败首错、最小修复和精确 Run 身份已记录于本收据。
