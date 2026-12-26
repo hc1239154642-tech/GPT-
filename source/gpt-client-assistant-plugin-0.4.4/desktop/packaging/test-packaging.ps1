@@ -131,8 +131,10 @@ try {
     if (Test-Path -LiteralPath $newOnlyDirectory) { throw 'An uncommitted new runtime was left in the target directory.' }
 
     $distributionScript = Get-Content -LiteralPath (Join-Path $packageRoot 'build-distribution.ps1') -Raw
-    if (-not $distributionScript.Contains("Remove-Item -LiteralPath $nestedLauncher -Force") -or
-        -not $distributionScript.Contains('Duplicate user-facing BAT launcher remains')) {
+    if (-not $distributionScript.Contains('Remove-Item -LiteralPath $nestedLauncher -Force') -or
+        -not $distributionScript.Contains('Duplicate user-facing BAT launcher remains') -or
+        -not $distributionScript.Contains('SOURCE-MANIFEST.sha256') -or
+        -not $distributionScript.Contains('Get-FileHash -LiteralPath $manifestFile -Algorithm SHA256')) {
         throw 'Single-layer distribution must keep user-facing BAT launchers only at ZIP root.'
     }
     $launchText = Get-Content -LiteralPath (Join-Path $packageRoot '..\launch-with-toolbar.ps1') -Raw

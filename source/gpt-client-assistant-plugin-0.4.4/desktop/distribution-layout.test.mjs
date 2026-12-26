@@ -10,6 +10,9 @@ test('distribution removes duplicate user-facing BAT launchers from desktop/pack
   assert.ok(build.includes("'desktop\\packaging\\' + $name"));
   assert.ok(build.includes('Remove-Item -LiteralPath $nestedLauncher -Force'));
   assert.ok(build.includes('Duplicate user-facing BAT launcher remains'));
+  assert.ok(build.includes('SOURCE-MANIFEST.sha256'));
+  assert.ok(build.includes('Get-FileHash -LiteralPath $manifestFile -Algorithm SHA256'));
+  assert.ok(build.includes('duplicateManifestEntry'));
   for (const name of rootLaunchers) assert.ok(build.includes(name));
 });
 test('distribution preserves the internal MCP stdio launcher', () => {
