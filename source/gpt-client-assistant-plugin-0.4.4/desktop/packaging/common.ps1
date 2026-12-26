@@ -103,12 +103,41 @@ function Get-GcaChatGPTApp {
         $relativeExecutable = $executable -replace '/', '\'
         $executablePath = Join-Path $package.InstallLocation $relativeExecutable
     }
+    $manifestFiles = [System.Collections.Generic.List[object]]::new()
+    foreach ($node in @($app.SelectNodes(".//*"))) {
+        foreach ($attribute in @($node.Attributes)) {
+            if ($attribute.Name -notmatch '(Logo|Image)$' -or -not $attribute.Value -or $attribute.Value -match '^ms-resource:') { continue }
+            $relativePath = $attribute.Value -replace '/', '\'
+            if ([IO.Path]::IsPathRooted($relativePath)) { continue }
+            $resolvedPath = Join-Path $package.InstallLocation $relativePath
+            $manifestFiles.Add([pscustomobject]@{ Attribute = $attribute.Name; Path = $resolvedPath; Exists = (Test-Path -LiteralPath $resolvedPath -PathType Leaf) })
+        }
+    }
+    $dependencyInfo = foreach ($dependencyNode in @($manifest.SelectNodes("//*[local-name()='PackageDependency']"))) {
+        $dependencyName = $dependencyNode.GetAttribute('Name')
+        $minimumVersion = $dependencyNode.GetAttribute('MinVersion')
+        if (-not $dependencyName) { continue }
+        $installed = @(Get-AppxPackage -Name $dependencyName -ErrorAction SilentlyContinue)
+        $compatible = @($installed | Where-Object {
+            if (-not $minimumVersion) { return $true }
+            try { return ([version]$_.Version -ge [version]$minimumVersion) } catch { return $false }
+        })
+        [pscustomobject]@{
+            Name = $dependencyName
+            MinVersion = $minimumVersion
+            InstalledVersions = @($installed | ForEach-Object { [string]$_.Version })
+            Compatible = ($compatible.Count -gt 0)
+        }
+    }
     return [pscustomobject]@{
         Package = $package
         ApplicationId = $app.GetAttribute('Id')
         Executable = $executable
         ExecutablePath = $executablePath
         Aumid = $package.PackageFamilyName + '!' + $app.GetAttribute('Id')
+        PackageStatus = [string]$package.Status
+        ManifestFiles = @($manifestFiles)
+        Dependencies = @($dependencyInfo)
     }
 }
 
@@ -122,24 +151,31 @@ interface IGcaApplicationActivationManager {
     [PreserveSig] int ActivateApplication([MarshalAs(UnmanagedType.LPWStr)] string appUserModelId,
         [MarshalAs(UnmanagedType.LPWStr)] string arguments, int options, out uint processId);
 }
+public sealed class GcaActivationResult {
+    public int CoCreateHResult { get; set; }
+    public int ActivationHResult { get; set; }
+    public uint ProcessId { get; set; }
+    public string Stage { get; set; }
+}
 public static class GcaApplicationActivationManager {
     private const uint CLSCTX_LOCAL_SERVER = 0x4;
-
     [DllImport("ole32.dll", ExactSpelling = true)]
     private static extern int CoCreateInstance(ref Guid classId, IntPtr outer, uint context,
         ref Guid interfaceId, [MarshalAs(UnmanagedType.Interface)] out IGcaApplicationActivationManager manager);
-
-    public static uint Activate(string appUserModelId, string arguments) {
+    public static GcaActivationResult Activate(string appUserModelId, string arguments) {
+        GcaActivationResult result = new GcaActivationResult();
         Guid classId = new Guid("45BA127D-10A8-46EA-8AB7-56EA9078943C");
         Guid interfaceId = new Guid("2e941141-7f97-4756-ba1d-9decde894a3d");
         IGcaApplicationActivationManager manager = null;
-        int createResult = CoCreateInstance(ref classId, IntPtr.Zero, CLSCTX_LOCAL_SERVER, ref interfaceId, out manager);
-        Marshal.ThrowExceptionForHR(createResult);
+        result.Stage = "CoCreateInstance";
+        result.CoCreateHResult = CoCreateInstance(ref classId, IntPtr.Zero, CLSCTX_LOCAL_SERVER, ref interfaceId, out manager);
+        if (result.CoCreateHResult < 0) return result;
         try {
             uint processId;
-            int activationResult = manager.ActivateApplication(appUserModelId, arguments ?? String.Empty, 0, out processId);
-            Marshal.ThrowExceptionForHR(activationResult);
-            return processId;
+            result.Stage = "ActivateApplication";
+            result.ActivationHResult = manager.ActivateApplication(appUserModelId, arguments ?? String.Empty, 0, out processId);
+            result.ProcessId = processId;
+            return result;
         } finally {
             if (manager != null && Marshal.IsComObject(manager)) Marshal.ReleaseComObject(manager);
         }
@@ -152,6 +188,16 @@ public static class GcaApplicationActivationManager {
 function Invoke-GcaChatGPTActivation([string]$Aumid, [string]$Arguments) {
     Initialize-GcaChatGPTActivationInterop
     return [GcaApplicationActivationManager]::Activate($Aumid, $Arguments)
+}
+function Get-GcaActivationFailureHResult($ActivationResult) {
+    if ($null -eq $ActivationResult) { return 0 }
+    if ([int]$ActivationResult.CoCreateHResult -lt 0) { return [int]$ActivationResult.CoCreateHResult }
+    if ([int]$ActivationResult.ActivationHResult -lt 0) { return [int]$ActivationResult.ActivationHResult }
+    return 0
+}
+function Format-GcaHResult([int]$HResult) {
+    $bytes = [BitConverter]::GetBytes($HResult)
+    return '0x' + [BitConverter]::ToUInt32($bytes, 0).ToString('X8')
 }
 
 function Invoke-GcaChatGPTShellActivation([string]$Aumid) {
@@ -170,16 +216,37 @@ function Invoke-GcaChatGPTShellActivation([string]$Aumid) {
     }
 }
 
-function Write-GcaChatGPTActivationDiagnostics($Package, [string]$Aumid, [string]$ExecutablePath, $ErrorRecord) {
-    $hresult = 'UNKNOWN'
-    try {
-        $bytes = [BitConverter]::GetBytes([int]$ErrorRecord.Exception.HResult)
-        $hresult = '0x' + [BitConverter]::ToUInt32($bytes, 0).ToString('X8')
-    } catch {}
-    Write-Warning "IApplicationActivationManager 失败：HRESULT=$hresult；AUMID=$Aumid"
+function Write-GcaChatGPTActivationDiagnostics($Client, [string]$Aumid, [string]$ExecutablePath, $ErrorRecord, $ActivationResult) {
+    $nativeHResult = Get-GcaActivationFailureHResult $ActivationResult
+    if ($null -ne $ActivationResult) {
+        Write-Warning "IApplicationActivationManager 原生结果：Stage=$($ActivationResult.Stage)；CoCreateInstance=$(Format-GcaHResult ([int]$ActivationResult.CoCreateHResult))；ActivateApplication=$(Format-GcaHResult ([int]$ActivationResult.ActivationHResult))；PID=$($ActivationResult.ProcessId)"
+    } else {
+        Write-Warning 'IApplicationActivationManager 未返回结构化 HRESULT；失败发生在 COM 初始化或调用包装阶段。'
+    }
+    $exception = if ($ErrorRecord) { $ErrorRecord.Exception } else { $null }
+    while ($null -ne $exception) {
+        $exceptionHResult = 'UNKNOWN'
+        try { $exceptionHResult = Format-GcaHResult ([int]$exception.HResult) } catch {}
+        $message = (($exception.Message -replace '\s+', ' ').Trim())
+        if ($message.Length -gt 500) { $message = $message.Substring(0, 500) + '…' }
+        Write-Warning "Activation exception：Type=$($exception.GetType().FullName)；HRESULT=$exceptionHResult；Message=$message"
+        $exception = $exception.InnerException
+    }
+    if ($nativeHResult -lt 0) { Write-Warning "IApplicationActivationManager 失败：原生 HRESULT=$(Format-GcaHResult $nativeHResult)；AUMID=$Aumid" }
+    else { Write-Warning "IApplicationActivationManager 调用未提供失败 HRESULT；AUMID=$Aumid" }
+    $Package = if ($Client.Package) { $Client.Package } else { $Client }
     if ($Package) {
         Write-Host "MSIX PackageFullName：$($Package.PackageFullName)"
         Write-Host "MSIX InstallLocation：$($Package.InstallLocation)"
+        Write-Host "MSIX PackageStatus：$($Client.PackageStatus)"
+        foreach ($manifestFile in @($Client.ManifestFiles)) {
+            $state = if ($manifestFile.Exists) { '存在' } else { '缺失' }
+            Write-Host "Manifest resource [$($manifestFile.Attribute)]：$state；$($manifestFile.Path)"
+        }
+        foreach ($dependency in @($Client.Dependencies)) {
+            $state = if ($dependency.Compatible) { '已安装且版本兼容' } elseif ($dependency.InstalledVersions.Count) { '已安装但版本不满足' } else { '当前用户未注册' }
+            Write-Warning "MSIX dependency：$($dependency.Name)；MinVersion=$($dependency.MinVersion)；Installed=$($dependency.InstalledVersions -join ',')；$state"
+        }
     }
     if ($ExecutablePath) {
         Write-Host "Manifest executable：$ExecutablePath；存在=$(Test-Path -LiteralPath $ExecutablePath -PathType Leaf)"
@@ -196,12 +263,15 @@ function Write-GcaChatGPTActivationDiagnostics($Package, [string]$Aumid, [string
     }
     foreach ($logName in @('Microsoft-Windows-AppModel-Runtime/Admin', 'Microsoft-Windows-TWinUI/Operational')) {
         try {
-            $events = @(Get-WinEvent -FilterHashtable @{ LogName = $logName; StartTime = (Get-Date).AddMinutes(-10) } -MaxEvents 4 -ErrorAction Stop)
+            $events = @(Get-WinEvent -FilterHashtable @{ LogName = $logName; StartTime = (Get-Date).AddMinutes(-15) } -MaxEvents 40 -ErrorAction Stop |
+                Where-Object { $_.Message -and $_.Message.Contains([string]$Package.PackageFullName) } |
+                Select-Object -First 8)
             foreach ($event in $events) {
                 $message = (($event.Message -replace '\s+', ' ').Trim())
-                if ($message.Length -gt 700) { $message = $message.Substring(0, 700) + '…' }
+                if ($message.Length -gt 900) { $message = $message.Substring(0, 900) + '…' }
                 Write-Warning "Activation event [$logName] ID=$($event.Id) Time=$($event.TimeCreated.ToString('o')) Message=$message"
             }
+            if (-not $events.Count) { Write-Host "Activation event [$logName]：最近 15 分钟未找到匹配该 PackageFullName 的事件。" }
         } catch {}
     }
 }

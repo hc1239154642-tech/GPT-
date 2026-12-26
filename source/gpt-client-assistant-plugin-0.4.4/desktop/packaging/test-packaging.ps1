@@ -130,6 +130,11 @@ try {
     Restore-GcaNodeRuntimeAfterFailure -RuntimeRoot $runtimeTestRoot -TargetDirectory $newOnlyDirectory -TargetMoved $false -TargetCreatedDuringInstall $true -TargetCommitted $false -InstallError 'injected verification failure without a previous runtime'
     if (Test-Path -LiteralPath $newOnlyDirectory) { throw 'An uncommitted new runtime was left in the target directory.' }
 
+    $distributionScript = Get-Content -LiteralPath (Join-Path $packageRoot 'build-distribution.ps1') -Raw
+    if (-not $distributionScript.Contains("Remove-Item -LiteralPath $nestedLauncher -Force") -or
+        -not $distributionScript.Contains('Duplicate user-facing BAT launcher remains')) {
+        throw 'Single-layer distribution must keep user-facing BAT launchers only at ZIP root.'
+    }
     $launchText = Get-Content -LiteralPath (Join-Path $packageRoot '..\launch-with-toolbar.ps1') -Raw
     if ($launchText -notmatch '--remote-debugging-address=127\.0\.0\.1') {
         throw '桌面启动脚本没有将 CDP 地址限制为本机 loopback。'
@@ -151,7 +156,12 @@ try {
     }
     . $commonPath
     Initialize-GcaChatGPTActivationInterop
-    Write-Host 'MSIX activation COM interop compile: PASS'
+    if (-not $commonText.Contains('public sealed class GcaActivationResult') -or
+        -not $commonText.Contains('result.ActivationHResult = manager.ActivateApplication') -or
+        $commonText.Contains('Marshal.ThrowExceptionForHR')) {
+        throw 'MSIX activation must preserve the native HRESULT instead of reporting a managed wrapper HRESULT.'
+    }
+    Write-Host 'MSIX activation COM interop compile and native HRESULT contract: PASS'
     if ($null -ne (Get-GcaSupportedNodeVersion 'v22.12.0')) {
         throw 'Node.js 22.12 必须被识别为不支持桌面遥测。'
     }

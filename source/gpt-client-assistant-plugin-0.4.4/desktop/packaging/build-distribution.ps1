@@ -29,6 +29,12 @@ $launchers = [ordered]@{
     '卸载.bat' = 'desktop\packaging\uninstall.ps1'
 }
 foreach ($name in $launchers.Keys) {
+    $nestedLauncher = Join-Path $outputRoot ('desktop\packaging\' + $name)
+    if (Test-Path -LiteralPath $nestedLauncher -PathType Leaf) {
+        Remove-Item -LiteralPath $nestedLauncher -Force
+    }
+}
+foreach ($name in $launchers.Keys) {
     $target = $launchers[$name]
     $body = '@echo off' + [Environment]::NewLine + 'setlocal' + [Environment]::NewLine + 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0' + $target + '"' + [Environment]::NewLine + 'exit /b %ERRORLEVEL%' + [Environment]::NewLine
     [IO.File]::WriteAllText((Join-Path $outputRoot $name), $body, [Text.Encoding]::ASCII)
@@ -48,6 +54,10 @@ foreach ($name in $launchers.Keys) {
     $text = Get-Content -LiteralPath (Join-Path $outputRoot $name) -Raw
     if ($text -notmatch [regex]::Escape($launchers[$name])) {
         throw "Root launcher does not target the packaged installer: $name"
+    }
+    $nestedLauncher = Join-Path $outputRoot ('desktop\packaging\' + $name)
+    if (Test-Path -LiteralPath $nestedLauncher -PathType Leaf) {
+        throw "Duplicate user-facing BAT launcher remains under desktop/packaging: $name"
     }
 }
 $nestedArchives = @(Get-ChildItem -LiteralPath $outputRoot -Recurse -File -Filter '*.zip')

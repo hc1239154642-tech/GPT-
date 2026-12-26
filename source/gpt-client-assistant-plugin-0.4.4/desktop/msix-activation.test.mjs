@@ -52,3 +52,19 @@ test('Windows packaging regression compiles the COM interop definition without l
   assert.ok(common.includes('function Initialize-GcaChatGPTActivationInterop'));
   assert.ok(packagingTest.includes('Initialize-GcaChatGPTActivationInterop'));
 });
+
+test('activation reports native COM HRESULTs without managed wrapper substitution', () => {
+  assert.ok(common.includes('public sealed class GcaActivationResult'));
+  assert.ok(common.includes('CoCreateHResult'));
+  assert.ok(common.includes('ActivationHResult'));
+  assert.ok(common.includes('result.ActivationHResult = manager.ActivateApplication'));
+  assert.ok(!common.includes('Marshal.ThrowExceptionForHR'));
+  assert.ok(common.includes('Get-GcaActivationFailureHResult'));
+  assert.ok(common.includes('Activation exception：Type='));
+});
+test('activation diagnostics inspect manifest resources, dependencies and matching package events', () => {
+  assert.ok(common.includes('$_.Message.Contains([string]$Package.PackageFullName)'));
+  assert.ok(common.includes('ManifestFiles'));
+  assert.ok(common.includes('PackageDependency'));
+  assert.ok(common.includes('PackageStatus'));
+});

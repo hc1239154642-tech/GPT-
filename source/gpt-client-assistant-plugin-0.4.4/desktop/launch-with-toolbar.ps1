@@ -74,16 +74,19 @@ Write-Host "请求 CDP 仅监听 127.0.0.1:$Port。"
 $activationMode = 'IApplicationActivationManager / CLSCTX_LOCAL_SERVER'
 $shellFallback = $null
 $activationErrorHResult = $null
+$activationResult = $null
 try {
-    $activatedProcessId = Invoke-GcaChatGPTActivation -Aumid $aumid -Arguments $arguments
+    $activationResult = Invoke-GcaChatGPTActivation -Aumid $aumid -Arguments $arguments
+    $nativeActivationHResult = Get-GcaActivationFailureHResult $activationResult
+    if ($nativeActivationHResult -lt 0) {
+        throw [System.Runtime.InteropServices.COMException]::new("MSIX activation failed at $($activationResult.Stage): $(Format-GcaHResult $nativeActivationHResult)", $nativeActivationHResult)
+    }
+    $activatedProcessId = $activationResult.ProcessId
     Write-Host "Windows MSIX 应用激活已返回，进程 ID：$activatedProcessId"
 } catch {
     $activationFailure = $_
-    try {
-        $errorBytes = [BitConverter]::GetBytes([int]$activationFailure.Exception.HResult)
-        $activationErrorHResult = '0x' + [BitConverter]::ToUInt32($errorBytes, 0).ToString('X8')
-    } catch {}
-    Write-GcaChatGPTActivationDiagnostics -Package $package -Aumid $aumid -ExecutablePath $exe -ErrorRecord $activationFailure
+    $activationErrorHResult = if ($activationResult) { Format-GcaHResult (Get-GcaActivationFailureHResult $activationResult) } else { Format-GcaHResult ([int]$activationFailure.Exception.HResult) }
+    Write-GcaChatGPTActivationDiagnostics -Client $client -Aumid $aumid -ExecutablePath $exe -ErrorRecord $activationFailure -ActivationResult $activationResult
     $alreadyRunningAfterFailure = @(Get-Process -Name 'ChatGPT' -ErrorAction SilentlyContinue)
     if ($alreadyRunningAfterFailure.Count -eq 0) {
         try {
