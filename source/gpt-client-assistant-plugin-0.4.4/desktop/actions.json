@@ -1,0 +1,35 @@
+{
+  "toolbarTitle": "GPT 客户端助手",
+  "actions": [
+    {
+      "id": "monitor",
+      "label": "巡检",
+      "title": "按设定间隔巡检当前会话",
+      "prompt": "用 $gpt-client-assistant 每 5 分钟巡检一次、最长 1200 分钟。只在收到明确完成标记时停止，并记录漏检。"
+    },
+    {
+      "id": "handoff",
+      "label": "交接",
+      "title": "连续无效重试后交接有效报告",
+      "prompt": "用 $gpt-client-assistant 在连续 3 次重试无效后，将最近一份有效报告交接到新对话继续执行。没有有效报告时不要编造或提交空报告。"
+    },
+    {
+      "id": "status",
+      "label": "状态",
+      "title": "核验当前宿主实时状态",
+      "prompt": "用 $gpt-client-assistant 核验当前会话 ID 和宿主实际提供的实时状态，标出未接入的指标、模型参数与权限。"
+    },
+    {
+      "id": "team",
+      "label": "团队",
+      "title": "检查团队会话配置",
+      "prompt": "用 $gpt-client-assistant 检查团队会话配置。只报告宿主能验证的 ID、连接状态和协作状态，不把本地保存的 ID 当成已连接会话。"
+    },
+    {
+      "id": "model",
+      "label": "模型/权限",
+      "title": "核验模型参数和权限",
+      "prompt": "用 $gpt-client-assistant 检查当前宿主是否提供模型参数和权限控制。只有修改后从宿主读回确认，才报告设置已生效。"
+    }
+  ]
+}
