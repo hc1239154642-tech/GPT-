@@ -147,7 +147,6 @@ public static class GcaApplicationActivationManager {
 }
 '@
     }
-    }
 }
 
 function Invoke-GcaChatGPTActivation([string]$Aumid, [string]$Arguments) {

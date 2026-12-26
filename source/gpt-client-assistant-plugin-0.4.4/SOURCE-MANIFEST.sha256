@@ -53,7 +53,7 @@ e192a72a908bff771ff11c560a0b5a40bbf1d410f6f1eb073d128375a6054505  ./desktop/pack
 9fc8932726da8247ee5234e84a8294707c2030d8d77b737583297118929cfadf  ./PRODUCT-VERIFICATION.md
 a062914ac47cdc6088eb69aed5e0d4df0f34524afc42820d6b2af3e9bf4b8887  ./desktop/cdp-error-diagnostics.mjs
 8c6f449ea281ff24a410c372fb079e0b79a6cf84c4cee2ba1ca737b684c7df97  ./desktop/injector.mjs
-eceb38f5629e375cbf281945d85c7c32ec122fdeab412b074c140351499e2c49  ./desktop/packaging/common.ps1
+a05f6f9ff09a0448b9d760f34c2952f2ae65fd12eeb998817cdaa9bb51709110  ./desktop/packaging/common.ps1
 6fc8317e1378e06de95c1e844b4e28eed4c217330484c0c01b985c64a1a8eca3  ./desktop/packaging/restore.ps1
 4b02468c38840969d28adf870d31895af74fe723b41450a8e5e5a24c3ed60c67  ./desktop/toolbar-agent.mjs
 abe08fdcfd22791e4c9ca24a24389a2c80ff99b97b6be74fc6dc317a78442b71  ./desktop/codex-provider-config.test.mjs
