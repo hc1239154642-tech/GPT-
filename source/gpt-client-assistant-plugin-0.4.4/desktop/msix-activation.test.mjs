@@ -67,4 +67,6 @@ test('activation diagnostics inspect manifest resources, dependencies and matchi
   assert.ok(common.includes('ManifestFiles'));
   assert.ok(common.includes('PackageDependency'));
   assert.ok(common.includes('PackageStatus'));
+  assert.ok(common.includes('Microsoft-Windows-AppXDeploymentServer/Operational'));
+  assert.ok(common.includes('Microsoft-Windows-AppxPackaging/Operational'));
 });

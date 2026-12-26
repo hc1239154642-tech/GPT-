@@ -49,11 +49,11 @@ c84b1f4030ac56de443b50fe07c36f7338906db0f73d68b15786fd9c07b27c72  ./CODEX-PROVID
 959f2568b61ab3f1285711ffcf335917196b09ba5dc2482e5fe39118eb52c7c7  ./desktop/packaging/启动助手.bat
 98e35fd1f5d22cd4b941dce56886d39bef7de0119953960b3b459840aea271be  ./server.mjs
 9d76d2f6f9aedd10de9e985828cc343db1a8a21c9b7fbf1c1dffdb13190e3530  ./desktop/restore-normal.ps1
-66f28c11429ccac445c3cf7d2cb2ff417ce63b4eb7f692db88e0e5a2e7388db9  ./desktop/packaging/README.zh-CN.md
+503694a41bd91867176c4a89eab0bcf6f4dadd5b053f92fe4c6780ce990790cf  ./desktop/packaging/README.zh-CN.md
 9fc8932726da8247ee5234e84a8294707c2030d8d77b737583297118929cfadf  ./PRODUCT-VERIFICATION.md
 a062914ac47cdc6088eb69aed5e0d4df0f34524afc42820d6b2af3e9bf4b8887  ./desktop/cdp-error-diagnostics.mjs
 8c6f449ea281ff24a410c372fb079e0b79a6cf84c4cee2ba1ca737b684c7df97  ./desktop/injector.mjs
-c1a6358c6ace0b6212b2bc96edf8440efc987863187bd4da344834f02a641ad6  ./desktop/packaging/common.ps1
+83d7dd9ec92648433bb0e0b6399aa63dcb053c3764e19b9541f320bf190cd7a8  ./desktop/packaging/common.ps1
 fcdc12d1809c47fbc9acce1fed9d7f32245f68746cafd6db0a9627cc76b40a2b  ./desktop/packaging/restore.ps1
 4b02468c38840969d28adf870d31895af74fe723b41450a8e5e5a24c3ed60c67  ./desktop/toolbar-agent.mjs
 abe08fdcfd22791e4c9ca24a24389a2c80ff99b97b6be74fc6dc317a78442b71  ./desktop/codex-provider-config.test.mjs
@@ -96,5 +96,5 @@ f709aaeb1551b2eecedc2b8f92c7ff26a5d18a1c3b9feec1c7db4dc302872387  ./desktop/code
 fbc8f079875816c1f934634f8d3f19e0719186bc16b088c06355e682c8c63e48  ./desktop/pua-engine.mjs
 fc3116e4fdae31cff47751bb9977692d75a10dee7319c4c39e0d8e3138ec724f  ./desktop/context-runtime.test.mjs
 fe94adf959b8565c3b490cd2f9c7b5d686541135e052da8d2f802669fc21ed71  ./tests/plugin.test.mjs
-2c6260f5b3b8926725cf84ed54ec10ba562e88fb995bb279363aa83d829d19be  ./desktop/msix-activation.test.mjs
+7c12a321187b0bf2acdea0c7d63fe4a1d9c70408aa96b9fbe41ab88cbb9369f3  ./desktop/msix-activation.test.mjs
 4ba2db3e2a38faef82048f2085a97ca35d6959a60690ba67abdf1566a54e2909  ./desktop/distribution-layout.test.mjs

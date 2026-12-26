@@ -261,10 +261,21 @@ function Write-GcaChatGPTActivationDiagnostics($Client, [string]$Aumid, [string]
             }
         } catch { Write-Warning "Get-StartApps 查询失败：$($_.Exception.Message)" }
     }
-    foreach ($logName in @('Microsoft-Windows-AppModel-Runtime/Admin', 'Microsoft-Windows-TWinUI/Operational')) {
+    foreach ($logName in @(
+        'Microsoft-Windows-AppModel-Runtime/Admin',
+        'Microsoft-Windows-TWinUI/Operational',
+        'Microsoft-Windows-AppXDeploymentServer/Operational',
+        'Microsoft-Windows-AppxPackaging/Operational'
+    )) {
         try {
-            $events = @(Get-WinEvent -FilterHashtable @{ LogName = $logName; StartTime = (Get-Date).AddMinutes(-15) } -MaxEvents 40 -ErrorAction Stop |
-                Where-Object { $_.Message -and $_.Message.Contains([string]$Package.PackageFullName) } |
+            $events = @(Get-WinEvent -FilterHashtable @{ LogName = $logName; StartTime = (Get-Date).AddMinutes(-20) } -MaxEvents 80 -ErrorAction Stop |
+                Where-Object {
+                    $_.Message -and (
+                        $_.Message.Contains([string]$Package.PackageFullName) -or
+                        $_.Message.Contains([string]$Package.PackageFamilyName) -or
+                        $_.Message.Contains([string]$Package.Name)
+                    )
+                } |
                 Select-Object -First 8)
             foreach ($event in $events) {
                 $message = (($event.Message -replace '\s+', ' ').Trim())
