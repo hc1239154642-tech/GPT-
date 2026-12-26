@@ -10,7 +10,7 @@
 | 默认分支 | `main`（未修改） |
 | Batch 2 来源提交 | `5df2177cbdbcea3cb195ac33c8af64c585de6aa9` |
 | 产品源码原始基线 | `b32cf0666eb8c53a4bacf12f0e0dffd633916eec` |
-| 最新产品源码/测试提交 | `51d337c4777ce555e4ddafc9d18d48272f080cfd` |
+| 最新产品源码/测试提交 | `8799b9607d1403c0093b300c7ab4c59c87031b8e` |
 | 开发分支 | `work/gca-0.4.4-source-extract` |
 | PR | [#1](https://github.com/hc1239154642-tech/GPT-/pull/1) |
 | PR base | `baseline/gca-0.4.4-batch2` |
@@ -21,29 +21,29 @@
 ## 最新完整自动化证据
 
 - Workflow：GPT Client Assistant 0.4.4 regression
-- Run：[#229 / 51797656037](https://github.com/hc1239154642-tech/GPT-/actions/runs/51797656037)
-- checkout HEAD：`51d337c4777ce555e4ddafc9d18d48272f080cfd`
+- Run：[#234 / 51964772963](https://github.com/hc1239154642-tech/GPT-/actions/runs/51964772963)
+- checkout HEAD：`8799b9607d1403c0093b300c7ab4c59c87031b8e`
 - Linux 与 Windows 两个 Job 均 SUCCESS；两个 Job 均实际分配 Runner 并执行全部必需步骤。
 
 | 检查 | 结果 |
 |---|---|
 | Linux 源码 Manifest | PASS |
-| Linux Node 全量回归（Node 24） | 332 项：331 PASS、0 FAIL、1 Windows 专项 SKIP |
+| Linux Node 全量回归（Node 24） | 338 项：337 PASS、0 FAIL、1 Windows 专项 SKIP |
 | Windows 源码 Manifest | PASS |
-| Windows Node 全量回归（Node 24） | 332 PASS、0 FAIL、0 SKIP |
-| Windows Node 全量回归（Node 26.15.1） | 332 PASS、0 FAIL、0 SKIP |
+| Windows Node 全量回归（Node 24） | 338 PASS、0 FAIL、0 SKIP |
+| Windows Node 全量回归（Node 26.15.1） | 338 PASS、0 FAIL、0 SKIP |
 | Windows PowerShell / BAT / MCP launcher / runtime rollback | PASS |
 | Windows 单层分发构建与 Artifact 上传 | PASS |
 
 ## 当前 TEST-ONLY 制品
 
 - Artifact：`gpt-client-assistant-plugin-0.4.4-fixed-single-layer`
-- [下载最新 0.4.4 单层 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51797656037/artifacts/17853546027)
-- Artifact ID：`17853546027`
-- Artifact ZIP 大小：359,855 bytes
-- Artifact ZIP SHA-256 / GitHub digest：`99fcfe22fb97832ff916568beb07c223eb474cb3bab7192dbd579d1d04d50fa8`
-- 下载后实际读取核验：106 个 ZIP entries；根目录 23 项；CRC 全部通过；嵌套 ZIP=0。
-- 产品包内 `SOURCE-MANIFEST.sha256` 有 98 个条目，逐项回读校验无缺失、无哈希差异；菜单 UI 版本为 `0.4.4-feature-center-5`。
+- [下载最新 0.4.4 单层 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51964772963/artifacts/17917913955)
+- Artifact ID：`17917913955`
+- Artifact ZIP 大小：363,165 bytes
+- Artifact ZIP SHA-256 / GitHub digest：`cdbba0c0c4801c46996177ead9062206be1bc38993f9dc6e5d37d7aba530e197`
+- 下载后实际读取核验：107 个 ZIP entries；根目录 23 项；CRC 全部通过；嵌套 ZIP=0。
+- 产品包内 `SOURCE-MANIFEST.sha256` 有 99 个条目，逐项回读校验无缺失、无哈希差异；菜单 UI 版本为 `0.4.4-feature-center-5`。
 - Artifact 创建时间：2026-12-25 11:06 UTC；预计过期：2027-01-08 11:06 UTC。
 
 该 Artifact ZIP 本身就是可直接使用的单层分发结构：安装入口和资源直接位于 ZIP 根目录，无需再解开内层产品 ZIP。
@@ -253,3 +253,17 @@ GitHub CI 使用自动化测试和模拟 App Server，不能代替目标机器�
 - 新 COM 实现显式调用 `CoCreateInstance(..., CLSCTX_LOCAL_SERVER, ...)`；激活失败时输出 HRESULT、包身份、Manifest executable、Start Apps 精确 AUMID 和近期 AppModel-Runtime/TWinUI 事件。
 - COM 失败且未发现现存 ChatGPT 进程时，才允许通过 Windows Shell `shell:AppsFolder\<AUMID>` 请求官方 MSIX 启动；不传递命令行参数、不直接启动 WindowsApps EXE、不改 ACL。该回退不能保证 CDP 参数传递；没有 CDP 就明确退出，不注入。
 - 本轮测试与 CI 通过后，才更新准确 Commit/Run/Artifact；真实目标机使用当前 MSIX 版本重测仍为 NOT_RUN，不能以 CI 替代。
+
+## 2026-12-26 Windows MSIX 激活故障整改收据（Run #234）
+
+- 真实用户故障：Node.js v26.13.1；MSIX `OpenAI.Codex_26.1218.5643.0_x64__2p2nqsd0c76g0`；AUMID `OpenAI.Codex_2p2nqsd0c76g0!App`；Manifest executable 已由用户核实存在；旧 COM 激活在 `ActivateApplication` 返回 `0x80070002`，失败发生在 CDP 之前。
+- 旧启动器与恢复脚本各自重复声明 COM 激活器，且使用 `Type.GetTypeFromCLSID` + `Activator.CreateInstance`，没有显式指定激活上下文。
+- 修复：将 MSIX 包/Manifest 应用身份发现、COM 激活和 Shell fallback 统一到 `desktop/packaging/common.ps1`；通过 `CoCreateInstance(..., CLSCTX_LOCAL_SERVER, ...)` 创建 ApplicationActivationManager；应用身份来自 PackageFamilyName + Manifest Application Id，选择不唯一时拒绝猜测；Manifest executable 路径从实际属性解析。
+- COM 失败时输出 HRESULT、PackageFullName、InstallLocation、Manifest executable 存在性、Get-StartApps 精确 AUMID 及最近 AppModel-Runtime/TWinUI 事件。只有确认 ChatGPT 进程不存在时才允许 Explorer `shell:AppsFolder\\<AUMID>` 安全回退；Shell fallback 不传 CDP 参数，CDP 未就绪时不注入。没有直接启动 WindowsApps EXE、没有提权或改 ACL。
+- 将 COM Interop 定义抽为可单独初始化函数；Windows packaging CI 实际执行 `Add-Type` 编译验证，不触发真实 MSIX 启动。日志包含 `MSIX activation COM interop compile: PASS`。
+- 新增 6 项 MSIX 启动/身份/回退回归测试；当前产品源码提交 `8799b9607d1403c0093b300c7ab4c59c87031b8e`。
+- Run #234 `51964772963`：Linux 338 项（337 PASS、0 FAIL、1 Windows-only SKIP）；Windows Node 24 与 Node 26.15.1 各 338 PASS、0 FAIL、0 SKIP；Windows Manifest、PowerShell 语法、COM Interop 编译、安装/回滚、单层分发构建与 Artifact 上传均 PASS。
+- Artifact `17917913955`：363,165 bytes，SHA-256 `cdbba0c0c4801c46996177ead9062206be1bc38993f9dc6e5d37d7aba530e197`；已下载核验 107 entries、23 个根目录文件、CRC PASS、嵌套 ZIP=0、99 项 Manifest 全匹配。
+- 过程失败保留：Run #232/#233 因源码 Manifest 哈希不匹配失败；按 Runner 实际 SHA-256 修正后，Run #234 在当前检查点完整通过。未用失败 Run 制品。
+- Skill：Software Development Audit Skill V1.13.0，main commit `8a6c02710ae949cced791cace92f835462da2d42`；本轮执行 ANTI-FAIL-01/03/06/07/09/19 与交付前身份核对。
+- 真实 Windows Codex Desktop 当前 MSIX 上的 COM 激活、CDP 9222 建立、工具条注入仍 HOST NOT_RUN；CI 只证明 COM Interop 可编译、脚本契约和安装包，不证明目标机激活已修复。继续保留 TEST-ONLY。
