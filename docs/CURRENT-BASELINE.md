@@ -21,8 +21,8 @@
 ## 最新完整自动化证据
 
 - Workflow：GPT Client Assistant 0.4.4 regression
-- Run：[#235 / 51965066473](https://github.com/hc1239154642-tech/GPT-/actions/runs/51965066473)
-- checkout HEAD：`1e9ecf84e13199dba6012d1e10b8c1b6883dc9ec`
+- Run：[#236 / 51965307757](https://github.com/hc1239154642-tech/GPT-/actions/runs/51965307757)
+- checkout HEAD：`9841f3a9869579aab5413915e26820d49bf9b327`
 - Linux 与 Windows 两个 Job 均 SUCCESS；两个 Job 均实际分配 Runner 并执行全部必需步骤。
 
 | 检查 | 结果 |
@@ -38,10 +38,10 @@
 ## 当前 TEST-ONLY 制品
 
 - Artifact：`gpt-client-assistant-plugin-0.4.4-fixed-single-layer`
-- [下载最新 0.4.4 单层 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51965066473/artifacts/17918364279)
-- Artifact ID：`17918364279`
+- [下载最新 0.4.4 单层 TEST-ONLY 包](https://github.com/hc1239154642-tech/GPT-/actions/runs/51965307757/artifacts/17918538882)
+- Artifact ID：`17918538882`
 - Artifact ZIP 大小：363,165 bytes
-- Artifact ZIP SHA-256 / GitHub digest：`e25ce614a5a75624765004c371b3fcfe1960ea98fb125a427db7131995bfa707`
+- Artifact ZIP SHA-256 / GitHub digest：`df971c6da63206b9e06336a6fba43fe5babd0826372705c35eb5e65d4ef13d86`
 - 下载后实际读取核验：107 个 ZIP entries；根目录 23 项；CRC 全部通过；嵌套 ZIP=0。
 - 产品包内 `SOURCE-MANIFEST.sha256` 有 99 个条目，逐项回读校验无缺失、无哈希差异；菜单 UI 版本为 `0.4.4-feature-center-5`。
 - Artifact 创建时间：2026-12-25 11:06 UTC；预计过期：2027-01-08 11:06 UTC。
@@ -275,3 +275,11 @@ GitHub CI 使用自动化测试和模拟 App Server，不能代替目标机器�
 - 当前 PR HEAD Artifact ID `17918364279`：363,165 bytes，SHA-256 `e25ce614a5a75624765004c371b3fcfe1960ea98fb125a427db7131995bfa707`；已下载核验 107 entries、23 根目录文件、CRC PASS、嵌套 ZIP=0、99 项 Manifest 全匹配。
 - Runner 内部产品分发 ZIP SHA-256：`EB229CD3D01E42B36BDF827E5E4BFEE5039B685AB1122FDE0BEE6BDA3721845A`；与 GitHub Artifact 下载 ZIP digest 分开记录，不混用。
 - 当前 PR HEAD 的 Windows 实机 COM 激活仍 HOST NOT_RUN；CI 编译和脚本回归不代表用户目标 MSIX 已经启动成功。
+
+### 当前 PR HEAD 再次精确复验（Run #236）
+
+- 当前 PR HEAD：`9841f3a9869579aab5413915e26820d49bf9b327`；产品源码/Manifest 检查点仍为 `8799b9607d1403c0093b300c7ab4c59c87031b8e`。
+- Run #236 `51965307757`：Linux 338 项（337 PASS、0 FAIL、1 Windows-only SKIP）；Windows Node 24 与 Node 26.15.1 各 338 PASS、0 FAIL、0 SKIP；Windows Manifest、PowerShell、COM Interop 编译、安装/回滚、单层分发构建均 PASS。
+- Artifact ID `17918538882`：363,165 bytes，SHA-256 `df971c6da63206b9e06336a6fba43fe5babd0826372705c35eb5e65d4ef13d86`；已下载核验 107 entries、23 根目录文件、CRC PASS、嵌套 ZIP=0、99 项 Manifest 全匹配。
+- Runner 产品分发 ZIP SHA-256：`0FBD32CA239A36B4EAFC62066897330C18CD9CC56DA924CD6B3447CD49966666`；与下载 Artifact digest 是不同层级的 ZIP 身份。
+- 当前目标机 COM 激活和 CDP 实机结果仍 HOST NOT_RUN。
