@@ -119,13 +119,13 @@ jobs:
           node-version: 26.15.1
       - name: Run complete Node regression suite on Node.js 26.15.1
         run: node --test tests/*.test.mjs desktop/*.test.mjs
-      - name: Run Windows packaging and installer rollback tests
-        shell: pwsh
-        run: ./desktop/packaging/test-packaging.ps1
       - name: Build and verify single-layer 0.4.4 distribution
         shell: pwsh
         run: |
           ./desktop/packaging/build-distribution.ps1 -OutputDirectory (Join-Path $env:RUNNER_TEMP "gca-0.4.4-distribution") -ArchivePath (Join-Path $env:RUNNER_TEMP "gca-0.4.4-distribution-verified.zip")
+      - name: Run Windows packaging and installer rollback tests against built distribution
+        shell: pwsh
+        run: ./desktop/packaging/test-packaging.ps1 -DistributionRoot (Join-Path $env:RUNNER_TEMP "gca-0.4.4-distribution")
       - uses: actions/upload-artifact@v4
         with:
           name: gpt-client-assistant-plugin-0.4.4-fixed-single-layer

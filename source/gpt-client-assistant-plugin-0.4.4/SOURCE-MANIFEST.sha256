@@ -13,9 +13,6 @@
 1f484096e4ee3ae478d61feb43e032c6fc6020648569f82d4fd8847c7f528960  ./desktop/team-dispatch-prompts.test.mjs
 21c45d3ada80558e191ba962e1dd96a609a00262e1ecf8dc17dc3a29be6af278  ./CHANGELOG-0.4.2.md
 22f2424edfa64699fc4dbf645f87db1a1bc4838b9c92594a7e5dbb899bff2ab3  ./desktop/feature-gates.mjs
-2594bdc4c2816cb4fd60a1c874e40c9b129906b076a902f899d3f0098ac6132d  ./desktop/packaging/一键安装.bat
-318d806eb7160904f24c1a8ef219cc1573183179c7a8af767839524b78e33c8e  ./desktop/packaging/恢复官方客户端.bat
-34cbc17d1a0a360bbb9459af8f6ea71d6bf2348bf4fa9389b23f761ab99dd423  ./desktop/packaging/配置与诊断.bat
 356329067600f74fb9ba12e44effdd30233b554a4dd1f4f7378dfb622a40714d  ./desktop/codex-app-server.test.mjs
 359b9e25b2cd43d4216be122d72f9ef485739d418bc1e61198275511b2d993e9  ./desktop/command-feedback.mjs
 374ce0752a372ba4e431d5d6a1b1874728e2c3bf34b0ee3e7bf958a0765613b3  ./desktop/codex-local-telemetry.mjs
@@ -46,7 +43,6 @@ c84b1f4030ac56de443b50fe07c36f7338906db0f73d68b15786fd9c07b27c72  ./CODEX-PROVID
 8cb06b46740087b3f05e4e66411ee7db0ded4bff461eaeee8aeb1bb8b5dcac55  ./desktop/cdp-retry-adapter.mjs
 8deed48a6ac0b48f63b7341427bc4e05a0c68846c9553f8da2db53b5964422bf  ./desktop/cdp-team-dispatch-adapter.test.mjs
 935c7681d08eec707f49fabab9e01944c17e783c826ade321b2d54dc9f3507b7  ./desktop/team-dispatch-workflow.mjs
-959f2568b61ab3f1285711ffcf335917196b09ba5dc2482e5fe39118eb52c7c7  ./desktop/packaging/启动助手.bat
 98e35fd1f5d22cd4b941dce56886d39bef7de0119953960b3b459840aea271be  ./server.mjs
 9d76d2f6f9aedd10de9e985828cc343db1a8a21c9b7fbf1c1dffdb13190e3530  ./desktop/restore-normal.ps1
 503694a41bd91867176c4a89eab0bcf6f4dadd5b053f92fe4c6780ce990790cf  ./desktop/packaging/README.zh-CN.md
@@ -82,7 +78,6 @@ dd29f99c89d017d994e3220bd577c64e3c7995fe2665aaebba4e9b4ce19b414e  ./plugin.json
 de77720430505ec3e1adf5d175e15284569fdea393b1f61ac6f57bfc73bd6f26  ./desktop/handoff-dom.test.mjs
 df339b9f53050578d0c566213b148b9d39733e133deec1191ab07fc5b7e82a44  ./README.md
 df9284b8de85136eaa3e68a187c9c67e0f44f8719be3196efdb8ff76f65d6b84  ./desktop/handoff-dom.mjs
-e071c32172cb150ff741373101079c32bdfd61fb12e3ba9d0ecd5df947b8ff4a  ./desktop/packaging/卸载.bat
 e393172e52aa0ad875db660e5c23635346ae6b582b3e6b27f9e6546ca8bc017f  ./desktop/runtime-tools.test.mjs
 e54f5cb632dc034bdf2eaf4f23731545531f0559243e38fca851965894678e3e  ./desktop/handoff-executor.test.mjs
 eaf7e9becc801a92d08631fc86dc9b5e6524fdc15f9050a44f2cb4b3914297ad  ./desktop/feature-gates.test.mjs

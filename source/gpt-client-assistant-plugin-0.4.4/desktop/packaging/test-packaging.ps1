@@ -1,9 +1,13 @@
 ﻿[CmdletBinding()]
 param(
-    [string]$NodeArchivePath
+    [string]$NodeArchivePath,
+    [Parameter(Mandatory = $true)]
+    [string]$DistributionRoot
 )
 $ErrorActionPreference = 'Stop'
 $packageRoot = $PSScriptRoot
+$distributionRootFull = [IO.Path]::GetFullPath($DistributionRoot)
+if (-not (Test-Path -LiteralPath $distributionRootFull -PathType Container)) { throw "已构建的单层分发目录不存在：$distributionRootFull" }
 $temporaryRoot = Join-Path ([IO.Path]::GetTempPath()) ('GPT Client Assistant Packaging Test ' + [Guid]::NewGuid().ToString('N'))
 $temporaryRootFull = [IO.Path]::GetFullPath($temporaryRoot)
 $temporaryBase = [IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd('\') + '\'
@@ -13,13 +17,19 @@ if (-not $temporaryRootFull.StartsWith($temporaryBase, [StringComparison]::Ordin
 New-Item -ItemType Directory -Path $temporaryRootFull -Force | Out-Null
 
 try {
-    $requiredEntries = @(
-        '一键安装.bat', '启动助手.bat', '配置与诊断.bat',
-        '恢复官方客户端.bat', '卸载.bat', 'GPT客户端助手.exe'
-    )
+    $requiredEntries = @('GPT客户端助手.exe')
     foreach ($entry in $requiredEntries) {
         if (-not (Test-Path -LiteralPath (Join-Path $packageRoot $entry) -PathType Leaf)) {
-            throw "缺少交付入口：$entry"
+            throw "缺少安装器内部组件：$entry"
+        }
+    }
+    $rootLaunchers = @('一键安装.bat', '启动助手.bat', '配置与诊断.bat', '恢复官方客户端.bat', '卸载.bat')
+    foreach ($entry in $rootLaunchers) {
+        if (-not (Test-Path -LiteralPath (Join-Path $distributionRootFull $entry) -PathType Leaf)) {
+            throw "分发 ZIP 根目录缺少唯一用户入口：$entry"
+        }
+        if (Test-Path -LiteralPath (Join-Path $packageRoot $entry) -PathType Leaf) {
+            throw "源码目录仍有重复 BAT 入口：desktop/packaging/$entry"
         }
     }
     $transactionScriptPath = Join-Path $packageRoot 'node-runtime-transaction.ps1'
@@ -84,8 +94,8 @@ try {
         if ($errors.Count) { throw "PowerShell 语法检查失败（$($scriptFile.Name)）：$($errors[0].Message)" }
     }
 
-    foreach ($entry in $requiredEntries | Where-Object { $_.EndsWith('.bat', [StringComparison]::OrdinalIgnoreCase) }) {
-        $entryPath = Join-Path $packageRoot $entry
+    foreach ($entry in $rootLaunchers) {
+        $entryPath = Join-Path $distributionRootFull $entry
         $contents = Get-Content -LiteralPath $entryPath -Raw
         if ($contents -notmatch '%~dp0' -or $contents -notmatch 'powershell\.exe') {
             throw "BAT 入口未使用相对路径调用 PowerShell：$entry"
@@ -131,8 +141,7 @@ try {
     if (Test-Path -LiteralPath $newOnlyDirectory) { throw 'An uncommitted new runtime was left in the target directory.' }
 
     $distributionScript = Get-Content -LiteralPath (Join-Path $packageRoot 'build-distribution.ps1') -Raw
-    if (-not $distributionScript.Contains('Remove-Item -LiteralPath $nestedLauncher -Force') -or
-        -not $distributionScript.Contains('Duplicate user-facing BAT launcher remains') -or
+    if (-not $distributionScript.Contains('Duplicate user-facing BAT launcher remains') -or
         -not $distributionScript.Contains('SOURCE-MANIFEST.sha256') -or
         -not $distributionScript.Contains('Get-FileHash -LiteralPath $manifestFile -Algorithm SHA256')) {
         throw 'Single-layer distribution must keep user-facing BAT launchers only at ZIP root.'
