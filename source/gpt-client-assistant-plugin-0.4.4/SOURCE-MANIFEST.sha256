@@ -65,7 +65,7 @@ bc7dccf7cc68e8259d2a168b1db039265021641737b32431055d804ef8444235  ./desktop/pack
 bfbbff49c7b77f32cf49f358f902badae4d58fa8be1fdf65029a113ff98804bd  ./PRODUCT-VERIFICATION-0.4.4.md
 c24452a96151fd89a18748a2b3572fa80a01fb20e475bd8f3dba9a04ca26245c  ./desktop/embedding-provider.test.mjs
 7ef8802be533495879249392d273b66c9de08c802742380f91f59efd0792ea32  ./desktop/packaging/build-distribution.ps1
-5302a32f91637969c8ed9f37150b3d772c4cecd51a26f11bb9479d391c6ffcc6  ./desktop/packaging/test-packaging.ps1
+c80c2c0bb3ef9f60c0fa443db900c4e042d27222b6e41b580653c23f131b32fa  ./desktop/packaging/test-packaging.ps1
 c804c80fe04adb2ab1895e1f98916efd23e9299433c4f4699a246b638ec435d7  ./desktop/host-adapter.test.mjs
 c89a23c36072f7b8168556a8bfdf9cbe257a2962208c6ce80afdfa83f49c654a  ./desktop/team-dispatch-prompts.mjs
 cd19884c728f827f95dd899a7b0bf08c1e8f202cec5c57118502d0397cfcfd8e  ./desktop/runtime-tools.mjs

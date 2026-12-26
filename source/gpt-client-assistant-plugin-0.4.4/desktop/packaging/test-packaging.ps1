@@ -33,16 +33,16 @@ try {
         }
     }
     $launcherTargets = @{
-        '一键安装.bat' = 'desktop\\packaging\\install.ps1'
-        '启动助手.bat' = 'desktop\\packaging\\start.ps1'
-        '配置与诊断.bat' = 'desktop\\packaging\\diagnose.ps1'
-        '恢复官方客户端.bat' = 'desktop\\packaging\\restore.ps1'
-        '卸载.bat' = 'desktop\\packaging\\uninstall.ps1'
+        '一键安装.bat' = 'desktop\packaging\install.ps1'
+        '启动助手.bat' = 'desktop\packaging\start.ps1'
+        '配置与诊断.bat' = 'desktop\packaging\diagnose.ps1'
+        '恢复官方客户端.bat' = 'desktop\packaging\restore.ps1'
+        '卸载.bat' = 'desktop\packaging\uninstall.ps1'
     }
     foreach ($entry in $rootLaunchers) {
         $entryPath = Join-Path $distributionRootFull $entry
         $contents = Get-Content -LiteralPath $entryPath -Raw
-        if ($contents -notmatch '%~dp0' -or $contents -notmatch 'powershell\\.exe' -or
+        if ($contents -notmatch '%~dp0' -or $contents -notmatch 'powershell\.exe' -or
             $contents -notmatch [regex]::Escape($launcherTargets[$entry])) {
             throw "根目录 BAT 未通过相对路径和目标脚本核验：$entry"
         }
