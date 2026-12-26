@@ -20,7 +20,18 @@ if ($chatGPTProcesses.Count) {
     Get-Process -Name 'ChatGPT' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction Stop
     Start-Sleep -Seconds 2
 }
-$processId = Invoke-GcaChatGPTActivation -Aumid $client.Aumid -Arguments ''
 Write-Host "已停止 $agentCount 个匹配安装路径的工具条代理进程。"
-Write-Host "已通过官方 MSIX 应用身份重新激活 ChatGPT，Windows 返回进程 ID：$processId。"
+try {
+    $processId = Invoke-GcaChatGPTActivation -Aumid $client.Aumid -Arguments ''
+    Write-Host "已通过官方 MSIX 应用身份重新激活 ChatGPT，Windows 返回进程 ID：$processId。"
+} catch {
+    $activationFailure = $_
+    Write-GcaChatGPTActivationDiagnostics -Package $client.Package -Aumid $client.Aumid -ExecutablePath $client.ExecutablePath -ErrorRecord $activationFailure
+    try {
+        $shellFallback = Invoke-GcaChatGPTShellActivation -Aumid $client.Aumid
+        Write-Warning "COM 激活失败；已通过 Windows Shell 请求重新打开官方 MSIX。Explorer PID=$($shellFallback.LauncherProcessId)。"
+    } catch {
+        throw "官方 MSIX COM 激活与 Shell AppsFolder 回退均失败：$($_.Exception.Message)。没有修改 WindowsApps 权限，也没有直接启动包内 EXE。"
+    }
+}
 Write-Host '重新激活回执不证明客户端绘制状态或会话恢复情况。'

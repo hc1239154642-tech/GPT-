@@ -234,3 +234,22 @@ GitHub CI 使用自动化测试和模拟 App Server，不能代替目标机器�
 - Run #229（`51797656037`）对应当前产品 HEAD：Linux 332 项（331 PASS、0 FAIL、1 Windows-only SKIP）；Windows Node 24 与 Node 26.15.1 各 332 PASS、0 FAIL、0 SKIP；Windows 安装/回滚、单层 ZIP 构建及 Artifact 上传均 PASS。
 - TEST-ONLY Artifact `17853546027`：359,855 bytes，SHA-256 `99fcfe22fb97832ff916568beb07c223eb474cb3bab7192dbd579d1d04d50fa8`；106 ZIP entries、23 个根目录文件、CRC PASS、嵌套 ZIP=0、98 项 Manifest 全匹配。
 - 真实用户 Windows 环境的 Provider 切换、API Key 环境变量继承、实际 `/models` 返回和 Responses/SSE/Tools 兼容性仍 NOT_RUN；不得把 CI Mock 当作真实中转站验收。
+
+---
+
+## 2026-12-26 Windows MSIX 激活失败与修复（本轮）
+
+### 用户实机失败证据
+
+- Node.js：v26.13.1（`C:\Program Files\nodejs\node.exe`）。
+- MSIX：`OpenAI.Codex_26.1218.5643.0_x64__2p2nqsd0c76g0`；AUMID：`OpenAI.Codex_2p2nqsd0c76g0!App`。
+- 用户已核实包内入口 `...\app\ChatGPT.exe` 存在；失败发生在 `IApplicationActivationManager.ActivateApplication`，HRESULT `0x80070002`；尚未进入 CDP 轮询或 renderer 注入。
+- 用户日志确认启动器没有尝试修改/绕过 WindowsApps 权限；此安全约束继续保留。
+
+### 静态根因定位与修复方向
+
+- 旧实现通过 `Type.GetTypeFromCLSID` + `Activator.CreateInstance` 创建 COM 激活管理器，未显式指定 COM 激活上下文；微软当前 MSIX 文档建议短生命周期启动器使用 `CLSCTX_LOCAL_SERVER` 创建 ApplicationActivationManager（[Microsoft Learn](https://learn.microsoft.com/windows/apps/desktop/modernize/package-identity-overview)）。
+- 将 MSIX 应用发现、Manifest Application Id、COM 激活与 Shell fallback 统一到 `desktop/packaging/common.ps1`，避免工具条启动与恢复官方客户端使用两套 COM 声明。
+- 新 COM 实现显式调用 `CoCreateInstance(..., CLSCTX_LOCAL_SERVER, ...)`；激活失败时输出 HRESULT、包身份、Manifest executable、Start Apps 精确 AUMID 和近期 AppModel-Runtime/TWinUI 事件。
+- COM 失败且未发现现存 ChatGPT 进程时，才允许通过 Windows Shell `shell:AppsFolder\<AUMID>` 请求官方 MSIX 启动；不传递命令行参数、不直接启动 WindowsApps EXE、不改 ACL。该回退不能保证 CDP 参数传递；没有 CDP 就明确退出，不注入。
+- 本轮测试与 CI 通过后，才更新准确 Commit/Run/Artifact；真实目标机使用当前 MSIX 版本重测仍为 NOT_RUN，不能以 CI 替代。

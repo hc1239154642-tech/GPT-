@@ -5,6 +5,7 @@ param(
     [string]$NodePath
 )
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'packaging\common.ps1')
 
 
 function Resolve-NodeExecutable([string]$ExplicitPath) {
@@ -42,54 +43,12 @@ function Resolve-NodeExecutable([string]$ExplicitPath) {
     throw '未找到可用的 Node.js 22.13+。请安装 Node.js LTS，重新打开 PowerShell；或用 -NodePath 指定 node.exe 完整路径。可先运行：where.exe node'
 }
 
-function Get-ChatGPTPackage {
-    $packages = @(Get-AppxPackage -Name 'OpenAI.Codex' -ErrorAction Stop)
-    if (-not $packages) { throw '未找到 OpenAI.Codex MSIX 包。请确认当前 Windows 用户已安装 ChatGPT。' }
-    return ($packages | Sort-Object Version -Descending | Select-Object -First 1)
-}
-
-function Get-ChatGPTAumid($package) {
-    $manifest = Get-AppxPackageManifest -Package $package.PackageFullName
-    $apps = @($manifest.SelectNodes("//*[local-name()='Application']"))
-    $app = $apps | Where-Object {
-        $_.GetAttribute('Executable') -match 'ChatGPT\.exe$' -or $_.GetAttribute('Id') -match 'ChatGPT'
-    } | Select-Object -First 1
-    if (-not $app) { $app = $apps | Select-Object -First 1 }
-    if (-not $app) { throw '无法从 MSIX 清单中找到可激活的 Application Id。' }
-    return ($package.PackageFamilyName + '!' + $app.GetAttribute('Id'))
-}
-
-function Invoke-PackagedAppActivation([string]$Aumid, [string]$Arguments) {
-    if (-not ('ChatGPTActivationManager' -as [type])) {
-        Add-Type -TypeDefinition @'
-using System;
-using System.Runtime.InteropServices;
-[ComImport, Guid("2e941141-7f97-4756-ba1d-9decde894a3d"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-interface IApplicationActivationManager {
-    [PreserveSig] int ActivateApplication([MarshalAs(UnmanagedType.LPWStr)] string appUserModelId,
-        [MarshalAs(UnmanagedType.LPWStr)] string arguments, int options, out uint processId);
-}
-public static class ChatGPTActivationManager {
-    public static uint Activate(string appUserModelId, string arguments) {
-        Type t = Type.GetTypeFromCLSID(new Guid("45BA127D-10A8-46EA-8AB7-56EA9078943C"), true);
-        object o = Activator.CreateInstance(t);
-        try {
-            uint pid;
-            int hr = ((IApplicationActivationManager)o).ActivateApplication(appUserModelId, arguments, 0, out pid);
-            Marshal.ThrowExceptionForHR(hr);
-            return pid;
-        } finally { if (o != null) Marshal.ReleaseComObject(o); }
-    }
-}
-'@
-    }
-    return [ChatGPTActivationManager]::Activate($Aumid, $Arguments)
-}
-
 $nodeExecutable = Resolve-NodeExecutable $NodePath
-$package = Get-ChatGPTPackage
-$aumid = Get-ChatGPTAumid $package
-$exe = Join-Path $package.InstallLocation 'app\ChatGPT.exe'
+$client = Get-GcaChatGPTApp
+if (-not $client) { throw '未找到当前用户已注册的 OpenAI.Codex MSIX 包。' }
+$package = $client.Package
+$aumid = $client.Aumid
+$exe = $client.ExecutablePath
 Write-Host "MSIX：$($package.PackageFullName)"
 Write-Host "AUMID：$aumid"
 if (Test-Path -LiteralPath $exe) { Write-Host "包内入口已核实：$exe" }
@@ -112,11 +71,31 @@ if (-not $NoRestart) {
 $arguments = "--remote-debugging-port=$Port --remote-debugging-address=127.0.0.1"
 Write-Host "通过 Windows MSIX 应用激活接口启动 ChatGPT：$($package.Version)"
 Write-Host "请求 CDP 仅监听 127.0.0.1:$Port。"
+$activationMode = 'IApplicationActivationManager / CLSCTX_LOCAL_SERVER'
+$shellFallback = $null
+$activationErrorHResult = $null
 try {
-    $activatedProcessId = Invoke-PackagedAppActivation -Aumid $aumid -Arguments $arguments
-    Write-Host "Windows 应用激活已返回，进程 ID：$activatedProcessId"
+    $activatedProcessId = Invoke-GcaChatGPTActivation -Aumid $aumid -Arguments $arguments
+    Write-Host "Windows MSIX 应用激活已返回，进程 ID：$activatedProcessId"
 } catch {
-    throw "Windows MSIX 应用激活失败：$($_.Exception.Message)。未尝试绕过 WindowsApps 权限。"
+    $activationFailure = $_
+    try {
+        $errorBytes = [BitConverter]::GetBytes([int]$activationFailure.Exception.HResult)
+        $activationErrorHResult = '0x' + [BitConverter]::ToUInt32($errorBytes, 0).ToString('X8')
+    } catch {}
+    Write-GcaChatGPTActivationDiagnostics -Package $package -Aumid $aumid -ExecutablePath $exe -ErrorRecord $activationFailure
+    $alreadyRunningAfterFailure = @(Get-Process -Name 'ChatGPT' -ErrorAction SilentlyContinue)
+    if ($alreadyRunningAfterFailure.Count -eq 0) {
+        try {
+            $shellFallback = Invoke-GcaChatGPTShellActivation -Aumid $aumid
+            $activationMode = 'Windows Shell AppsFolder fallback (no command-line arguments)'
+            Write-Warning "COM 激活失败后，已通过 Windows Shell 请求启动官方 MSIX。Explorer PID=$($shellFallback.LauncherProcessId)；Shell 回退不转发 CDP 参数。"
+        } catch {
+            throw "Windows MSIX COM 激活失败（$activationErrorHResult）：$($activationFailure.Exception.Message)。Windows Shell AppsFolder 回退也失败：$($_.Exception.Message)。没有修改 WindowsApps 权限，也没有直接启动包内 EXE。"
+        }
+    } else {
+        Write-Warning 'COM 激活返回错误，但检测到 ChatGPT 进程；为避免重复启动，没有再次请求 Shell 激活。'
+    }
 }
 
 $ready = $false
@@ -128,8 +107,13 @@ for ($i = 0; $i -lt 45; $i++) {
     } catch {}
 }
 if (-not $ready) {
-    Write-Warning 'MSIX 激活成功，但 CDP 端点未就绪。该客户端可能忽略/拒绝启动参数，或此构建禁用了远程调试。没有注入脚本。'
-    Write-Host '请提供本窗口完整输出；下一步应检查启动参数传递和可用的受支持扩展/UI Automation 路线。'
+    if ($shellFallback) {
+        Write-Warning 'Windows Shell 已请求启动官方 MSIX，但 AppsFolder 回退不转发 CDP 启动参数；客户端可能已打开，工具条未启动，且没有执行注入。'
+        Write-Host "COM 激活 HRESULT：$activationErrorHResult；回退方式：$($shellFallback.Method)；回退目标：$($shellFallback.Target)"
+    } else {
+        Write-Warning "MSIX 激活路径（$activationMode）未建立 CDP 端点。该客户端可能忽略/拒绝启动参数，或此构建禁用了远程调试。没有注入脚本。"
+    }
+    Write-Host '请提供本窗口完整输出及 AppModel-Runtime/TWinUI 事件；未获得 CDP 前不会执行 renderer 注入。'
     exit 2
 }
 

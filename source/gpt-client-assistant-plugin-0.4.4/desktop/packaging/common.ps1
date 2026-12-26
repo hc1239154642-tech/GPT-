@@ -89,13 +89,25 @@ function Get-GcaChatGPTApp {
     $package = $packages | Sort-Object Version -Descending | Select-Object -First 1
     $manifest = Get-AppxPackageManifest -Package $package.PackageFullName
     $apps = @($manifest.SelectNodes("//*[local-name()='Application']"))
-    $app = $apps | Where-Object {
-        $_.GetAttribute('Executable') -match 'ChatGPT\.exe$' -or $_.GetAttribute('Id') -match 'ChatGPT'
-    } | Select-Object -First 1
-    if (-not $app) { $app = $apps | Select-Object -First 1 }
-    if (-not $app -or -not $app.GetAttribute('Id')) { throw '无法从 MSIX 清单中找到应用身份。' }
+    $app = $apps | Where-Object { $_.GetAttribute('Executable') -match '(^|[\\/])ChatGPT\.exe$' } | Select-Object -First 1
+    if (-not $app) {
+        $app = $apps | Where-Object { $_.GetAttribute('Id') -match 'ChatGPT' } | Select-Object -First 1
+    }
+    if (-not $app -and $apps.Count -eq 1) { $app = $apps[0] }
+    if (-not $app -or -not $app.GetAttribute('Id')) {
+        throw '无法唯一确定 MSIX 中 ChatGPT 的 Application Id；拒绝猜测第一个应用入口。'
+    }
+    $executable = $app.GetAttribute('Executable')
+    $executablePath = $null
+    if ($executable) {
+        $relativeExecutable = $executable -replace '/', '\'
+        $executablePath = Join-Path $package.InstallLocation $relativeExecutable
+    }
     return [pscustomobject]@{
         Package = $package
+        ApplicationId = $app.GetAttribute('Id')
+        Executable = $executable
+        ExecutablePath = $executablePath
         Aumid = $package.PackageFamilyName + '!' + $app.GetAttribute('Id')
     }
 }
@@ -111,22 +123,83 @@ interface IGcaApplicationActivationManager {
         [MarshalAs(UnmanagedType.LPWStr)] string arguments, int options, out uint processId);
 }
 public static class GcaApplicationActivationManager {
+    private const uint CLSCTX_LOCAL_SERVER = 0x4;
+
+    [DllImport("ole32.dll", ExactSpelling = true)]
+    private static extern int CoCreateInstance(ref Guid classId, IntPtr outer, uint context,
+        ref Guid interfaceId, [MarshalAs(UnmanagedType.Interface)] out IGcaApplicationActivationManager manager);
+
     public static uint Activate(string appUserModelId, string arguments) {
-        Type type = Type.GetTypeFromCLSID(new Guid("45BA127D-10A8-46EA-8AB7-56EA9078943C"), true);
-        object instance = Activator.CreateInstance(type);
+        Guid classId = new Guid("45BA127D-10A8-46EA-8AB7-56EA9078943C");
+        Guid interfaceId = new Guid("2e941141-7f97-4756-ba1d-9decde894a3d");
+        IGcaApplicationActivationManager manager = null;
+        int createResult = CoCreateInstance(ref classId, IntPtr.Zero, CLSCTX_LOCAL_SERVER, ref interfaceId, out manager);
+        Marshal.ThrowExceptionForHR(createResult);
         try {
             uint processId;
-            int result = ((IGcaApplicationActivationManager)instance).ActivateApplication(appUserModelId, arguments, 0, out processId);
-            Marshal.ThrowExceptionForHR(result);
+            int activationResult = manager.ActivateApplication(appUserModelId, arguments ?? String.Empty, 0, out processId);
+            Marshal.ThrowExceptionForHR(activationResult);
             return processId;
         } finally {
-            if (instance != null) Marshal.ReleaseComObject(instance);
+            if (manager != null && Marshal.IsComObject(manager)) Marshal.ReleaseComObject(manager);
         }
     }
 }
 '@
     }
     return [GcaApplicationActivationManager]::Activate($Aumid, $Arguments)
+}
+
+function Invoke-GcaChatGPTShellActivation([string]$Aumid) {
+    if (-not $Aumid) { throw 'Shell AppsFolder fallback requires a verified AUMID.' }
+    $explorerPath = Join-Path $env:WINDIR 'explorer.exe'
+    if (-not (Test-Path -LiteralPath $explorerPath -PathType Leaf)) {
+        throw "Windows Shell launcher was not found: $explorerPath"
+    }
+    $target = "shell:AppsFolder\$Aumid"
+    $launcher = Start-Process -FilePath $explorerPath -ArgumentList $target -PassThru -ErrorAction Stop
+    return [pscustomobject]@{
+        Method = 'Windows Shell AppsFolder'
+        Target = $target
+        LauncherProcessId = $launcher.Id
+        ArgumentsForwarded = $false
+    }
+}
+
+function Write-GcaChatGPTActivationDiagnostics($Package, [string]$Aumid, [string]$ExecutablePath, $ErrorRecord) {
+    $hresult = 'UNKNOWN'
+    try {
+        $bytes = [BitConverter]::GetBytes([int]$ErrorRecord.Exception.HResult)
+        $hresult = '0x' + [BitConverter]::ToUInt32($bytes, 0).ToString('X8')
+    } catch {}
+    Write-Warning "IApplicationActivationManager 失败：HRESULT=$hresult；AUMID=$Aumid"
+    if ($Package) {
+        Write-Host "MSIX PackageFullName：$($Package.PackageFullName)"
+        Write-Host "MSIX InstallLocation：$($Package.InstallLocation)"
+    }
+    if ($ExecutablePath) {
+        Write-Host "Manifest executable：$ExecutablePath；存在=$(Test-Path -LiteralPath $ExecutablePath -PathType Leaf)"
+    }
+    if (Get-Command Get-StartApps -ErrorAction SilentlyContinue) {
+        try {
+            $startEntries = @(Get-StartApps | Where-Object { $_.AppID -eq $Aumid })
+            if ($startEntries.Count) {
+                foreach ($entry in $startEntries) { Write-Host "Start Apps identity：$($entry.Name) => $($entry.AppID)" }
+            } else {
+                Write-Warning 'Get-StartApps 中没有找到完全匹配的 AUMID；仍保留 Manifest 身份，不猜测其他入口。'
+            }
+        } catch { Write-Warning "Get-StartApps 查询失败：$($_.Exception.Message)" }
+    }
+    foreach ($logName in @('Microsoft-Windows-AppModel-Runtime/Admin', 'Microsoft-Windows-TWinUI/Operational')) {
+        try {
+            $events = @(Get-WinEvent -FilterHashtable @{ LogName = $logName; StartTime = (Get-Date).AddMinutes(-10) } -MaxEvents 4 -ErrorAction Stop)
+            foreach ($event in $events) {
+                $message = (($event.Message -replace '\s+', ' ').Trim())
+                if ($message.Length -gt 700) { $message = $message.Substring(0, 700) + '…' }
+                Write-Warning "Activation event [$logName] ID=$($event.Id) Time=$($event.TimeCreated.ToString('o')) Message=$message"
+            }
+        } catch {}
+    }
 }
 
 function Stop-GcaToolbarAgent([string[]]$AgentPaths) {
