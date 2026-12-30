@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="system">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GPT 客户端助手 0.4.4 工具条布局参考</title>
+  <style>
+    :root { color-scheme: light dark; font: 12px/1.45 Inter, "Segoe UI", sans-serif; --bg:#fff; --surface:#fff; --soft:#f8fafc; --text:#182230; --muted:#475569; --border:#cbd5e1; --control:#f1f5f9; --hover:#e2e8f0; }
+    @media(prefers-color-scheme:dark) { :root[data-theme="system"] { --bg:#17212f; --surface:#17212f; --soft:#202c3d; --text:#f1f5f9; --muted:#cbd5e1; --border:#475569; --control:#263244; --hover:#334155; } }
+    :root[data-theme="dark"] { --bg:#17212f; --surface:#17212f; --soft:#202c3d; --text:#f1f5f9; --muted:#cbd5e1; --border:#475569; --control:#263244; --hover:#334155; }
+    body { margin:0; min-height:100vh; background:var(--bg); color:var(--text); }
+    .shell { position:fixed; left:12px; bottom:12px; width:min(720px,calc(100vw - 24px)); pointer-events:none; }
+    .launcher { display:flex; align-items:center; gap:5px; min-height:34px; padding:3px 6px; border:1px solid var(--border); border-radius:10px; background:var(--surface); box-shadow:0 3px 12px rgba(15,23,42,.12); backdrop-filter:blur(12px); pointer-events:auto; }
+    .brand { font-weight:700; font-size:11px; white-space:nowrap; }
+    nav { display:flex; gap:4px; flex:1; min-width:0; }
+    button,select { border:1px solid var(--border); border-radius:7px; background:var(--control); color:var(--text); padding:5px 8px; font:inherit; cursor:pointer; }
+    nav button[aria-current="page"] { background:var(--hover); font-weight:700; }
+    details { position:relative; }
+    summary { border:1px solid var(--border); border-radius:7px; background:var(--control); padding:5px 8px; cursor:pointer; white-space:nowrap; }
+    .quick-controls { position:absolute; bottom:calc(100% + 7px); right:0; display:grid; gap:7px; min-width:210px; padding:10px; border:1px solid var(--border); border-radius:10px; background:var(--surface); box-shadow:0 8px 24px rgba(15,23,42,.22); pointer-events:auto; }
+    .panel { display:none; width:min(560px,calc(100vw - 24px)); max-height:62vh; overflow:auto; margin:0 0 7px; padding:12px; border:1px solid var(--border); border-radius:12px; background:var(--surface); box-shadow:0 12px 34px rgba(15,23,42,.2); pointer-events:auto; }
+    .panel.is-open { display:block; }
+    .panel h2 { margin:0 0 8px; font-size:13px; }
+    .panel-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    .panel-grid label { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px; border:1px solid var(--border); border-radius:8px; background:var(--soft); }
+    .metrics { display:flex; align-items:center; gap:0; margin-top:5px; padding:5px; border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--muted); white-space:nowrap; overflow:auto; pointer-events:auto; }
+    .metrics span { padding:0 8px; border-right:1px solid var(--border); }
+    .metrics span:last-child { border:0; }
+    @media(max-width:520px) { .brand { display:none; } .panel-grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <!-- Static reference only. Runtime behavior and persistence are implemented in injector.mjs. -->
+  <div class="shell">
+    <section class="panel is-open" aria-label="设置面板">
+      <h2>设置</h2>
+      <div class="panel-grid">
+        <label>统一主题 <select><option>跟随系统</option><option>浅色</option><option>深色</option></select></label>
+        <label>位置锚点 <select><option>跟随输入栏</option><option>自由浮动</option></select></label>
+        <label>菜单宽度 <input type="number" value="300"></label>
+        <label>菜单透明度 <input type="number" value="0.72"></label>
+      </div>
+      <p>模型/权限、记忆、参数和外观配置收纳在设置与“更多工具”中，主导航保持简洁。</p>
+    </section>
+    <nav class="launcher" aria-label="GPT 客户端助手主导航">
+      <span class="brand">GPT 客户端助手</span>
+      <button type="button" aria-current="page">概览</button>
+      <button type="button">团队</button>
+      <button type="button">任务</button>
+      <button type="button">设置</button>
+      <details>
+        <summary>更多工具与本地偏好</summary>
+        <div class="quick-controls">
+          <button type="button">巡检</button>
+          <button type="button">交接</button>
+          <button type="button">PUA：本地关闭</button>
+          <label>PUA 模块 <select><option>核心执行</option><option>深度调试</option><option>证据闭环</option><option>换方法重试</option><option>完成核验</option><option>P7 执行</option><option>P9 协调</option><option>P10 架构</option><option>有界迭代</option></select></label>
+          <label>复杂度 <select><option>T1</option><option>T2</option><option>T3</option></select></label>
+        </div>
+      </details>
+    </nav>
+    <div class="metrics" aria-label="实时运行指标">
+      <span>轮次 不可读取</span><span>步骤 不可读取</span><span>生成速度 不可读取</span><span>Token 用量 不可读取</span><span>缓存命中率 不可读取</span><span>上下文占用 不可读取</span>
+    </div>
+  </div>
+</body>
+</html>

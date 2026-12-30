@@ -1,0 +1,134 @@
+name: GPT Client Assistant 0.4.4 regression
+
+on:
+  push:
+    branches:
+      - work/gca-0.4.4-source-extract
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux-node-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: source/gpt-client-assistant-plugin-0.4.4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verify source manifest
+        run: |
+          python - <<'PY'
+          import hashlib, pathlib, sys
+          root = pathlib.Path(".")
+          errors = []
+          for line in (root / "SOURCE-MANIFEST.sha256").read_text(encoding="utf-8").splitlines():
+              if not line.strip():
+                  continue
+              expected, rel = line.split(None, 1)
+              rel = rel.lstrip("* ")
+              path = root / rel
+              if not path.is_file():
+                  errors.append(f"MISSING {rel}")
+                  continue
+              actual = hashlib.sha256(path.read_bytes()).hexdigest()
+              if actual.lower() != expected.lower():
+                  errors.append(f"HASH {rel}: {actual} != {expected}")
+          if errors:
+              print("\n".join(errors))
+              sys.exit(1)
+          print("SOURCE-MANIFEST: PASS")
+          PY
+      - name: Run complete Node regression suite
+        run: node --test tests/*.test.mjs desktop/*.test.mjs
+
+  windows-package-tests:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: source/gpt-client-assistant-plugin-0.4.4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Restore exact committed source bytes before Windows verification
+        shell: bash
+        env:
+          PYTHONIOENCODING: utf-8
+        run: |
+          python - <<'PY'
+          import pathlib, subprocess
+          root = pathlib.Path(".")
+          prefix = "source/gpt-client-assistant-plugin-0.4.4/"
+          manifest = root / "SOURCE-MANIFEST.sha256"
+          for line in manifest.read_text(encoding="utf-8").splitlines():
+              if not line.strip():
+                  continue
+              _, rel = line.split(None, 1)
+              rel = rel.lstrip("* ").replace("\\", "/")
+              if rel.startswith("./"):
+                  rel = rel[2:]
+              committed_path = prefix + rel
+              data = subprocess.run(
+                  ["git", "cat-file", "blob", f"HEAD:{committed_path}"],
+                  check=True, stdout=subprocess.PIPE
+              ).stdout
+              target = root / rel
+              target.parent.mkdir(parents=True, exist_ok=True)
+              target.write_bytes(data)
+          PY
+      - name: Verify source manifest
+        shell: bash
+        env:
+          PYTHONIOENCODING: utf-8
+        run: |
+          python - <<'PY'
+          import hashlib, pathlib, sys
+          root = pathlib.Path(".")
+          errors = []
+          for line in (root / "SOURCE-MANIFEST.sha256").read_text(encoding="utf-8").splitlines():
+              if not line.strip():
+                  continue
+              expected, rel = line.split(None, 1)
+              rel = rel.lstrip("* ")
+              path = root / rel
+              if not path.is_file():
+                  errors.append(f"MISSING {rel}")
+                  continue
+              actual = hashlib.sha256(path.read_bytes()).hexdigest()
+              if actual.lower() != expected.lower():
+                  errors.append(f"HASH {rel}: {actual} != {expected}")
+          if errors:
+              print("\n".join(errors))
+              sys.exit(1)
+          print("SOURCE-MANIFEST: PASS")
+          PY
+      - name: Run complete Node regression suite on Windows
+        run: node --test tests/*.test.mjs desktop/*.test.mjs
+      - name: Switch to Node.js 26.15.1 for host runtime compatibility regression
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26.15.1
+      - name: Run complete Node regression suite on Node.js 26.15.1
+        run: node --test tests/*.test.mjs desktop/*.test.mjs
+      - name: Build and verify single-layer 0.4.4 distribution
+        shell: pwsh
+        run: |
+          ./desktop/packaging/build-distribution.ps1 -OutputDirectory (Join-Path $env:RUNNER_TEMP "gca-0.4.4-distribution") -ArchivePath (Join-Path $env:RUNNER_TEMP "gca-0.4.4-distribution-verified.zip")
+      - name: Run Windows packaging and installer rollback tests against built distribution
+        shell: pwsh
+        run: ./desktop/packaging/test-packaging.ps1 -DistributionRoot (Join-Path $env:RUNNER_TEMP "gca-0.4.4-distribution")
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gpt-client-assistant-plugin-0.4.4-fixed-single-layer
+          path: ${{ runner.temp }}/gca-0.4.4-distribution/**
+          if-no-files-found: error
+          retention-days: 14

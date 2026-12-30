@@ -1,0 +1,7 @@
+interface:
+  display_name: "GPT 客户端助手"
+  short_description: "为 GPT 会话进行有时限巡检、有限重试和有效报告交接"
+  default_prompt: "Use $gpt-client-assistant to monitor this GPT session and hand off verified progress after ineffective retries."
+
+policy:
+  allow_implicit_invocation: true

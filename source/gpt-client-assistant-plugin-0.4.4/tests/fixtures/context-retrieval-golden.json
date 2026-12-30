@@ -1,0 +1,18 @@
+{
+  "documents": [
+    { "id": "m1", "content": "Codex provider TOML configuration and API endpoint" },
+    { "id": "m2", "content": "Windows installer packaging setup and rollback" },
+    { "id": "m3", "content": "Context memory retention expiry and archive lifecycle" },
+    { "id": "m4", "content": "BM25 retrieval ranking relevance and search quality" },
+    { "id": "m5", "content": "Codex App Server provider protocol and SSE streaming" },
+    { "id": "m6", "content": "Security secret credentials API key protection" }
+  ],
+  "cases": [
+    { "query": "Codex provider TOML", "relevantIds": ["m1"] },
+    { "query": "Windows installer packaging", "relevantIds": ["m2"] },
+    { "query": "Context memory retention archive", "relevantIds": ["m3"] },
+    { "query": "BM25 retrieval ranking", "relevantIds": ["m4"] },
+    { "query": "Codex App Server SSE provider", "relevantIds": ["m5"] },
+    { "query": "Security API key credentials", "relevantIds": ["m6"] }
+  ]
+}
