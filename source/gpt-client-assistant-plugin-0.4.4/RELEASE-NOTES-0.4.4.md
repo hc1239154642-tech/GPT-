@@ -126,3 +126,12 @@
 - 新增 `desktop/packaging/build-distribution.ps1`：从当前提交源码构建分发目录，在 ZIP 根目录生成五个可直接使用的 BAT 启动入口和安装说明，程序资源与源码同处该目录树。
 - 构建门禁检查根目录入口、关键资源、禁止嵌套 ZIP，并读取 ZIP 全部文件流以触发 CRC 校验，记录文件数、归档条目数和 SHA-256。
 - Actions artifact 直接上传分发目录内容；下载的 artifact ZIP 即最终单层包，不再包含第二个产品 ZIP。
+
+
+## 2026-12-30 0.4.1 continued-fix 选择性回灌：遥测轮次隔离
+
+- 对照 `gpt-client-assistant-plugin-0.4.1-continued-fix.zip` 与当前 0.4.4 唯一基线后，只回灌仍然有效且未被新版更严格实现覆盖的遥测修复：Rollout 中新一轮开始后，忽略带有旧 `turn_id` 的迟到 `token_usage_record` 和 `event_msg`，避免旧轮次污染当前轮次 TPS/Token 统计。
+- 新轮次开始时清除上一轮已完成 TPS，避免新轮次尚无有效输出时继续显示旧速度。
+- 新增两项回归：旧轮次迟到用量/耗时记录被忽略；空的新轮次清除上一轮 TPS。保留 0.4.4 已有的精确 selectedThreadId、SQLite schema 兼容、Rollout 身份校验和缺失值语义。
+- 0.4.1 中的旧 COM 激活、重复 BAT、旧团队派发入口和旧 UI 结构未回灌：它们分别被 0.4.4 更新实现取代或不符合当前产品结构/打包约束。
+- 本地全量 Node 回归：344 项，343 PASS、0 FAIL、1 Windows-only SKIP；真实 Windows 宿主、MSIX 激活、CDP 与 App Server 连接仍需 CI/目标机分别验收。

@@ -15,7 +15,7 @@
 22f2424edfa64699fc4dbf645f87db1a1bc4838b9c92594a7e5dbb899bff2ab3  ./desktop/feature-gates.mjs
 356329067600f74fb9ba12e44effdd30233b554a4dd1f4f7378dfb622a40714d  ./desktop/codex-app-server.test.mjs
 359b9e25b2cd43d4216be122d72f9ef485739d418bc1e61198275511b2d993e9  ./desktop/command-feedback.mjs
-374ce0752a372ba4e431d5d6a1b1874728e2c3bf34b0ee3e7bf958a0765613b3  ./desktop/codex-local-telemetry.mjs
+ee546f0e6a1ccbb97aa583ab1dff8e3f94e1bf442757d674b96063953a93906a  ./desktop/codex-local-telemetry.mjs
 381400afc40ba8d05f4fc6bd5bd5f6cff8a69af66f382c81538489e35b76eb26  ./desktop/host-adapter.mjs
 39b903f51fed7470ed64aa0129fb4eee3fbef66253cb5c1aa2f3a092ba8811bc  ./CONTEXT-QUALITY-SECURITY-TOOL-EXECUTION-0.4.4.md
 43f731b97b8caf511fd0763912c595439145b14784228e5ec737d5b59d9737db  ./desktop/cdp-endpoint.mjs
@@ -58,7 +58,7 @@ acf2423514bb8c50e4c3b2248b9a0f26c18277506167f6da8b473ed18a3dcbda  ./tests/runtim
 b0c20ca1a779fa703f8b5299ce94c29ebed966cdd58828a94d84c83ebc219768  ./desktop/team-dispatch-workflow.test.mjs
 b74df4a9fd9d3b5dbaa4eb0769f80514d2524d2312db02236568dd93ab4bc18d  ./desktop/orchestration-profile.mjs
 b8e0b130f523a1a8c8b7c35612dc43b45f99b9a3fd1e432d9a7059aaba4952c6  ./skills/gpt-client-assistant/SKILL.md
-ba0f19253c0761ffe8cc93d2d8b8a285f39e1f522872c919417ac8ea5a8cae2c  ./desktop/codex-local-telemetry.test.mjs
+09170b3232c2022fefae9d7082cd3c92f2ef793c4ee86af6584250bf23f00532  ./desktop/codex-local-telemetry.test.mjs
 bb770df16b1251f418682a299fa7cb18f021f1082afd42701cc8fd65c1988461  ./tests/fixtures/fake-codex-app-server.mjs
 bc7dccf7cc68e8259d2a168b1db039265021641737b32431055d804ef8444235  ./desktop/packaging/Launcher.cs
 3d131699f890ce785d9dddbd266afc799742924eb9c1237046478dca58df030a  ./desktop/launch-with-toolbar.ps1

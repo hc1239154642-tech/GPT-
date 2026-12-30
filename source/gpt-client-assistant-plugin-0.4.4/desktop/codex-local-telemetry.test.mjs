@@ -82,6 +82,56 @@ test("rollout metrics derive cumulative tokens cache ratio TPS and context witho
   assert.equal(JSON.stringify(result).includes("PRIVATE_"), false);
 });
 
+test("rollout ignores late usage and timing records from an earlier turn", () => {
+  const threadId = "11111111-2222-4333-8444-555555555555";
+  const lines = [
+    record("session_meta", { id: threadId, originator: "Codex Desktop" }),
+    record("event_msg", { type: "task_started", turn_id: "turn-1", model_context_window: 100_000 }),
+    record("event_msg", { type: "item_completed", turn_id: "turn-1", item: { type: "Reasoning" }, started_at_ms: 1_000, completed_at_ms: 3_000 }),
+    record("token_usage_record", {
+      turn_id: "turn-1",
+      thread_token_usage: { input_tokens: 100, cached_input_tokens: 60, output_tokens: 100, total_tokens: 200 }
+    }),
+    record("event_msg", { type: "task_complete", turn_id: "turn-1" }),
+    record("event_msg", { type: "task_started", turn_id: "turn-2", model_context_window: 100_000 }),
+    record("token_usage_record", {
+      turn_id: "turn-1",
+      thread_token_usage: { input_tokens: 900, cached_input_tokens: 900, output_tokens: 900, total_tokens: 1_800 }
+    }),
+    record("event_msg", { type: "item_completed", turn_id: "turn-1", item: { type: "Reasoning" }, started_at_ms: 2_000, completed_at_ms: 10_000 }),
+    record("event_msg", { type: "item_completed", turn_id: "turn-2", item: { type: "AgentMessage" }, started_at_ms: 4_000, completed_at_ms: 6_000 }),
+    record("token_usage_record", {
+      turn_id: "turn-2",
+      thread_token_usage: { input_tokens: 150, cached_input_tokens: 100, output_tokens: 150, total_tokens: 300 },
+      turn_token_usage: { input_tokens: 50, cached_input_tokens: 40, output_tokens: 50, total_tokens: 100 },
+      usage: { input_tokens: 50, cached_input_tokens: 40, output_tokens: 50, total_tokens: 100 }
+    }),
+    record("event_msg", { type: "task_complete", turn_id: "turn-2" })
+  ];
+  const result = parseCodexUsageLines(lines, { threadId });
+  assert.equal(result.metrics.tokenUsage, 300);
+  assert.equal(result.metrics.tokensPerSecond, 25);
+});
+
+test("an empty current turn clears the completed TPS from the previous turn", () => {
+  const threadId = "11111111-2222-4333-8444-555555555555";
+  const lines = [
+    record("session_meta", { id: threadId, originator: "Codex Desktop" }),
+    record("event_msg", { type: "task_started", turn_id: "turn-1", model_context_window: 100_000 }),
+    record("event_msg", { type: "item_completed", turn_id: "turn-1", item: { type: "Reasoning" }, started_at_ms: 1_000, completed_at_ms: 2_000 }),
+    record("token_usage_record", {
+      turn_id: "turn-1",
+      thread_token_usage: { input_tokens: 100, cached_input_tokens: 50, output_tokens: 20, total_tokens: 120 },
+      usage: { input_tokens: 100, cached_input_tokens: 50, output_tokens: 20, total_tokens: 120 }
+    }),
+    record("event_msg", { type: "task_complete", turn_id: "turn-1" }),
+    record("event_msg", { type: "task_started", turn_id: "turn-2", model_context_window: 100_000 }),
+    record("event_msg", { type: "task_complete", turn_id: "turn-2" })
+  ];
+  const result = parseCodexUsageLines(lines, { threadId });
+  assert.equal(result.metrics.tokensPerSecond, null);
+});
+
 test("rollout fallback rejects a non-Desktop root or mismatched thread identity", () => {
   const threadId = "11111111-2222-4333-8444-555555555555";
   const lines = validDesktopRollout(threadId);

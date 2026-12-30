@@ -121,6 +121,7 @@ function observeRecord(state, record) {
     const payload = record.payload;
     if (!payload || typeof payload !== "object") return;
     const turnId = typeof payload.turn_id === "string" ? payload.turn_id : null;
+    if (state.sawTaskStart && state.currentTurnId && turnId && turnId !== state.currentTurnId) return;
     if (turnId && turnId !== state.currentTurnId) {
       state.currentTurnId = turnId;
       state.turnComplete = false;
@@ -161,7 +162,13 @@ function observeRecord(state, record) {
   if (record.type !== "event_msg") return;
   const payload = record.payload;
   if (!payload || typeof payload !== "object") return;
+  if (payload.type !== "task_started"
+      && state.sawTaskStart
+      && state.currentTurnId
+      && typeof payload.turn_id === "string"
+      && payload.turn_id !== state.currentTurnId) return;
   if (payload.type === "task_started") {
+    state.lastCompletedTps = null;
     state.currentTurnId = typeof payload.turn_id === "string" ? payload.turn_id : null;
     state.turnBaselineOutput = state.outputTokens;
     state.turnOutputFromUsage = 0;
